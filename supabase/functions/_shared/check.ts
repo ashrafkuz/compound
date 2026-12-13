@@ -432,14 +432,18 @@ export async function findMatch(owner: string, doc: { fileId: string; title: str
   for (const [i, v] of verdicts) {
     if (v.useful && v.confidence >= MIN_CONFIDENCE && (best < 0 || v.confidence > verdicts.get(best)!.confidence)) best = i;
   }
-  if (best < 0) return finish({ status: 'nothing', reason: 'nothing_useful' });
+  // Verdict summary for tuning: file names and scores only, never document text.
+  const summary = [...verdicts].map(([i, v]) => ({ file: candidates[i]!.fileName, useful: v.useful, confidence: v.confidence }));
+  if (best < 0) return finish({ status: 'nothing', reason: 'nothing_useful' }, { verdicts: summary });
 
   const candidate = candidates[best]!;
   await store.logEvent(owner, 'candidate_found', { confidence: verdicts.get(best)!.confidence });
 
   const final = await validated(chat, checkRequest(doc.title, doc.newText, candidate), validateCheck, logCall('check'));
   if (!final) return finish({ status: 'nothing', reason: 'invalid_ai_response' }, { stage: 'check' });
-  if (!final.useful || final.confidence < MIN_CONFIDENCE) return finish({ status: 'nothing', reason: 'rejected_by_check' });
+  if (!final.useful || final.confidence < MIN_CONFIDENCE) {
+    return finish({ status: 'nothing', reason: 'rejected_by_check' }, { verdicts: summary, final: { useful: final.useful, confidence: final.confidence } });
+  }
 
   const id = await store.saveMatch({
     owner,

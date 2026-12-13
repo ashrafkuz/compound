@@ -40,10 +40,13 @@ returns table (
   chunk_id uuid, document_id uuid, file_id text, file_name text, mime_type text, link text,
   location text, content text, similarity double precision
 )
-language sql stable
+language plpgsql stable
 set search_path = public, extensions
-set hnsw.iterative_scan = relaxed_order
 as $$
+begin
+  -- Set per call (a function-level SET of this pgvector option needs superuser on Supabase).
+  perform set_config('hnsw.iterative_scan', 'relaxed_order', true);
+  return query
   with nearest as materialized (
     select c.id, c.document_id, c.location, c.content, c.embedding <=> p_query as distance
     from document_chunks c
@@ -52,11 +55,12 @@ as $$
     order by c.embedding <=> p_query
     limit least(greatest(p_limit, 1), 50) * 2
   )
-  select n.id, d.id, d.file_id, d.name, d.mime_type, d.link, n.location, n.content, 1 - n.distance
+  select n.id, d.id, d.file_id, d.name, d.mime_type, d.link, n.location, n.content, (1 - n.distance)::double precision
   from nearest n join documents d on d.id = n.document_id
   where d.owner = p_owner and d.status = 'indexed' and d.file_id <> coalesce(p_exclude_file, '')
   order by n.distance
   limit least(greatest(p_limit, 1), 50);
+end;
 $$;
 
 -- Same access rules as 0001: RLS on with no policies; only the service role (the api function) reads or writes.

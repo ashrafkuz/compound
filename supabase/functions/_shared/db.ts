@@ -2,9 +2,10 @@
 // so every query here filters by owner explicitly.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Chunk } from './text.ts';
-import type { DocumentRecord, Store, StoredDocument } from './ingest.ts';
+import type { DocumentRecord, StoredDocument } from './ingest.ts';
+import type { AccountRow, ApiStore } from './router.ts';
 
-export class SupabaseStore implements Store {
+export class SupabaseStore implements ApiStore {
   constructor(private readonly db: SupabaseClient) {}
 
   private check<T>(r: { data: T; error: { message: string } | null }): T {
@@ -41,6 +42,7 @@ export class SupabaseStore implements Store {
         .upsert(
           {
             owner: doc.owner,
+            account_sub: doc.accountSub,
             source_id: doc.sourceId,
             file_id: doc.fileId,
             name: doc.name,
@@ -80,11 +82,11 @@ export class SupabaseStore implements Store {
     return row.id;
   }
 
-  async touchDocument(id: string, doc: Pick<DocumentRecord, 'name' | 'link' | 'modifiedAt' | 'permissionNote'>): Promise<void> {
+  async touchDocument(id: string, doc: Pick<DocumentRecord, 'accountSub' | 'name' | 'link' | 'modifiedAt' | 'permissionNote'>): Promise<void> {
     this.check(
       await this.db
         .from('documents')
-        .update({ name: doc.name, link: doc.link, modified_at: doc.modifiedAt, permission_note: doc.permissionNote })
+        .update({ account_sub: doc.accountSub, name: doc.name, link: doc.link, modified_at: doc.modifiedAt, permission_note: doc.permissionNote })
         .eq('id', id),
     );
   }
@@ -99,9 +101,11 @@ export class SupabaseStore implements Store {
   }
 
   /** Remove documents the student deleted from Drive or moved into an excluded folder. Chunks go with them. */
-  async pruneDocuments(owner: string, fileIds: string[]): Promise<number> {
+  async pruneDocuments(owner: string, fileIds: string[], accountSub?: string): Promise<number> {
     if (!fileIds.length) return 0;
-    const rows = this.check(await this.db.from('documents').delete().eq('owner', owner).in('file_id', fileIds).select('id')) as unknown[];
+    let q = this.db.from('documents').delete().eq('owner', owner).in('file_id', fileIds);
+    if (accountSub) q = q.eq('account_sub', accountSub);
+    const rows = this.check(await q.select('id')) as unknown[];
     return rows.length;
   }
 
@@ -115,5 +119,64 @@ export class SupabaseStore implements Store {
   /** DELETE /me. Every table references users with ON DELETE CASCADE, so this removes everything. */
   async deleteUser(owner: string): Promise<void> {
     this.check(await this.db.from('users').delete().eq('id', owner));
+  }
+
+  async getUserEmail(id: string): Promise<string | null> {
+    const row = this.check(await this.db.from('users').select('email').eq('id', id).maybeSingle()) as { email: string } | null;
+    return row?.email ?? null;
+  }
+
+  // Sessions. Only the SHA-256 of the token is stored.
+  async createSession(owner: string, tokenHash: string): Promise<void> {
+    this.check(await this.db.from('sessions').insert({ token_hash: tokenHash, owner }));
+  }
+
+  async sessionOwner(tokenHash: string): Promise<string | null> {
+    const row = this.check(
+      await this.db.from('sessions').update({ last_used_at: new Date().toISOString() }).eq('token_hash', tokenHash).select('owner').maybeSingle(),
+    ) as { owner: string } | null;
+    return row?.owner ?? null;
+  }
+
+  async deleteSession(tokenHash: string): Promise<void> {
+    this.check(await this.db.from('sessions').delete().eq('token_hash', tokenHash));
+  }
+
+  // Linked Google accounts. Refresh tokens are stored encrypted (crypto.ts).
+  private toAccount(r: { sub: string; owner: string; email: string; refresh_token_enc: string; scopes: string; needs_reconnect: boolean }): AccountRow {
+    return { sub: r.sub, owner: r.owner, email: r.email, refreshTokenEnc: r.refresh_token_enc, scopes: r.scopes, needsReconnect: r.needs_reconnect };
+  }
+
+  async getAccount(sub: string): Promise<AccountRow | null> {
+    const row = this.check(await this.db.from('google_accounts').select('*').eq('sub', sub).maybeSingle());
+    return row ? this.toAccount(row as Parameters<SupabaseStore['toAccount']>[0]) : null;
+  }
+
+  async getAccountSecret(sub: string): Promise<{ refreshTokenEnc: string } | null> {
+    const a = await this.getAccount(sub);
+    return a ? { refreshTokenEnc: a.refreshTokenEnc } : null;
+  }
+
+  async saveAccount(a: AccountRow): Promise<void> {
+    this.check(
+      await this.db.from('google_accounts').upsert(
+        { sub: a.sub, owner: a.owner, email: a.email, refresh_token_enc: a.refreshTokenEnc, scopes: a.scopes, needs_reconnect: a.needsReconnect },
+        { onConflict: 'sub' },
+      ),
+    );
+  }
+
+  async markAccountReconnect(sub: string, needsReconnect: boolean): Promise<void> {
+    this.check(await this.db.from('google_accounts').update({ needs_reconnect: needsReconnect }).eq('sub', sub));
+  }
+
+  async listAccounts(owner: string): Promise<AccountRow[]> {
+    const rows = this.check(await this.db.from('google_accounts').select('*').eq('owner', owner).order('created_at')) as Parameters<SupabaseStore['toAccount']>[0][];
+    return rows.map((r) => this.toAccount(r));
+  }
+
+  async deleteAccount(owner: string, sub: string): Promise<void> {
+    this.check(await this.db.from('documents').delete().eq('owner', owner).eq('account_sub', sub));
+    this.check(await this.db.from('google_accounts').delete().eq('owner', owner).eq('sub', sub));
   }
 }

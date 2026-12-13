@@ -17,6 +17,8 @@ export interface StoredDocument {
 
 export interface DocumentRecord {
   owner: string;
+  /** The linked Google account the file was read through. */
+  accountSub: string;
   sourceId: string;
   fileId: string;
   name: string;
@@ -35,7 +37,7 @@ export interface Store {
   /** Insert or update the document row and replace all of its chunks. Returns the document ID. */
   saveDocument(doc: DocumentRecord, chunks: (Chunk & { embedding: number[] })[]): Promise<string>;
   /** Update name, link and dates without touching chunks. */
-  touchDocument(id: string, doc: Pick<DocumentRecord, 'name' | 'link' | 'modifiedAt' | 'permissionNote'>): Promise<void>;
+  touchDocument(id: string, doc: Pick<DocumentRecord, 'accountSub' | 'name' | 'link' | 'modifiedAt' | 'permissionNote'>): Promise<void>;
   spendCents(owner: string | null): Promise<number>;
   logEvent(owner: string, type: string, props: Record<string, unknown>, aiCostCents?: number): Promise<void>;
 }
@@ -66,12 +68,17 @@ function permissionNote(file: DriveFile): string | null {
   return file.ownedByMe === false ? 'Shared with you by someone else. Check before reusing.' : null;
 }
 
-export async function ingestFile(owner: string, sourceId: string, fileId: string, deps: IngestDeps): Promise<IngestResult> {
+/**
+ * One Compound user can link several Google accounts that see the same file (a shared doc).
+ * Documents are unique per (owner, fileId), so the account that last read a file owns its row.
+ */
+export async function ingestFile(owner: string, sourceId: string, fileId: string, deps: IngestDeps, accountSub = owner): Promise<IngestResult> {
   const { store, drive, embedder, budget } = deps;
   const file = await drive.getFile(fileId);
   const existing = await store.getDocument(owner, fileId);
   const base = {
     owner,
+    accountSub,
     sourceId,
     fileId,
     name: file.name,
@@ -129,12 +136,12 @@ export async function ingestFile(owner: string, sourceId: string, fileId: string
 }
 
 /** Turn an ingest failure into a short, text-free reason, and record the file as failed. */
-export async function recordFailure(owner: string, sourceId: string, fileId: string, error: unknown, store: Store): Promise<string> {
+export async function recordFailure(owner: string, sourceId: string, fileId: string, error: unknown, store: Store, accountSub = owner): Promise<string> {
   const reason = error instanceof HttpError ? error.message : 'Could not read this file.';
   const existing = await store.getDocument(owner, fileId);
   if (!existing) {
     await store.saveDocument(
-      { owner, sourceId, fileId, name: fileId, mimeType: '', link: null, modifiedAt: new Date(0).toISOString(), contentHash: null, wordCount: 0, permissionNote: null, status: 'failed', error: reason },
+      { owner, accountSub, sourceId, fileId, name: fileId, mimeType: '', link: null, modifiedAt: new Date(0).toISOString(), contentHash: null, wordCount: 0, permissionNote: null, status: 'failed', error: reason },
       [],
     );
   }

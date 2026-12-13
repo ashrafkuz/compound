@@ -31,11 +31,14 @@ at the sizes below. Check its current pricing page before you rely on that.
 
 | Name | Value |
 |---|---|
-| `GOOGLE_CLIENT_ID` | `984863570193-cfgbb8dbhkam75ck76gqp0b8th4v5hfq.apps.googleusercontent.com` |
+| `GOOGLE_WEB_CLIENT_ID` | the **Web application** client ID from `docs/google-setup.md` step 4 |
+| `GOOGLE_WEB_CLIENT_SECRET` | that client's secret (never in chat, the repo or the extension) |
+| `TOKEN_ENCRYPTION_KEY` | 32 random bytes in base64, used to encrypt stored Google refresh tokens. Make one with `openssl rand -base64 32`. If it changes, every linked account has to reconnect. |
 | `VOYAGE_API_KEY` | your `pa-...` key from step 1 |
 | `VOYAGE_CENTS_PER_MTOK` | the voyage-4-lite price in cents per million tokens (for example `2` for $0.02) |
 
-Optional, with their defaults: `VOYAGE_MODEL` (`voyage-4-lite`), `USER_MONTHLY_BUDGET_CENTS` (`100`, which is $1
+Optional, with their defaults: `EXTENSION_ID` (`bjaglgnbdhehinkophjalcihimeofann`, the only extension whose
+sign-in redirect is accepted), `VOYAGE_MODEL` (`voyage-4-lite`), `USER_MONTHLY_BUDGET_CENTS` (`100`, which is $1
 per student per month), `GLOBAL_MONTHLY_BUDGET_CENTS` (`2000`, which is $20 for everyone; when it is reached,
 indexing pauses for everyone).
 
@@ -43,8 +46,9 @@ indexing pauses for everyone).
 
 ## 4. Database tables
 
-**SQL Editor** > **New query**. Paste all of `supabase/migrations/0001_init.sql` and click **Run**. It should
-say "Success. No rows returned". **Table Editor** should then list users, sources, documents,
+**SQL Editor** > **New query**. Run each file in `supabase/migrations/` in order (`0001_init.sql`,
+`0002_smaller_embeddings.sql`, `0003_accounts.sql`): paste it, click **Run**, and expect "Success. No rows
+returned". **Table Editor** should then list users, google_accounts, sessions, sources, documents,
 document_chunks and events.
 
 ## 5. Deploy the function
@@ -63,8 +67,8 @@ npx supabase link --project-ref <project-id>
 npx supabase functions deploy api --no-verify-jwt
 ```
 
-`--no-verify-jwt` is needed because the function checks Google sign-in itself; Supabase's own check
-expects a Supabase login, which Compound does not use.
+`--no-verify-jwt` is needed because the function checks Compound's own session tokens; Supabase's own
+check expects a Supabase login, which Compound does not use.
 
 ## 6. Build the extension against it
 

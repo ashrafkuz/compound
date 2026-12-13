@@ -2,20 +2,32 @@
 // The service worker is the only writer; the popup and side panel read and subscribe.
 
 export type AuthStatus =
-  | 'signed_out' // never connected, or disconnected on purpose
-  | 'connecting' // interactive Google sign-in is open
+  | 'signed_out' // never connected, or signed out on purpose
+  | 'connecting' // the Google sign-in window is open
   | 'connected'
-  | 'needs_reconnect' // token could not be refreshed (Testing-mode 7-day expiry, revoked access, signed out of Chrome)
-  | 'missing_scope'; // the student signed in but unticked Drive access
+  | 'needs_reconnect'; // the Compound session ended (signed out elsewhere, or the user was deleted)
+
+export interface LinkedAccount {
+  /** Google account ID. */
+  sub: string;
+  email: string;
+  /** Google stopped honouring this account's grant (revoked, or the 7-day limit of a Testing-mode app). */
+  needsReconnect?: boolean;
+}
 
 export interface AuthState {
   status: AuthStatus;
+  /**
+   * Compound session token from POST /auth/google. A per-user credential for Compound's own API,
+   * not a Google token and not an API key. Google tokens stay on the server.
+   */
+  session?: string;
+  /** Email of the Compound user (the first Google account linked). */
   email?: string;
-  /** Google account ID ("sub"). The backend will use this as the owner of every row. */
-  googleUserId?: string;
-  /** Plain-language reason shown under the Reconnect button. Never contains document text. */
+  accounts: LinkedAccount[];
+  /** Plain-language reason shown in the popup. Never contains document text. */
   message?: string;
-  /** Technical reason for the last needs_reconnect, shown small for debugging. No document text. */
+  /** Technical detail shown small, for debugging. No document text. */
   detail?: string;
   updatedAt: number;
 }
@@ -29,18 +41,18 @@ export interface Settings {
 export type IndexStatus = 'idle' | 'listing' | 'indexing' | 'done' | 'budget' | 'error';
 
 /** Bump when the server's index format changes and every file must be sent again. */
-export const INDEX_VERSION = 2;
+export const INDEX_VERSION = 3;
 
 export interface IndexState {
   version?: number;
   status: IndexStatus;
   /** Indexable files after exclusions. */
   total: number;
-  /** File IDs still to send, newest first. */
+  /** "account:fileId" keys still to send, newest first within each account. */
   queue: string[];
-  /** fileId -> modifiedTime last processed (indexed, unchanged, empty, skipped or failed). */
+  /** "account:fileId" -> modifiedTime last processed (indexed, unchanged, empty, skipped or failed). */
   indexed: Record<string, string>;
-  /** fileId -> modifiedTime seen in the latest listing, for files still in the queue. */
+  /** "account:fileId" -> modifiedTime seen in the latest listing, for files still in the queue. */
   pendingModified: Record<string, string>;
   failed: number;
   lastListedAt: number;
@@ -54,13 +66,16 @@ export const STORAGE_KEYS = {
   index: 'index',
 } as const;
 
-export const DEFAULT_AUTH: AuthState = { status: 'signed_out', updatedAt: 0 };
+export const DEFAULT_AUTH: AuthState = { status: 'signed_out', accounts: [], updatedAt: 0 };
 export const DEFAULT_SETTINGS: Settings = { paused: false, excludedFolderIds: [] };
 export const DEFAULT_INDEX: IndexState = { version: INDEX_VERSION, status: 'idle', total: 0, queue: [], indexed: {}, pendingModified: {}, failed: 0, lastListedAt: 0 };
 
 export async function readAuth(): Promise<AuthState> {
   const got = await chrome.storage.local.get(STORAGE_KEYS.auth);
-  return (got[STORAGE_KEYS.auth] as AuthState | undefined) ?? DEFAULT_AUTH;
+  const saved = got[STORAGE_KEYS.auth] as Partial<AuthState> | undefined;
+  // State from before multi-account sign-in has no session: start signed out.
+  if (!saved || (saved.status !== 'signed_out' && saved.status !== 'connecting' && !saved.session)) return DEFAULT_AUTH;
+  return { ...DEFAULT_AUTH, ...saved, accounts: saved.accounts ?? [] };
 }
 
 export async function readSettings(): Promise<Settings> {
@@ -78,4 +93,17 @@ export async function readIndex(): Promise<IndexState> {
 
 export async function writeIndex(next: IndexState): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEYS.index]: next });
+}
+
+export async function writeAuth(next: Omit<AuthState, 'updatedAt'>): Promise<AuthState> {
+  const state = { ...next, updatedAt: Date.now() };
+  await chrome.storage.local.set({ [STORAGE_KEYS.auth]: state });
+  return state;
+}
+
+/** Queue and index keys: one Drive file seen through one linked account. */
+export const indexKey = (account: string, fileId: string) => `${account}:${fileId}`;
+export function splitIndexKey(key: string): { account: string; fileId: string } {
+  const i = key.indexOf(':');
+  return { account: key.slice(0, i), fileId: key.slice(i + 1) };
 }

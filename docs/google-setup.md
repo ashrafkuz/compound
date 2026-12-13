@@ -45,19 +45,39 @@ bjaglgnbdhehinkophjalcihimeofann
 6. **Audience** (or **Test users**): make sure publishing status says **Testing**. Do **not** click "Publish app".
    Click **Add users** and add each tester's Google email, including your own. Up to 100.
 
-## 4. Create the OAuth client
+## 4. Create the OAuth client (Web application)
 
-1. **APIs & Services** > **Credentials** (or **Google Auth Platform** > **Clients**) > **Create credentials** > **OAuth client ID**.
-2. Application type: **Chrome extension**.
-3. Name: `Compound extension`.
-4. Item ID: `bjaglgnbdhehinkophjalcihimeofann`
-5. Click **Create**. Copy the **Client ID**. It ends in `.apps.googleusercontent.com`. It is not a secret.
+Compound signs in through Google's own window (`chrome.identity.launchWebAuthFlow`), so a student can
+link several Google accounts (school and personal), not only the one Chrome is signed into. That needs a
+**Web application** client; its secret stays on the server.
+
+1. **Google Auth Platform** > **Clients** (or **APIs & Services** > **Credentials**) > **Create client** (or **Create credentials** > **OAuth client ID**).
+2. Application type: **Web application**.
+3. Name: `Compound web sign-in`.
+4. **Authorized JavaScript origins**: leave empty.
+5. **Authorized redirect URIs** > **Add URI**: `https://bjaglgnbdhehinkophjalcihimeofann.chromiumapp.org/`
+   (with the trailing slash; this is the pinned extension ID).
+6. Click **Create**. Copy the **Client ID** (ends in `.apps.googleusercontent.com`, not a secret) and the
+   **Client secret** (a secret: it goes only into Supabase secrets, never into chat, the repo or the extension).
+   If **Use this client for an AI-powered agent** is shown, leave it unticked.
+
+The earlier **Chrome extension** client is no longer used by the extension; you can delete it once the new
+sign-in works.
 
 ## 5. Put the client ID into the build
 
-The trial project's client ID is already in `extension/manifest.base.json`, so a normal
-`npm run build` uses it. To build against a different Cloud project, copy `extension/.env.example` to
-`extension/.env` and set `COMPOUND_OAUTH_CLIENT_ID`.
+Add the Web client ID to `extension/.env` (copy `extension/.env.example`):
+
+```bash
+echo "COMPOUND_WEB_CLIENT_ID=<web client ID>" >> extension/.env
+```
+
+Then `npm run build`. The client secret goes into Supabase as `GOOGLE_WEB_CLIENT_SECRET` (see
+`docs/backend-setup.md`).
+
+**Testing mode note:** while the app is in Testing mode, Google expires refresh tokens after 7 days. The
+popup then marks the account with **Reconnect**; one click signs it back in. Publishing (and, for
+`drive.readonly`, Google's verification) removes the 7-day limit.
 
 ## What testers will see
 

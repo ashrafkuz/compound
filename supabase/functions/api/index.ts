@@ -2,8 +2,9 @@
 // Secrets come from the function's environment; none of them ever reach the extension.
 import { createClient } from '@supabase/supabase-js';
 import { VoyageEmbedder } from '../_shared/ai.ts';
+import { importTokenKey } from '../_shared/crypto.ts';
 import { SupabaseStore } from '../_shared/db.ts';
-import { verifyGoogleToken } from '../_shared/google.ts';
+import { AccessTokens } from '../_shared/oauth.ts';
 import { handle } from '../_shared/router.ts';
 
 function env(name: string, fallback?: string): string {
@@ -24,6 +25,12 @@ const budget = {
   userMonthlyCents: Number(env('USER_MONTHLY_BUDGET_CENTS', '100')),
   globalMonthlyCents: Number(env('GLOBAL_MONTHLY_BUDGET_CENTS', '2000')),
 };
-const clientId = env('GOOGLE_CLIENT_ID');
+const oauth = {
+  clientId: env('GOOGLE_WEB_CLIENT_ID'),
+  clientSecret: env('GOOGLE_WEB_CLIENT_SECRET'),
+  extensionId: env('EXTENSION_ID', 'bjaglgnbdhehinkophjalcihimeofann'),
+};
+const tokenKey = await importTokenKey(env('TOKEN_ENCRYPTION_KEY'));
+const tokens = new AccessTokens(oauth, store, tokenKey);
 
-Deno.serve((req) => handle(req, { store, embedder, budget, verify: (t) => verifyGoogleToken(t, clientId) }));
+Deno.serve((req) => handle(req, { store, embedder, budget, oauth, tokenKey, tokens }));

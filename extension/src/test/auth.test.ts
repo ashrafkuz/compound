@@ -1,19 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { DRIVE_SCOPE, EMAIL_SCOPE, hasRequiredScopes } from '../background/auth';
+import { DRIVE_SCOPE, buildAuthUrl, codeChallenge, parseRedirect } from '../background/auth';
 import { docIdFromUrl } from '../shared/googleDoc';
 // @ts-expect-error plain JS build helper
 import { extensionIdFromKey } from '../../scripts/extension-id.mjs';
 import manifest from '../../manifest.base.json';
 
-describe('hasRequiredScopes', () => {
-  it('accepts a grant with Drive and email', () => {
-    expect(hasRequiredScopes(['openid', EMAIL_SCOPE, DRIVE_SCOPE])).toBe(true);
+describe('Google sign-in (code + PKCE)', () => {
+  it('builds a code-flow URL with PKCE, offline access and the account chooser', async () => {
+    const url = new URL(buildAuthUrl({ clientId: 'web', redirectUri: 'https://x.chromiumapp.org/', challenge: 'c', state: 's', loginHint: 'a@b.c' }));
+    const p = url.searchParams;
+    expect(url.origin + url.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
+    expect(p.get('response_type')).toBe('code');
+    expect(p.get('code_challenge_method')).toBe('S256');
+    expect(p.get('access_type')).toBe('offline');
+    expect(p.get('prompt')).toBe('consent select_account');
+    expect(p.get('scope')!.split(' ')).toEqual(['openid', 'email', DRIVE_SCOPE]);
+    expect(p.get('login_hint')).toBe('a@b.c');
   });
-  it('rejects a grant where the student unticked Drive', () => {
-    expect(hasRequiredScopes(['openid', EMAIL_SCOPE])).toBe(false);
+  it('computes the RFC 7636 S256 challenge', async () => {
+    // Test vector from RFC 7636 appendix B.
+    expect(await codeChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')).toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
   });
-  it('treats a missing list as granted (older Chrome)', () => {
-    expect(hasRequiredScopes(undefined)).toBe(true);
+  it('returns the code only when the state matches', () => {
+    expect(parseRedirect('https://x.chromiumapp.org/?state=s1&code=abc', 's1')).toBe('abc');
+    expect(() => parseRedirect('https://x.chromiumapp.org/?state=other&code=abc', 's1')).toThrow(/did not match/);
+    expect(() => parseRedirect('https://x.chromiumapp.org/?state=s1&error=access_denied', 's1')).toThrow(/cancelled/);
   });
 });
 
@@ -36,8 +47,8 @@ describe('manifest', () => {
   it('pins the extension ID with a key', () => {
     expect(extensionIdFromKey(manifest.key)).toBe('bjaglgnbdhehinkophjalcihimeofann');
   });
-  it('asks only for read-only Drive access', () => {
-    expect(manifest.oauth2.scopes).toContain(DRIVE_SCOPE);
-    expect(manifest.oauth2.scopes.some((s: string) => s.includes('auth/drive') && s !== DRIVE_SCOPE)).toBe(false);
+  it('holds no OAuth client or Google host access (Google tokens stay on the server)', () => {
+    expect('oauth2' in manifest).toBe(false);
+    expect(manifest.host_permissions).toEqual(['https://*.supabase.co/*']);
   });
 });

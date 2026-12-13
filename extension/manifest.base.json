@@ -37,8 +37,6 @@
     "tabs"
   ],
   "host_permissions": [
-    "https://www.googleapis.com/*",
-    "https://oauth2.googleapis.com/*",
     "https://*.supabase.co/*"
   ],
   "content_scripts": [
@@ -51,13 +49,5 @@
       ],
       "run_at": "document_idle"
     }
-  ],
-  "oauth2": {
-    "client_id": "984863570193-cfgbb8dbhkam75ck76gqp0b8th4v5hfq.apps.googleusercontent.com",
-    "scopes": [
-      "openid",
-      "https://www.googleapis.com/auth/userinfo.email",
-      "https://www.googleapis.com/auth/drive.readonly"
-    ]
-  }
+  ]
 }

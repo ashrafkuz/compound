@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { send } from '../shared/messages';
-import type { IndexState } from '../shared/state';
+import type { IndexState, LinkedAccount } from '../shared/state';
 import { useCompoundState } from '../ui/useStorage';
 import { Wordmark } from '../ui/Wordmark';
 
@@ -14,15 +14,15 @@ export function Popup() {
   }, []);
 
   // The Google window takes focus and Chrome closes this popup; the service worker carries on.
-  const connect = async () => {
+  const run = async (message: Parameters<typeof send>[0]) => {
     setBusy(true);
     try {
-      await send({ type: 'auth/connect' });
+      await send(message);
     } finally {
       setBusy(false);
     }
   };
-
+  const connect = () => run({ type: 'auth/connect' });
   const togglePause = () => send({ type: 'settings/setPaused', paused: !settings.paused });
 
   if (!loaded) return <div className="popup" aria-busy="true" />;
@@ -40,6 +40,7 @@ export function Popup() {
             <p className="secondary" style={{ margin: 0 }}>
               Compound reads your Drive files and the doc you have open. Only you can see what it finds.
             </p>
+            {auth.message && <p className="small secondary" style={{ margin: 0 }} role="alert">{auth.message}</p>}
           </div>
           <button className="btn btn-primary btn-block" onClick={connect} disabled={busy}>
             Connect Google
@@ -56,18 +57,17 @@ export function Popup() {
         </div>
       )}
 
-      {(auth.status === 'needs_reconnect' || auth.status === 'missing_scope') && (
+      {auth.status === 'needs_reconnect' && (
         <>
           <div className="popup-body" aria-live="polite">
             <span className="pill pill-review" style={{ alignSelf: 'flex-start' }}>Check first</span>
-            <p className="title">{auth.status === 'missing_scope' ? 'Drive access is off' : 'Compound has stopped'}</p>
+            <p className="title">Compound has stopped</p>
             <p className="secondary" style={{ margin: 0 }}>{auth.message}</p>
             {auth.detail && <p className="caption secondary" style={{ margin: 0, opacity: 0.7 }}>{auth.detail}</p>}
           </div>
           <button className="btn btn-primary btn-block" onClick={connect} disabled={busy}>
             Reconnect Google
           </button>
-          {auth.email && <Account email={auth.email} />}
         </>
       )}
 
@@ -87,19 +87,63 @@ export function Popup() {
               {settings.paused ? 'Resume' : 'Pause'}
             </button>
           </div>
-          <Account email={auth.email} />
+          <Accounts
+            accounts={auth.accounts}
+            message={auth.message}
+            busy={busy}
+            onAdd={() => run({ type: 'auth/addAccount' })}
+            onReconnect={(email) => run({ type: 'auth/addAccount', loginHint: email })}
+            onRemove={(sub) => run({ type: 'auth/removeAccount', sub })}
+            onSignOut={() => run({ type: 'auth/signOut' })}
+          />
         </>
       )}
     </main>
   );
 }
 
-function Account({ email }: { email?: string }) {
+function Accounts(props: {
+  accounts: LinkedAccount[];
+  message?: string;
+  busy: boolean;
+  onAdd: () => void;
+  onReconnect: (email: string) => void;
+  onRemove: (sub: string) => void;
+  onSignOut: () => void;
+}) {
+  const [confirming, setConfirming] = useState<string | null>(null);
   return (
-    <div className="account">
-      <span className="caption secondary">Signed in as</span>
-      <span className="small strong email">{email ?? 'Unknown account'}</span>
-    </div>
+    <section className="account" aria-label="Google accounts">
+      <span className="caption secondary">Google accounts</span>
+      <ul className="account-list">
+        {props.accounts.map((a) => (
+          <li key={a.sub} className="account-row">
+            <span className="small strong email">{a.email}</span>
+            {confirming === a.sub ? (
+              <span className="account-confirm caption">
+                <span className="secondary">Remove its files from Compound?</span>
+                <button className="link" onClick={() => { setConfirming(null); props.onRemove(a.sub); }} disabled={props.busy}>Remove</button>
+                <button className="link" onClick={() => setConfirming(null)}>Keep</button>
+              </span>
+            ) : (
+              <span className="account-actions caption">
+                {a.needsReconnect && (
+                  <button className="link" onClick={() => props.onReconnect(a.email)} disabled={props.busy}>Reconnect</button>
+                )}
+                <button className="link secondary" onClick={() => setConfirming(a.sub)}>Remove</button>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {props.message && <p className="caption secondary" style={{ margin: 0 }} role="alert">{props.message}</p>}
+      <button className="btn btn-secondary btn-block" onClick={props.onAdd} disabled={props.busy}>
+        Add another Google account
+      </button>
+      <button className="link" style={{ alignSelf: 'flex-start', fontSize: 'var(--size-caption)' }} onClick={props.onSignOut}>
+        Sign out
+      </button>
+    </section>
   );
 }
 

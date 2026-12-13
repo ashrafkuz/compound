@@ -21,12 +21,7 @@ function readEnv() {
 }
 
 function writeStatic() {
-  // The OAuth client ID in manifest.base.json is the trial project's. It is not a secret (it ships
-  // in every copy of the extension). Set COMPOUND_OAUTH_CLIENT_ID to build against your own project.
-  const env = readEnv();
-  const parsed = JSON.parse(readFileSync(resolve(root, 'manifest.base.json'), 'utf8'));
-  if (env.COMPOUND_OAUTH_CLIENT_ID) parsed.oauth2.client_id = env.COMPOUND_OAUTH_CLIENT_ID;
-  const manifest = JSON.stringify(parsed, null, 2);
+  const manifest = JSON.stringify(JSON.parse(readFileSync(resolve(root, 'manifest.base.json'), 'utf8')), null, 2);
   mkdirSync(dist, { recursive: true });
   writeFileSync(resolve(dist, 'manifest.json'), manifest);
   cpSync(resolve(root, '../brand-kit/icons'), resolve(dist, 'icons'), { recursive: true });
@@ -40,7 +35,11 @@ writeStatic();
 const DEFAULT_API_URL = 'https://fwlxgryqeqgvawmbmwwt.supabase.co/functions/v1/api';
 const apiUrl = (readEnv().COMPOUND_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
 
-const define = { __COMPOUND_API_URL__: JSON.stringify(apiUrl) };
+// Google "Web application" OAuth client ID used by launchWebAuthFlow. Not a secret (its secret stays on
+// the server). Set COMPOUND_WEB_CLIENT_ID in extension/.env or the environment.
+const webClientId = readEnv().COMPOUND_WEB_CLIENT_ID || 'SET_ME';
+if (webClientId === 'SET_ME') console.warn('[compound] COMPOUND_WEB_CLIENT_ID is not set. Connect Google will show a setup error.');
+const define = { __COMPOUND_API_URL__: JSON.stringify(apiUrl), __COMPOUND_WEB_CLIENT_ID__: JSON.stringify(webClientId) };
 
 const watchOpt = watch ? {} : null;
 await build({ root, configFile: resolve(root, 'vite.config.ts'), define, build: { watch: watchOpt } });

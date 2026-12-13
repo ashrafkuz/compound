@@ -1,5 +1,5 @@
 // Decides what to index and what to remove after listing Drive. Pure, so it is tested directly.
-import { MAX_FILE_BYTES, type DriveItem } from '../sources/drive';
+import { MAX_FILE_BYTES, type DriveItem } from './drive';
 
 /** fileId -> the modifiedTime we last finished with. */
 export type IndexedMap = Record<string, string>;

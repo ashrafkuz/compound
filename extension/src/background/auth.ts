@@ -1,18 +1,20 @@
 // Google sign-in for the service worker.
 //
-// chrome.identity.getAuthToken uses the OAuth client in manifest.json ("Chrome extension" type).
-// Chrome caches the token and refreshes it, so we ask for it non-interactively whenever we need one.
-// It signs in with the Chrome profile's account (the sync account, else the first Google web account).
-//
-// All Drive access will go through sources/drive.ts (milestone 2) using googleFetch() below, so the
-// scope can later move from drive.readonly to drive.file without touching callers.
+// chrome.identity.launchWebAuthFlow opens Google's own sign-in window with an account chooser, so a
+// student can link any Google account (school, personal), not only the Chrome profile's. We use the
+// authorization-code flow with PKCE: the extension gets a one-time code and hands it to Compound's
+// server, which exchanges it using the Web client's secret and keeps the refresh token. The extension
+// never holds a Google token; it keeps only a Compound session token.
 
-import { type AuthState, DEFAULT_AUTH, STORAGE_KEYS, readAuth } from '../shared/state';
+import { type AuthState, DEFAULT_AUTH, type LinkedAccount, readAuth, writeAuth } from '../shared/state';
+import { ApiError, api } from './api';
+
+declare const __COMPOUND_WEB_CLIENT_ID__: string;
+export const WEB_CLIENT_ID: string = typeof __COMPOUND_WEB_CLIENT_ID__ === 'string' ? __COMPOUND_WEB_CLIENT_ID__ : 'SET_ME';
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
-export const EMAIL_SCOPE = 'https://www.googleapis.com/auth/userinfo.email';
-const USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
-const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
+export const SCOPES = ['openid', 'email', DRIVE_SCOPE];
+const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 
 export class AuthError extends Error {
   constructor(message: string) {
@@ -21,139 +23,135 @@ export class AuthError extends Error {
   }
 }
 
-async function writeAuth(next: Omit<AuthState, 'updatedAt'>): Promise<AuthState> {
-  const state = { ...next, updatedAt: Date.now() };
-  await chrome.storage.local.set({ [STORAGE_KEYS.auth]: state });
-  return state;
+function base64Url(bytes: Uint8Array): string {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** True when every scope Compound needs was granted. Chrome omits grantedScopes on some versions; treat that as granted. */
-export function hasRequiredScopes(granted: string[] | undefined): boolean {
-  if (!granted) return true;
-  return [DRIVE_SCOPE, EMAIL_SCOPE].every((s) => granted.includes(s));
+export function randomString(bytes = 32): string {
+  return base64Url(crypto.getRandomValues(new Uint8Array(bytes)));
 }
 
-async function requestToken(interactive: boolean): Promise<{ token: string; grantedScopes?: string[] }> {
-  try {
-    const result = await chrome.identity.getAuthToken({ interactive, enableGranularPermissions: true });
-    if (!result?.token) throw new AuthError('Google did not return a token.');
-    return { token: result.token, grantedScopes: result.grantedScopes };
-  } catch (e) {
-    throw e instanceof AuthError ? e : new AuthError(e instanceof Error ? e.message : String(e));
-  }
+/** PKCE S256 challenge for a verifier (RFC 7636). */
+export async function codeChallenge(verifier: string): Promise<string> {
+  return base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
 }
 
-async function fetchUserInfo(token: string): Promise<{ sub: string; email: string }> {
-  const res = await fetch(USERINFO_URL, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new AuthError(`Google user info failed (${res.status}).`);
-  const body = (await res.json()) as { sub?: unknown; email?: unknown };
-  if (typeof body.sub !== 'string' || typeof body.email !== 'string') throw new AuthError('Google user info was incomplete.');
-  return { sub: body.sub, email: body.email };
-}
-
-/** Interactive sign-in. Only call from a user action (the Connect or Reconnect button). */
-export async function connect(): Promise<AuthState> {
-  const previous = await readAuth();
-  await writeAuth({ ...previous, status: 'connecting', message: undefined });
-  try {
-    const { token, grantedScopes } = await requestToken(true);
-    if (!hasRequiredScopes(grantedScopes)) {
-      return writeAuth({
-        status: 'missing_scope',
-        message: 'Compound needs to read your Drive files. Connect again and leave Drive access ticked.',
-      });
-    }
-    const user = await fetchUserInfo(token);
-    return writeAuth({ status: 'connected', email: user.email, googleUserId: user.sub });
-  } catch (e) {
-    // Closing the Google window lands here too. Go back to where we were, not to an error.
-    const wasConnected = previous.status === 'connected' || previous.status === 'needs_reconnect';
-    return writeAuth({
-      ...previous,
-      status: wasConnected ? 'needs_reconnect' : 'signed_out',
-      message: wasConnected ? 'Google sign-in did not finish. Try again.' : undefined,
-    });
-  }
-}
-
-async function markNeedsReconnect(detail?: string): Promise<void> {
-  const current = await readAuth();
-  if (current.status === 'signed_out') return;
-  console.warn('[compound] needs reconnect:', detail);
-  await writeAuth({
-    ...current,
-    status: 'needs_reconnect',
-    message: 'Your Google sign-in has expired. Reconnect to keep Compound working.',
-    detail: detail?.slice(0, 200),
+export function buildAuthUrl(p: { clientId: string; redirectUri: string; challenge: string; state: string; loginHint?: string }): string {
+  const params = new URLSearchParams({
+    client_id: p.clientId,
+    redirect_uri: p.redirectUri,
+    response_type: 'code',
+    scope: SCOPES.join(' '),
+    access_type: 'offline',
+    // consent: Google returns a refresh token every time. select_account: the account chooser always shows.
+    prompt: 'consent select_account',
+    include_granted_scopes: 'true',
+    code_challenge: p.challenge,
+    code_challenge_method: 'S256',
+    state: p.state,
   });
+  if (p.loginHint) params.set('login_hint', p.loginHint);
+  return `${AUTH_URL}?${params}`;
+}
+
+/** The code from Google's redirect, after checking the state. */
+export function parseRedirect(redirectUrl: string, expectedState: string): string {
+  const url = new URL(redirectUrl);
+  const params = new URLSearchParams(url.search || url.hash.slice(1));
+  if (params.get('state') !== expectedState) throw new AuthError('Sign-in reply did not match. Try again.');
+  const error = params.get('error');
+  if (error) throw new AuthError(error === 'access_denied' ? 'Google sign-in was cancelled.' : `Google sign-in failed (${error}).`);
+  const code = params.get('code');
+  if (!code) throw new AuthError('Google did not return a sign-in code.');
+  return code;
+}
+
+interface SignInReply {
+  session?: string;
+  user: { id: string; email: string };
+  account: LinkedAccount;
+  accounts: LinkedAccount[];
+}
+
+/** Opens Google's window and sends the code to the server. `session` adds the account to that user. */
+async function googleSignIn(session: string | null, loginHint?: string): Promise<SignInReply> {
+  if (!WEB_CLIENT_ID || WEB_CLIENT_ID === 'SET_ME') throw new AuthError('Compound is missing its Google sign-in setup (web client ID).');
+  const verifier = randomString(48);
+  const state = randomString(16);
+  const redirectUri = chrome.identity.getRedirectURL();
+  const url = buildAuthUrl({ clientId: WEB_CLIENT_ID, redirectUri, challenge: await codeChallenge(verifier), state, loginHint });
+  let redirect: string | undefined;
+  try {
+    redirect = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
+  } catch (e) {
+    // Closing the window lands here.
+    throw new AuthError(e instanceof Error && /did not approve|closed|cancel/i.test(e.message) ? 'Google sign-in was cancelled.' : 'Google sign-in did not finish.');
+  }
+  if (!redirect) throw new AuthError('Google sign-in did not finish.');
+  const code = parseRedirect(redirect, state);
+  return api<SignInReply>('/auth/google', { body: { code, codeVerifier: verifier, redirectUri }, session });
 }
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const cancelled = (e: unknown) => e instanceof AuthError && /cancelled/.test(e.message);
 
-/** A token for background work. Never shows a prompt; flips the state to needs_reconnect if one would be needed. */
-export async function getToken(): Promise<string> {
-  const auth = await readAuth();
-  if (auth.status !== 'connected') throw new AuthError(`Not connected (${auth.status}).`);
+/** Sign in (or sign back in). Only call from a user action. */
+export async function connect(): Promise<AuthState> {
+  const previous = await readAuth();
+  await writeAuth({ ...previous, status: 'connecting', message: undefined, detail: undefined });
   try {
-    return (await requestToken(false)).token;
+    const reply = await googleSignIn(null);
+    if (!reply.session) throw new AuthError('Compound did not start a session.');
+    return writeAuth({ status: 'connected', session: reply.session, email: reply.user.email, accounts: reply.accounts });
   } catch (e) {
-    await markNeedsReconnect(`token: ${errorText(e)}`);
-    throw e;
+    const back = previous.status === 'connecting' ? DEFAULT_AUTH : previous;
+    return writeAuth({ ...back, message: cancelled(e) ? back.message : errorText(e), detail: e instanceof ApiError ? e.code : undefined });
   }
 }
 
-/**
- * fetch() with the Google token attached. On 401 the cached token is dropped and the request retried once
- * with a fresh token; a second 401 means the grant is gone.
- */
-export async function googleFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  const attempt = async (token: string) =>
-    fetch(url, { ...init, headers: { ...(init.headers as Record<string, string>), Authorization: `Bearer ${token}` } });
-
-  const first = await getToken();
-  const res = await attempt(first);
-  if (res.status !== 401) return res;
-
-  await chrome.identity.removeCachedAuthToken({ token: first });
-  const second = await getToken();
-  const retry = await attempt(second);
-  if (retry.status === 401) {
-    await chrome.identity.removeCachedAuthToken({ token: second });
-    await markNeedsReconnect(`401 from ${new URL(url).host}`);
-    throw new AuthError('Google rejected the sign-in.');
+/** Link another Google account to the signed-in user, or refresh one that needs reconnecting. */
+export async function addAccount(loginHint?: string): Promise<AuthState> {
+  const auth = await readAuth();
+  if (auth.status !== 'connected' || !auth.session) return connect();
+  try {
+    const reply = await googleSignIn(auth.session, loginHint);
+    return writeAuth({ ...auth, accounts: reply.accounts, message: undefined, detail: undefined });
+  } catch (e) {
+    const now = await readAuth();
+    return writeAuth({ ...now, message: cancelled(e) ? undefined : errorText(e) });
   }
-  return retry;
 }
 
-/** Quiet check on startup and when the popup opens: is the saved sign-in still usable? */
+/** Unlink one account. Its documents are deleted on the server. Removing the last one deletes the user. */
+export async function removeAccount(sub: string): Promise<AuthState> {
+  const reply = await api<{ deletedUser: boolean; accounts: LinkedAccount[] }>(`/accounts/${encodeURIComponent(sub)}`, { method: 'DELETE' });
+  if (reply.deletedUser) return writeAuth(DEFAULT_AUTH);
+  return writeAuth({ ...(await readAuth()), accounts: reply.accounts });
+}
+
+/** Ends this browser's session. Linked accounts and indexed files stay; signing in again restores them. */
+export async function signOut(): Promise<AuthState> {
+  await api('/auth/logout', { body: {} }).catch(() => undefined);
+  return writeAuth(DEFAULT_AUTH);
+}
+
+/** Quiet refresh of the account list when the popup opens or Chrome starts. */
 export async function check(): Promise<AuthState> {
   const auth = await readAuth();
-  if (auth.status !== 'connected' && auth.status !== 'needs_reconnect') return auth;
+  if (auth.status !== 'connected' || !auth.session) return auth;
   try {
-    const { token, grantedScopes } = await requestToken(false);
-    if (!hasRequiredScopes(grantedScopes)) {
-      return writeAuth({ ...auth, status: 'missing_scope', message: 'Compound needs to read your Drive files. Connect again and leave Drive access ticked.' });
-    }
-    if (auth.status === 'needs_reconnect') {
-      const user = await fetchUserInfo(token);
-      return writeAuth({ status: 'connected', email: user.email, googleUserId: user.sub });
-    }
-    return auth;
-  } catch (e) {
-    await markNeedsReconnect(`check: ${errorText(e)}`);
+    const me = await api<{ user: { email: string | null }; accounts: LinkedAccount[] }>('/me');
+    return writeAuth({ ...auth, email: me.user.email ?? auth.email, accounts: me.accounts });
+  } catch {
+    // Offline or server trouble: keep what we have. A dead session is handled inside api().
     return readAuth();
   }
 }
 
-/** Revoke Compound's access with Google and forget the account locally. */
-export async function disconnect(): Promise<AuthState> {
-  try {
-    const { token } = await requestToken(false);
-    await fetch(`${REVOKE_URL}?token=${encodeURIComponent(token)}`, { method: 'POST' }).catch(() => undefined);
-    await chrome.identity.removeCachedAuthToken({ token });
-  } catch {
-    // No usable token: nothing to revoke with Google.
-  }
-  await chrome.identity.clearAllCachedAuthTokens().catch(() => undefined);
-  return writeAuth(DEFAULT_AUTH);
+/** The server said Google no longer honours this account's grant. */
+export async function markAccountReconnect(sub: string): Promise<void> {
+  const auth = await readAuth();
+  await writeAuth({ ...auth, accounts: auth.accounts.map((a) => (a.sub === sub ? { ...a, needsReconnect: true } : a)) });
 }

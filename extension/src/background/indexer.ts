@@ -1,10 +1,12 @@
-// Background indexing. Runs in small, resumable steps from an alarm, because Chrome stops idle
-// service workers. All progress lives in chrome.storage, so a stopped worker picks up where it left off.
-import { DriveError, listFolders, listIndexableFiles } from '../sources/drive';
+// Background indexing. Runs in resumable steps from an alarm, because Chrome stops idle service
+// workers. All progress lives in chrome.storage, so a stopped worker picks up where it left off.
+// Each linked Google account is listed and indexed separately; the server reads Drive with that
+// account's token. Queue and index keys are "account:fileId".
+import type { DriveItem } from '../shared/drive';
 import { planSync } from '../shared/syncPlan';
-import { DEFAULT_INDEX, type IndexState, readAuth, readIndex, readSettings, writeIndex } from '../shared/state';
-import { API_URL, ApiError, api, logEvent, type IngestResponse } from './api';
-import { AuthError } from './auth';
+import { DEFAULT_INDEX, type IndexState, indexKey, readAuth, readIndex, readSettings, splitIndexKey, writeIndex } from '../shared/state';
+import { API_URL, ApiError, SessionError, api, logEvent, type IngestResponse } from './api';
+import { markAccountReconnect } from './auth';
 
 export const INDEX_ALARM = 'compound-index';
 const RELIST_EVERY_MS = 24 * 60 * 60 * 1000;
@@ -19,12 +21,12 @@ export function scheduleIndexing(): void {
   chrome.alarms.create(INDEX_ALARM, { periodInMinutes: 1, delayInMinutes: 0.1 });
 }
 
-/** Forget local progress (on disconnect or delete). The next tick starts from a fresh listing. */
+/** Forget local progress (on sign-out or delete). The next tick starts from a fresh listing. */
 export async function resetIndex(): Promise<void> {
   await writeIndex(DEFAULT_INDEX);
 }
 
-/** Ask for a fresh Drive listing on the next tick (after a settings change such as excluded folders). */
+/** Ask for a fresh Drive listing on the next tick (after a settings change, or an account added or removed). */
 export async function requestRelist(): Promise<void> {
   const state = await readIndex();
   await writeIndex({ ...state, lastListedAt: 0 });
@@ -33,30 +35,58 @@ export async function requestRelist(): Promise<void> {
 
 async function canRun(): Promise<boolean> {
   const [auth, settings] = await Promise.all([readAuth(), readSettings()]);
-  return Boolean(API_URL) && auth.status === 'connected' && !settings.paused;
+  return Boolean(API_URL) && auth.status === 'connected' && Boolean(auth.session) && !settings.paused;
+}
+
+/** Keys of `indexed` that belong to one account, as a plain fileId map for planSync. */
+function indexedFor(account: string, indexed: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, modified] of Object.entries(indexed)) {
+    const k = splitIndexKey(key);
+    if (k.account === account) out[k.fileId] = modified;
+  }
+  return out;
 }
 
 async function list(state: IndexState): Promise<IndexState> {
   await writeIndex({ ...state, status: 'listing', message: undefined });
-  const [files, folders, settings] = await Promise.all([listIndexableFiles(), listFolders(), readSettings()]);
-  const plan = planSync(files, folders, settings.excludedFolderIds, state.indexed);
+  const [auth, settings] = await Promise.all([readAuth(), readSettings()]);
+  const accounts = auth.accounts.filter((a) => !a.needsReconnect);
+  const linked = new Set(auth.accounts.map((a) => a.sub));
 
-  const indexed = { ...state.indexed };
-  if (plan.toPrune.length) {
-    await api('/prune', { body: { fileIds: plan.toPrune } });
-    for (const id of plan.toPrune) delete indexed[id];
+  // Files of accounts that are no longer linked: the server already deleted them with the account.
+  const indexed: Record<string, string> = {};
+  for (const [key, modified] of Object.entries(state.indexed)) if (linked.has(splitIndexKey(key).account)) indexed[key] = modified;
+
+  const queue: string[] = [];
+  const pendingModified: Record<string, string> = {};
+  let total = 0;
+  for (const account of accounts) {
+    let listing: { files: DriveItem[]; folders: DriveItem[] };
+    try {
+      listing = await api<{ files: DriveItem[]; folders: DriveItem[] }>(`/drive/files?account=${encodeURIComponent(account.sub)}`);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'account_reconnect') {
+        await markAccountReconnect(account.sub);
+        continue;
+      }
+      throw e;
+    }
+    const mine = indexedFor(account.sub, indexed);
+    const plan = planSync(listing.files, listing.folders, settings.excludedFolderIds, mine);
+    if (plan.toPrune.length) {
+      await api('/prune', { body: { account: account.sub, fileIds: plan.toPrune } });
+      for (const id of plan.toPrune) delete indexed[indexKey(account.sub, id)];
+    }
+    const modified = new Map(listing.files.map((f) => [f.id, f.modifiedTime]));
+    for (const id of plan.toIndex) {
+      const key = indexKey(account.sub, id);
+      queue.push(key);
+      pendingModified[key] = modified.get(id)!;
+    }
+    total += plan.total;
   }
-  const modified = new Map(files.map((f) => [f.id, f.modifiedTime]));
-  // Remember modified times now so each queued file is checked against what was listed.
-  return {
-    ...state,
-    status: plan.toIndex.length ? 'indexing' : 'done',
-    total: plan.total,
-    queue: plan.toIndex,
-    indexed,
-    lastListedAt: Date.now(),
-    pendingModified: Object.fromEntries(plan.toIndex.map((id) => [id, modified.get(id)!])),
-  };
+  return { ...state, status: queue.length ? 'indexing' : 'done', total, queue, indexed, lastListedAt: Date.now(), pendingModified };
 }
 
 /** One step of indexing. Safe to call often; only one runs at a time. */
@@ -77,51 +107,63 @@ export async function runIndexTick(): Promise<void> {
     let stop = false;
     let failure: unknown;
     const inFlight = new Set<string>();
+    const skipAccounts = new Set<string>();
     const worker = async () => {
       while (!stop && Date.now() - started < TICK_BUDGET_MS) {
-        const fileId = state.queue.find((id) => !inFlight.has(id));
-        if (!fileId) return;
+        const key = state.queue.find((k) => !inFlight.has(k) && !skipAccounts.has(splitIndexKey(k).account));
+        if (!key) return;
         if (!(await canRun())) { stop = true; return; } // Pause stops reading straight away.
-        inFlight.add(fileId);
+        const { account, fileId } = splitIndexKey(key);
+        inFlight.add(key);
         try {
-          const result = await api<IngestResponse>('/ingest', { body: { fileId } });
+          const result = await api<IngestResponse>('/ingest', { body: { account, fileId } });
           if (result.status === 'budget') {
             state = { ...state, status: 'budget', message: result.reason };
             stop = true;
             return;
           }
           const pending = { ...state.pendingModified };
-          const modifiedTime = pending[fileId] ?? new Date().toISOString();
-          delete pending[fileId];
+          const modifiedTime = pending[key] ?? new Date().toISOString();
+          delete pending[key];
           state = {
             ...state,
             status: 'indexing',
-            queue: state.queue.filter((id) => id !== fileId),
-            indexed: { ...state.indexed, [fileId]: modifiedTime },
+            queue: state.queue.filter((k) => k !== key),
+            indexed: { ...state.indexed, [key]: modifiedTime },
             failed: state.failed + (result.status === 'failed' ? 1 : 0),
             pendingModified: pending,
             message: undefined,
           };
           await writeIndex(state);
         } catch (e) {
-          failure ??= e;
-          stop = true;
+          if (e instanceof ApiError && e.code === 'account_reconnect') {
+            // Leave this account's files queued; the others carry on.
+            skipAccounts.add(account);
+            await markAccountReconnect(account);
+          } else {
+            failure ??= e;
+            stop = true;
+          }
         } finally {
-          inFlight.delete(fileId);
+          inFlight.delete(key);
         }
       }
     };
     await Promise.all(Array.from({ length: PARALLEL_FILES }, worker));
     if (failure) throw failure;
+
     if (!state.queue.length && state.status !== 'budget') state = { ...state, status: 'done' };
+    else if (skipAccounts.size && state.queue.every((k) => skipAccounts.has(splitIndexKey(k).account))) {
+      state = { ...state, status: 'error', message: 'Reconnect the Google account marked below to finish indexing it.' };
+    }
     await writeIndex(state);
   } catch (e) {
     const state = await readIndex();
-    if (e instanceof AuthError) {
-      await writeIndex({ ...state, status: 'error', message: 'Reconnect Google to keep indexing.' });
-    } else if (e instanceof DriveError) {
-      logEvent('index_error', { stage: 'drive_list', status: e.status, reason: e.reason });
-      await writeIndex({ ...state, status: 'error', message: driveMessage(e) });
+    if (e instanceof SessionError) {
+      await writeIndex({ ...state, status: 'error', message: 'Connect Google again to keep indexing.' });
+    } else if (e instanceof ApiError && e.status >= 400 && e.status < 500) {
+      logEvent('index_error', { stage: 'api', status: e.status, code: e.code });
+      await writeIndex({ ...state, status: 'error', message: `${e.message}` });
     } else if (e instanceof ApiError || e instanceof TypeError) {
       // TypeError is what fetch throws when offline. The next tick tries again.
       await writeIndex({ ...state, status: 'error', message: "Can't reach Compound's server right now. It will try again." });
@@ -131,11 +173,4 @@ export async function runIndexTick(): Promise<void> {
   } finally {
     running = false;
   }
-}
-
-/** Plain words for the Drive errors a student can act on. */
-export function driveMessage(e: DriveError): string {
-  if (e.reason === 'accessNotConfigured' || e.reason === 'SERVICE_DISABLED') return 'Google Drive is turned off for this app. It will try again.';
-  if (e.status === 403 || e.status === 401) return `Google Drive refused access (${e.reason}). Try a personal Google account.`;
-  return `Google Drive had a problem (${e.status}). It will try again.`;
 }

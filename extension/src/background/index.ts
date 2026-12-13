@@ -1,6 +1,6 @@
 import type { Message, Reply } from '../shared/messages';
-import { STORAGE_KEYS, readSettings } from '../shared/state';
-import { check, connect, disconnect } from './auth';
+import { STORAGE_KEYS, readAuth, readSettings } from '../shared/state';
+import { addAccount, check, connect, removeAccount, signOut } from './auth';
 import { logEvent } from './api';
 import { setToolbarIcon } from './icon';
 import { INDEX_ALARM, requestRelist, resetIndex, runIndexTick, scheduleIndexing } from './indexer';
@@ -32,18 +32,38 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
     case 'auth/connect': {
       const state = await connect();
       if (state.status === 'connected') {
-        logEvent('connected');
+        logEvent('connected', { accounts: state.accounts.length });
         scheduleIndexing();
-        void runIndexTick();
+        await requestRelist();
       }
       return { ok: true };
     }
+    case 'auth/addAccount': {
+      const before = (await readAuth()).accounts.length;
+      const state = await addAccount(message.loginHint);
+      if (state.status === 'connected') {
+        if (state.accounts.length > before) logEvent('account_added', { accounts: state.accounts.length });
+        await requestRelist();
+      }
+      return { ok: true };
+    }
+    case 'auth/removeAccount': {
+      const state = await removeAccount(message.sub);
+      if (state.status === 'connected') {
+        logEvent('account_removed', { accounts: state.accounts.length });
+        await requestRelist();
+      } else {
+        await resetIndex();
+      }
+      return { ok: true };
+    }
+    case 'auth/signOut':
+      logEvent('signed_out');
+      await signOut();
+      await resetIndex();
+      return { ok: true };
     case 'auth/check':
       await check();
-      return { ok: true };
-    case 'auth/disconnect':
-      await disconnect();
-      await resetIndex();
       return { ok: true };
     case 'settings/setPaused': {
       const settings = await readSettings();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DriveItem } from '../sources/drive';
+import type { DriveItem } from '../shared/drive';
 import { isExcluded, planSync } from '../shared/syncPlan';
 
 const file = (id: string, modifiedTime: string, parents: string[] = ['root'], size?: string): DriveItem => ({

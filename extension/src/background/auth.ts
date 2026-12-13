@@ -76,15 +76,19 @@ export async function connect(): Promise<AuthState> {
   }
 }
 
-async function markNeedsReconnect(): Promise<void> {
+async function markNeedsReconnect(detail?: string): Promise<void> {
   const current = await readAuth();
   if (current.status === 'signed_out') return;
+  console.warn('[compound] needs reconnect:', detail);
   await writeAuth({
     ...current,
     status: 'needs_reconnect',
     message: 'Your Google sign-in has expired. Reconnect to keep Compound working.',
+    detail: detail?.slice(0, 200),
   });
 }
+
+const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** A token for background work. Never shows a prompt; flips the state to needs_reconnect if one would be needed. */
 export async function getToken(): Promise<string> {
@@ -93,7 +97,7 @@ export async function getToken(): Promise<string> {
   try {
     return (await requestToken(false)).token;
   } catch (e) {
-    await markNeedsReconnect();
+    await markNeedsReconnect(`token: ${errorText(e)}`);
     throw e;
   }
 }
@@ -115,7 +119,7 @@ export async function googleFetch(url: string, init: RequestInit = {}): Promise<
   const retry = await attempt(second);
   if (retry.status === 401) {
     await chrome.identity.removeCachedAuthToken({ token: second });
-    await markNeedsReconnect();
+    await markNeedsReconnect(`401 from ${new URL(url).host}`);
     throw new AuthError('Google rejected the sign-in.');
   }
   return retry;
@@ -135,8 +139,8 @@ export async function check(): Promise<AuthState> {
       return writeAuth({ status: 'connected', email: user.email, googleUserId: user.sub });
     }
     return auth;
-  } catch {
-    await markNeedsReconnect();
+  } catch (e) {
+    await markNeedsReconnect(`check: ${errorText(e)}`);
     return readAuth();
   }
 }

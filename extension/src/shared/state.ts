@@ -15,6 +15,8 @@ export interface AuthState {
   googleUserId?: string;
   /** Plain-language reason shown under the Reconnect button. Never contains document text. */
   message?: string;
+  /** Technical reason for the last needs_reconnect, shown small for debugging. No document text. */
+  detail?: string;
   updatedAt: number;
 }
 

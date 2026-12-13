@@ -62,6 +62,7 @@ export function Popup() {
             <span className="pill pill-review" style={{ alignSelf: 'flex-start' }}>Check first</span>
             <p className="title">{auth.status === 'missing_scope' ? 'Drive access is off' : 'Compound has stopped'}</p>
             <p className="secondary" style={{ margin: 0 }}>{auth.message}</p>
+            {auth.detail && <p className="caption secondary" style={{ margin: 0, opacity: 0.7 }}>{auth.detail}</p>}
           </div>
           <button className="btn btn-primary btn-block" onClick={connect} disabled={busy}>
             Reconnect Google

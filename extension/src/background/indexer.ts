@@ -8,9 +8,10 @@ import { AuthError } from './auth';
 
 export const INDEX_ALARM = 'compound-index';
 const RELIST_EVERY_MS = 24 * 60 * 60 * 1000;
-/** Stay well inside one service worker wake-up. */
-const TICK_BUDGET_MS = 25_000;
-const MAX_FILES_PER_TICK = 8;
+/** Stop starting new files after this long, so a tick ends before the next alarm. Active requests keep the worker alive. */
+const TICK_BUDGET_MS = 50_000;
+/** Files read at the same time. Each one is a Drive download, text extraction and one embedding call on the server. */
+export const PARALLEL_FILES = 6;
 
 let running = false;
 
@@ -72,30 +73,46 @@ export async function runIndexTick(): Promise<void> {
       await writeIndex(state);
     }
 
-    let processed = 0;
-    while (state.queue.length && processed < MAX_FILES_PER_TICK && Date.now() - started < TICK_BUDGET_MS) {
-      if (!(await canRun())) break; // Pause stops reading straight away.
-      const fileId = state.queue[0]!;
-      const result = await api<IngestResponse>('/ingest', { body: { fileId } });
-      if (result.status === 'budget') {
-        state = { ...state, status: 'budget', message: result.reason };
-        break;
+    // A few workers share one queue. JavaScript runs one callback at a time, so updating `state` between awaits is safe.
+    let stop = false;
+    let failure: unknown;
+    const inFlight = new Set<string>();
+    const worker = async () => {
+      while (!stop && Date.now() - started < TICK_BUDGET_MS) {
+        const fileId = state.queue.find((id) => !inFlight.has(id));
+        if (!fileId) return;
+        if (!(await canRun())) { stop = true; return; } // Pause stops reading straight away.
+        inFlight.add(fileId);
+        try {
+          const result = await api<IngestResponse>('/ingest', { body: { fileId } });
+          if (result.status === 'budget') {
+            state = { ...state, status: 'budget', message: result.reason };
+            stop = true;
+            return;
+          }
+          const pending = { ...state.pendingModified };
+          const modifiedTime = pending[fileId] ?? new Date().toISOString();
+          delete pending[fileId];
+          state = {
+            ...state,
+            status: 'indexing',
+            queue: state.queue.filter((id) => id !== fileId),
+            indexed: { ...state.indexed, [fileId]: modifiedTime },
+            failed: state.failed + (result.status === 'failed' ? 1 : 0),
+            pendingModified: pending,
+            message: undefined,
+          };
+          await writeIndex(state);
+        } catch (e) {
+          failure ??= e;
+          stop = true;
+        } finally {
+          inFlight.delete(fileId);
+        }
       }
-      const pending = { ...state.pendingModified };
-      const modifiedTime = pending[fileId] ?? new Date().toISOString();
-      delete pending[fileId];
-      state = {
-        ...state,
-        status: 'indexing',
-        queue: state.queue.slice(1),
-        indexed: { ...state.indexed, [fileId]: modifiedTime },
-        failed: state.failed + (result.status === 'failed' ? 1 : 0),
-        pendingModified: pending,
-        message: undefined,
-      };
-      await writeIndex(state);
-      processed++;
-    }
+    };
+    await Promise.all(Array.from({ length: PARALLEL_FILES }, worker));
+    if (failure) throw failure;
     if (!state.queue.length && state.status !== 'budget') state = { ...state, status: 'done' };
     await writeIndex(state);
   } catch (e) {

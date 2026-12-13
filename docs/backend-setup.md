@@ -48,10 +48,14 @@ indexing pauses for everyone), `USER_DAILY_CHECKS` (`60`, open-doc checks per st
 ## 4. Database tables
 
 **SQL Editor** > **New query**. Run each file in `supabase/migrations/` in order (`0001_init.sql`,
-`0002_smaller_embeddings.sql`, `0003_accounts.sql`, `0004_doc_checks.sql`): paste it, click **Run**, and expect "Success. No rows
+`0002_smaller_embeddings.sql`, `0003_accounts.sql`, `0004_doc_checks.sql`, `0005_notifications.sql`): paste it, click **Run**, and expect "Success. No rows
 returned". **Table Editor** should then list users, google_accounts, sessions, sources, documents,
 document_chunks, events, doc_snapshots and matches. `doc_snapshots` holds only paragraph hashes and word
 counts of the open doc, never its text.
+
+`0005_notifications.sql` adds `matches.notified_at` (when a match was shown as a card; it drives the
+one-per-doc-per-hour and three-per-day limits) and the view `weekly_user_stats`. Settings (pause, quiet
+mode, excluded folders) live in the existing `users.paused` and `users.settings` columns.
 
 ## 5. Deploy the function
 
@@ -91,3 +95,11 @@ then "Indexed X of Y files".
   The `error` column gives a short reason for each failure, never file text.
 - **Table Editor** > **events**: one `indexed_file` row per embedded file, with `ai_cost_cents`.
 - **Edge Functions** > **api** > **Logs**: request errors only. Document text is never logged.
+- **Trial numbers**: **SQL Editor** > `select * from weekly_user_stats order by week desc, owner;`. One row
+  per student per week: installed, connected, indexed_files, check_runs, candidates_found,
+  notifications_shown, opened, not_useful, dismissed, paused and ai_cost_cents. Only the service role (and
+  you, in the dashboard) can read it; the extension and anonymous callers can't.
+- **Events logged**: `installed` (once, after the first connect), `connected`, `indexed_file`, `check_run`,
+  `candidate_found`, `notification_shown`, `notification_held` (with the rule that held it), `opened`,
+  `not_useful`, `dismissed`, `paused` / `resumed`, `settings_changed`, plus `ai_call` rows carrying
+  `ai_cost_cents`. Props hold counts, scores, file names in verdict summaries and IDs, never document text.

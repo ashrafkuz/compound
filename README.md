@@ -50,6 +50,13 @@ reload arrow on the Compound card.
 |---|---|
 | 1. Skeleton, Google sign-in, popup with email | Done |
 | 2. Indexing | Done |
-| 3. Reading the open doc | Built; needs migration 0004 and a deploy |
-| 4. Matching | Built; needs `ANTHROPIC_API_KEY`, migration 0004 and a deploy |
-| 5. Notification card | Next |
+| 3. Reading the open doc | Done |
+| 4. Matching | Done |
+| 5. Notification card | Built; needs migration 0005 and a deploy |
+| 6. Notification rules (server) | Built; needs migration 0005 and a deploy |
+| 7. Side panel doc view | Built |
+| 8. Settings (in the side panel) | Built; needs a deploy |
+| 9. First-run screen | Built |
+| 10. Logging, `weekly_user_stats`, [TESTERS.md](TESTERS.md) | Built; needs migration 0005 |
+
+Phase 1 is complete once migration 0005 is run and the function is redeployed.

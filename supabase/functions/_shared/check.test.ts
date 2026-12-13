@@ -179,11 +179,19 @@ describe('matching', () => {
     expect(store.events.find((e) => e.type === 'check_run')?.props.outcome).toBe('match');
   });
 
-  it('stays quiet without calling Sonnet when nothing reaches 0.8', async () => {
-    const { store, deps, calls } = await setup([judged(0.79)]);
+  it('stays quiet without calling Sonnet when Haiku shortlists nothing', async () => {
+    const { store, deps, calls } = await setup([judged(0.59)]);
     expect(await findMatch('u1', doc, deps)).toMatchObject({ status: 'nothing', reason: 'nothing_useful' });
     expect(calls).toHaveLength(1);
     expect(store.matches).toHaveLength(0);
+  });
+
+  it('sends a 0.6 Haiku shortlist to Sonnet, and shows it only if Sonnet reaches 0.8', async () => {
+    const low = await setup([judged(0.65), checked(true, 0.7)]);
+    expect(await findMatch('u1', doc, low.deps)).toMatchObject({ status: 'nothing', reason: 'rejected_by_check' });
+    expect(low.calls).toHaveLength(2);
+    const high = await setup([judged(0.65), checked(true, 0.85)]);
+    expect(await findMatch('u1', doc, high.deps)).toMatchObject({ status: 'match' });
   });
 
   it("follows Sonnet's verdict", async () => {

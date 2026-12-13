@@ -20,6 +20,9 @@ export const CANDIDATES_JUDGED = 8;
 export const MAX_CHUNKS_PER_FILE = 2;
 /** Spec milestone 6: only show when useful and at least this confident. */
 export const MIN_CONFIDENCE = 0.8;
+/** Haiku only shortlists: a candidate at this score or above goes to Sonnet, whose verdict must reach MIN_CONFIDENCE.
+ *  Haiku is conservative (strong matches score 0.6-0.7), so gating on 0.8 there silenced real finds. */
+export const SHORTLIST_CONFIDENCE = 0.6;
 export const EVIDENCE_CHARS = 600;
 
 export type Paragraph = [hash: string, words: number];
@@ -246,6 +249,7 @@ Rules:
 - Firsthand work (interviews, experiments, decisions, failures) is worth more than methods, and methods are worth more than generic material anyone could regenerate.
 - Count the effort to find, adapt and check the old work. If it saves the student little, it is not useful.
 - Fewer, better recommendations. Saying nothing is useful is a good answer, and the usual one.
+- Past work that already holds research, evidence, data, arguments or analysis on the same specific question the student is working on now is useful: it saves them redoing that work. Being on the same broad subject is not enough.
 - Past work of the same kind as the new work (an earlier essay, application, report or problem set of the same type) can be useful for its structure, stories, evidence or reasoning even when the subject differs. Judge whether it would really help this piece.
 - Be calibrated. Confidence is how likely the passage is to save the student real effort right now:
   0.9 or more: directly reusable for what they are writing, and they would clearly want it now.
@@ -453,7 +457,7 @@ export async function findMatch(
 
   let best = -1;
   for (const [i, v] of verdicts) {
-    if (v.useful && v.confidence >= MIN_CONFIDENCE && (best < 0 || v.confidence > verdicts.get(best)!.confidence)) best = i;
+    if (v.useful && v.confidence >= SHORTLIST_CONFIDENCE && (best < 0 || v.confidence > verdicts.get(best)!.confidence)) best = i;
   }
   // Verdict summary for tuning: file names and scores only, never document text.
   const summary = [...verdicts].map(([i, v]) => ({ file: candidates[i]!.fileName, useful: v.useful, confidence: v.confidence }));

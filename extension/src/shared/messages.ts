@@ -1,5 +1,5 @@
 // Messages sent to the service worker. Every handler replies with { ok, error? }.
-import type { CardContent } from './card';
+import type { BriefCardContent, CardContent } from './card';
 
 export type Message =
   | { type: 'auth/connect' }
@@ -17,10 +17,14 @@ export type Message =
   | { type: 'card/open'; matchId: string }
   | { type: 'card/notUseful'; matchId: string }
   | { type: 'card/dismiss'; matchId: string }
-  | { type: 'panel/setMatchStatus'; matchId: string; status: 'opened' | 'not_useful' | 'dismissed' };
+  | { type: 'panel/setMatchStatus'; matchId: string; status: 'opened' | 'not_useful' | 'dismissed' }
+  // The brief variant of the card (milestone 11), from the content script on the brief's doc.
+  | { type: 'brief/start'; docId: string }
+  | { type: 'brief/decline'; docId: string }
+  | { type: 'brief/dismiss'; docId: string };
 
 /** Sent by the service worker to a Google Docs tab. */
-export type TabMessage = { type: 'card/show'; card: CardContent } | { type: 'card/hide'; matchId?: string };
+export type TabMessage = { type: 'card/show'; card: CardContent } | { type: 'brief/show'; brief: BriefCardContent } | { type: 'card/hide'; matchId?: string };
 
 export interface Reply {
   ok: boolean;

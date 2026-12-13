@@ -226,7 +226,7 @@ export async function handleProjectRoute(req: Request, ctx: Context, owner: stri
       const course = optText(input.course, 120, 'course');
       const reuseRules = optText(input.reuseRules, 1000, 'reuse rules');
       const over = await projectBudget(owner, deps(ctx), new Date(), 'create');
-      if (over) return json({ status: 'budget', reason: over }, 429);
+      if (over) return json({ status: 'budget', reason: over, error: 'budget', message: over }, 429);
 
       const brief = await readBrief(ctx, owner, src);
       const text = normalizeText(brief.text).slice(0, MAX_BRIEF_STORED_CHARS);
@@ -295,7 +295,7 @@ export async function handleProjectRoute(req: Request, ctx: Context, owner: stri
       const x = await extractProject(owner, project, deps(ctx));
       if (!x) {
         await store.updateProject(owner, id, { analysis: analysis('understanding') });
-        return json({ status: 'invalid_ai_response', message: 'compound could not pull requirements out of this brief. add them yourself, or try again.' }, 502);
+        return json({ status: 'invalid_ai_response', error: 'invalid_ai_response', message: 'compound could not pull requirements out of this brief. add them yourself, or try again.' }, 502);
       }
       return json(await projectView(ctx, owner, id));
     }
@@ -312,7 +312,7 @@ export async function handleProjectRoute(req: Request, ctx: Context, owner: stri
       const reqs = await store.listRequirements(owner, id);
       if (!reqs.length) throw bad('add at least one requirement first.');
       const over = await projectBudget(owner, deps(ctx), new Date(), 'analyze');
-      if (over) return json({ status: 'budget', reason: over }, 429);
+      if (over) return json({ status: 'budget', reason: over, error: 'budget', message: over }, 429);
       await store.logEvent(owner, 'project_analysis', { requirements: reqs.length });
       await store.updateProject(owner, id, { status: 'analyzing', analysis: analysis('searching', 0, reqs.length) });
       await embedRequirements(owner, id, deps(ctx));
@@ -376,7 +376,7 @@ export async function handleProjectRoute(req: Request, ctx: Context, owner: stri
       // recommendation yet (added or edited after the analysis). Otherwise it costs for nothing.
       if (existing && project.status !== 'analyzing') return json({ status: 'done', recommendation: stripRec(existing), reason: 'cached' });
       const outcome = await classifyRequirement(owner, project, r, deps(ctx));
-      if (outcome.status === 'budget') return json(outcome, 429);
+      if (outcome.status === 'budget') return json({ ...outcome, error: 'budget', message: outcome.reason }, 429);
       if (project.status === 'analyzing') {
         const done = (await store.listRecommendations(owner, project.id)).length;
         await store.updateProject(owner, project.id, { analysis: analysis('evaluating', done, (await store.listRequirements(owner, project.id)).length) });

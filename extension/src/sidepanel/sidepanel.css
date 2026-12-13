@@ -42,3 +42,8 @@
 .folder-row input { accent-color: var(--c-text); margin: 0; }
 .folder-name { overflow-wrap: anywhere; }
 .danger-zone { padding-top: var(--space-4); border-top: 1px solid var(--c-border); }
+
+/* Project view (Phase 2). */
+.side-req { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.side-req-name { text-align: left; overflow-wrap: anywhere; }
+.error-text { color: var(--c-new); }

@@ -1,9 +1,9 @@
 // Runs on docs.google.com/document/*. It reads the doc ID from the URL and nothing else:
 // no page text, no keystrokes. Milestone 5: it also draws the notification card the background sends.
-import { parseCard } from '../shared/card';
+import { parseBriefCard, parseCard } from '../shared/card';
 import { docIdFromUrl } from '../shared/googleDoc';
 import type { Message, TabMessage } from '../shared/messages';
-import { type MountedCard, mountCard } from './card';
+import { type MountedCard, mountBriefCard, mountCard } from './card';
 
 let lastDocId: string | null = null;
 let current: (MountedCard & { docId: string }) | null = null;
@@ -29,6 +29,19 @@ chrome.runtime.onMessage.addListener((raw: TabMessage) => {
       current.remove();
       current = null;
     }
+    return;
+  }
+  if (raw?.type === 'brief/show') {
+    const brief = parseBriefCard(raw.brief);
+    if (!brief || brief.docId !== docIdFromUrl(location.href)) return;
+    current?.remove();
+    const docId = brief.docId;
+    const mounted = mountBriefCard(brief, {
+      onOpen: () => sendToBackground({ type: 'brief/start', docId }),
+      onNotUseful: () => sendToBackground({ type: 'brief/decline', docId }),
+      onDismiss: () => sendToBackground({ type: 'brief/dismiss', docId }),
+    });
+    current = { ...mounted, docId };
     return;
   }
   if (raw?.type !== 'card/show') return;

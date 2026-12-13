@@ -51,3 +51,28 @@ export function withCard(cards: Record<string, CardRecord>, card: CardRecord, ke
   const all = Object.values({ ...cards, [card.matchId]: card }).sort((a, b) => b.shownAt - a.shownAt).slice(0, keep);
   return Object.fromEntries(all.map((c) => [c.matchId, c]));
 }
+
+// Milestone 11: the brief variant of the card. It carries the doc ID and the short name the server
+// gave the brief, nothing else.
+export interface BriefCardContent {
+  docId: string;
+  title: string;
+}
+
+export const BRIEF_CARD_TITLE = 'start a project from this brief?';
+export const BRIEF_CARD_BODY = 'compound can pull out the requirements and show which ones your past work already covers.';
+
+const DOC_ID = /^[\w-]{20,}$/;
+export const isDocId = (x: unknown): x is string => typeof x === 'string' && DOC_ID.test(x);
+
+export function parseBriefCard(x: unknown): BriefCardContent | null {
+  if (!x || typeof x !== 'object') return null;
+  const c = x as Record<string, unknown>;
+  if (!isDocId(c.docId) || typeof c.title !== 'string') return null;
+  return { docId: c.docId, title: c.title };
+}
+
+export function briefCardText(c: BriefCardContent): { title: string; file: string; body: string } {
+  const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+  return { title: BRIEF_CARD_TITLE, file: clip(c.title.replace(/\s+/g, ' ').trim() || 'this doc', 80), body: BRIEF_CARD_BODY };
+}

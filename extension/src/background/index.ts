@@ -3,7 +3,7 @@ import type { Message, Reply } from '../shared/messages';
 import { SESSION_KEYS, STORAGE_KEYS, readAuth, readSettings } from '../shared/state';
 import { addAccount, check, connect, removeAccount, signOut } from './auth';
 import { api, logEvent } from './api';
-import { hideCards, openFromCard, setMatchStatus } from './cards';
+import { hideCards, openFromCard, setBriefStatus, setMatchStatus, startFromBrief } from './cards';
 import { setToolbarIcon } from './icon';
 import { checkDoc, refreshActiveDoc, resetDocs, runDocTick, watchDocs } from './docWatch';
 import { INDEX_ALARM, requestRelist, resetIndex, runIndexTick, scheduleIndexing } from './indexer';
@@ -55,8 +55,8 @@ async function clearLocalState(): Promise<void> {
 const fromDocsTab = (sender: chrome.runtime.MessageSender) => Boolean(sender.tab?.url?.startsWith('https://docs.google.com/document/'));
 
 async function handle(message: Message, sender: chrome.runtime.MessageSender): Promise<Reply> {
-  // The card's messages come only from the content script on a Google Doc.
-  if (message.type.startsWith('card/') && !fromDocsTab(sender)) return { ok: false, error: 'Unknown message' };
+  // The cards' messages come only from the content script on a Google Doc.
+  if ((message.type.startsWith('card/') || message.type.startsWith('brief/')) && !fromDocsTab(sender)) return { ok: false, error: 'Unknown message' };
   switch (message.type) {
     case 'auth/connect': {
       const state = await connect();
@@ -143,6 +143,15 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       return { ok: true };
     case 'card/dismiss':
       await setMatchStatus(message.matchId, 'dismissed');
+      return { ok: true };
+    case 'brief/start':
+      await startFromBrief(message.docId, sender.tab);
+      return { ok: true };
+    case 'brief/decline':
+      await setBriefStatus(message.docId, 'declined');
+      return { ok: true };
+    case 'brief/dismiss':
+      await setBriefStatus(message.docId, 'dismissed');
       return { ok: true };
     case 'panel/setMatchStatus':
       if (!['opened', 'not_useful', 'dismissed'].includes(message.status)) return { ok: false, error: 'Unknown status.' };

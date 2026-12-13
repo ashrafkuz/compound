@@ -8,7 +8,7 @@ import { type AuthState, type IndexState, SESSION_KEYS, STORAGE_KEYS, type Setti
 import { type Pinned, type PanelState, STATE_COPY, STATUS_LABEL, panelDoc, panelState, visibleMatches } from './panelState';
 
 /** The doc ID of the active tab in this window, if it is a Google Doc; and the URL's file ID for Drive links. */
-function useActiveTab(): string | null {
+export function useActiveTab(): string | null {
   const [docId, setDocId] = useState<string | null>(null);
   useEffect(() => {
     const read = async () => {
@@ -56,7 +56,7 @@ function useDocResult(docId: string | null): DocResult | undefined {
   return docId ? results[docId] : undefined;
 }
 
-function useOnline(): boolean {
+export function useOnline(): boolean {
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   useEffect(() => {
     const on = () => setOnline(true);
@@ -74,7 +74,12 @@ function useOnline(): boolean {
 const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const day = (iso: string) => new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' });
 
-export function DocView(props: { auth: AuthState; settings: Settings; index: IndexState; loaded: boolean; onOpenSettings: () => void }) {
+/** Opens projects.html at a hash route in a new tab (milestones 11 to 19). */
+export function openProjectsPage(path: string): void {
+  void chrome.tabs.create({ url: chrome.runtime.getURL(`projects.html#${path}`) });
+}
+
+export function DocView(props: { auth: AuthState; settings: Settings; index: IndexState; loaded: boolean; onOpenSettings: () => void; onOpenProject?: () => void }) {
   const { auth, settings, loaded } = props;
   const activeDoc = useActiveTab();
   const pinned = useSession<Pinned>(SESSION_KEYS.pinned);
@@ -177,6 +182,12 @@ export function DocView(props: { auth: AuthState; settings: Settings; index: Ind
       )}
       {state === 'paused' && (
         <button className="btn btn-primary btn-block" onClick={() => run({ type: 'settings/setPaused', paused: false })} disabled={busy}>Resume</button>
+      )}
+      {state === 'brief' && docId && (
+        <button className="btn btn-primary btn-block" onClick={() => openProjectsPage(`/projects/new?doc=${encodeURIComponent(docId)}`)}>Start a project from this brief</button>
+      )}
+      {state === 'approved' && props.onOpenProject && (
+        <button className="btn btn-secondary btn-block" onClick={props.onOpenProject}>See the project</button>
       )}
       {state === 'not_readable' && (
         <button className="btn btn-secondary btn-block" onClick={props.onOpenSettings}>Add a Google account</button>

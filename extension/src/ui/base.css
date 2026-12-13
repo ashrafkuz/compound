@@ -80,3 +80,50 @@ button, input, select, textarea { text-transform: inherit; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Phase 2: classification pills, the count bar, the analysis steps and the checklist (projects page and side panel).
+   Status colours always sit next to their word. Lime is Reuse and the one main action per view. */
+.pill-cls-reuse { background: var(--c-reuse); }
+.pill-cls-adapt { background: var(--c-adapt); }
+.pill-cls-new { background: var(--c-new); }
+.pill-new { background: var(--c-new); }
+.pill-adapt { background: var(--c-adapt); }
+.pill-insight { background: var(--c-insight); }
+.pill-quiet { background: var(--c-surface-raised); color: var(--c-text); border: 1px solid var(--c-border-strong); }
+.pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+.countbar-wrap { display: flex; flex-direction: column; gap: var(--space-2); }
+.countbar { display: flex; gap: 2px; height: 10px; border-radius: var(--radius-pill); overflow: hidden; background: var(--c-surface-raised); }
+.countbar-seg { display: block; height: 100%; flex-basis: 0; }
+.seg-reuse { background: var(--c-reuse); }
+.seg-adapt { background: var(--c-adapt); }
+.seg-new { background: var(--c-new); }
+.countbar-legend { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.step { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.step-icon { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--c-border-strong); flex: none; }
+.step-done .step-icon { background: var(--c-text); color: var(--c-bg); border-color: var(--c-text); }
+.step-active .step-icon { border-color: var(--c-text); }
+.step-waiting { color: var(--c-text-secondary); }
+.step-active .step-label { font-weight: 600; }
+.spinner-sm { width: 12px; height: 12px; margin: 0; border-width: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.checklist { display: flex; flex-direction: column; gap: var(--space-3); }
+.checklist-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.check-item { display: flex; align-items: center; gap: var(--space-2); }
+.check-item input[type='checkbox'] { accent-color: var(--c-text); margin: 0; width: 16px; height: 16px; flex: none; }
+.check-text { flex: 1; text-align: left; background: none; border: 0; padding: 4px 0; color: var(--c-text); font: inherit; font-size: var(--size-small); cursor: text; }
+.check-done .check-text { color: var(--c-text-secondary); text-decoration: line-through; }
+.check-edit { flex: 1; }
+.check-add { display: flex; gap: var(--space-2); align-items: center; }
+.check-add .field { flex: 1; }
+.error-text { color: var(--c-new); }
+.stack-1 { display: flex; flex-direction: column; gap: var(--space-1); }
+.stack-2 { display: flex; flex-direction: column; gap: var(--space-2); }
+.stack-3 { display: flex; flex-direction: column; gap: var(--space-3); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.bullets { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }

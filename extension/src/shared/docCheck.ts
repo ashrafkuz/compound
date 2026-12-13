@@ -46,7 +46,11 @@ export type CheckResponse =
   | { status: 'nothing'; reason: string }
   | { status: 'too_little'; added: number }
   | { status: 'budget'; reason: string }
-  | { status: 'not_readable' };
+  | { status: 'not_readable' }
+  // Phase 2: the doc is a brief (milestone 11); offer: show the "start a project" card now.
+  | { status: 'brief'; brief: { offer: boolean; title: string | null } }
+  // Phase 2: the doc is linked to a project and the student already chose past work for this part.
+  | { status: 'approved'; recommendationId: string; project: { projectId: string; requirementId: string | null } };
 
 export interface DocResult {
   checkedAt: number;

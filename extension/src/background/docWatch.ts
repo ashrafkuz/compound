@@ -6,7 +6,7 @@ import { docIdFromUrl } from '../shared/googleDoc';
 import { STORAGE_KEYS, readAuth, readSettings } from '../shared/state';
 import { API_URL, ApiError, api } from './api';
 import { markAccountReconnect } from './auth';
-import { pushCard } from './cards';
+import { pushBrief, pushCard } from './cards';
 import { pullSettings } from './settings';
 
 // Session storage: cleared when the browser closes, never synced.
@@ -83,6 +83,7 @@ export async function checkDoc(docId: string): Promise<void> {
     const r = await api<CheckResponse>('/check', { body: { docId } });
     result = { checkedAt, status: r.status, message: r.status === 'budget' ? r.reason : undefined };
     if (r.status === 'match' && r.notify) await pushCard(docId, r.match);
+    if (r.status === 'brief' && r.brief.offer) await pushBrief(docId, r.brief.title ?? '');
     if (r.status === 'paused') await pullSettings(); // paused from another browser
   } catch (e) {
     if (e instanceof ApiError && e.code === 'account_reconnect' && e.account) await markAccountReconnect(e.account);

@@ -1,6 +1,6 @@
 // Milestone 5: the notification card, drawn in a closed shadow root so the page can't read or style it.
 // It shows only what the background sent (file name and the "why" sentence). It never reads the doc.
-import { type CardContent, cardText } from '../shared/card';
+import { type BriefCardContent, type CardContent, briefCardText, cardText } from '../shared/card';
 
 const FONT = 'compound-dm-sans';
 let fontsAdded = false;
@@ -78,32 +78,42 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
+interface CardSpec {
+  id: string;
+  ariaLabel: string;
+  title: string;
+  label: string;
+  file: string;
+  body: string;
+  primary: string;
+  secondary: string;
+}
+
 /** Draws the card bottom-right. It does not take focus, so typing in the doc is never interrupted. */
-export function mountCard(content: CardContent, handlers: CardHandlers): MountedCard {
+function mount(spec: CardSpec, handlers: CardHandlers): MountedCard {
   addFonts();
   const host = el('div', { 'data-compound': 'card' });
   const root = host.attachShadow({ mode: 'closed' });
   const style = el('style', {}, CSS);
-  const text = cardText(content);
 
-  const card = el('section', { class: 'card', role: 'region', 'aria-label': 'compound suggestion', 'aria-describedby': 'why' });
+  const card = el('section', { class: 'card', role: 'region', 'aria-label': spec.ariaLabel, 'aria-describedby': 'why' });
   const head = el('div', { class: 'head' });
   const titles = el('div', {});
-  const title = el('p', { class: 'title', id: 'title' }, text.title);
+  const title = el('p', { class: 'title', id: 'title' }, spec.title);
   const close = el('button', { class: 'close', type: 'button', 'aria-label': 'close suggestion' });
   close.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   titles.append(title);
   head.append(titles, close);
 
   const from = el('div', {});
-  const label = el('span', { class: 'label' }, 'from your past work');
-  const file = el('p', { class: 'file' }, text.file);
+  const label = el('span', { class: 'label' }, spec.label);
+  const file = el('p', { class: 'file' }, spec.file);
   from.append(label, file);
-  const why = el('p', { class: 'why', id: 'why' }, text.why);
+  const why = el('p', { class: 'why', id: 'why' }, spec.body);
 
   const actions = el('div', { class: 'actions' });
-  const open = el('button', { class: 'open', type: 'button' }, 'open');
-  const notUseful = el('button', { class: 'quiet', type: 'button' }, 'not useful');
+  const open = el('button', { class: 'open', type: 'button' }, spec.primary);
+  const notUseful = el('button', { class: 'quiet', type: 'button' }, spec.secondary);
   actions.append(open, notUseful);
 
   // Screen readers hear the card once, politely, without focus moving.
@@ -136,7 +146,19 @@ export function mountCard(content: CardContent, handlers: CardHandlers): Mounted
 
   document.documentElement.append(host);
   setTimeout(() => {
-    live.textContent = `compound: ${text.title} ${text.file}. ${text.why}`;
+    live.textContent = `compound: ${spec.title} ${spec.file}. ${spec.body}`;
   }, 300);
-  return { matchId: content.matchId, remove };
+  return { matchId: spec.id, remove };
+}
+
+/** Milestone 5: a past file that helps with this doc. */
+export function mountCard(content: CardContent, handlers: CardHandlers): MountedCard {
+  const text = cardText(content);
+  return mount({ id: content.matchId, ariaLabel: 'compound suggestion', title: text.title, label: 'from your past work', file: text.file, body: text.why, primary: 'open', secondary: 'not useful' }, handlers);
+}
+
+/** Milestone 11: this doc looks like a brief. onOpen starts a project; onNotUseful says it isn't a brief. */
+export function mountBriefCard(content: BriefCardContent, handlers: CardHandlers): MountedCard {
+  const text = briefCardText(content);
+  return mount({ id: `brief:${content.docId}`, ariaLabel: 'compound: start a project', title: text.title, label: 'this doc looks like a brief', file: text.file, body: text.body, primary: 'start a project', secondary: 'not a brief' }, handlers);
 }

@@ -13,6 +13,8 @@ export type PanelState =
   | 'budget'
   | 'not_readable'
   | 'match'
+  | 'brief'
+  | 'approved'
   | 'nothing';
 
 export interface PanelInput {
@@ -46,6 +48,10 @@ export function panelState(i: PanelInput): PanelState {
       return 'error';
     case 'not_readable':
       return 'not_readable';
+    case 'brief':
+      return 'brief';
+    case 'approved':
+      return 'approved';
     default:
       return 'nothing';
   }
@@ -62,6 +68,8 @@ export const STATE_COPY: Record<Exclude<PanelState, 'match'>, string> = {
   budget: 'The check limit is reached. Compound will try again later.',
   not_readable: 'None of your linked Google accounts can open this doc. Add the account that owns it in settings.',
   nothing: 'Nothing useful for this doc yet. Compound will stay quiet until it finds something.',
+  brief: "This doc looks like a brief. Compound doesn't match briefs against your past work, but it can start a project from one.",
+  approved: "You're on a part of your project where you already chose past work. See it in the project tab.",
 };
 
 /** Matches the student hasn't turned away, newest first. */

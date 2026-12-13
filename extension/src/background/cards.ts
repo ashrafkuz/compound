@@ -1,7 +1,7 @@
 // Milestone 5: pushes the notification card to the tab showing the doc, and acts on its buttons.
 // The server has already applied the milestone 6 rules (confidence, one per doc per hour, three a day)
 // and marked the match shown; this only delivers it.
-import { type CardRecord, isMatchId, isSafeSourceLink, withCard } from '../shared/card';
+import { type CardRecord, isDocId, isMatchId, isSafeSourceLink, withCard } from '../shared/card';
 import type { MatchView } from '../shared/docCheck';
 import { docIdFromUrl } from '../shared/googleDoc';
 import type { TabMessage } from '../shared/messages';
@@ -62,4 +62,35 @@ export async function hideCards(matchId?: string): Promise<void> {
   const tabs = await chrome.tabs.query({ url: 'https://docs.google.com/document/*' });
   const message: TabMessage = { type: 'card/hide', matchId };
   await Promise.all(tabs.map((t) => (t.id === undefined ? undefined : chrome.tabs.sendMessage(t.id, message).catch(() => undefined))));
+}
+
+/** Milestone 11: offers "start a project from this brief?" on the brief's own tab. Same delivery as a match card. */
+export async function pushBrief(docId: string, title: string): Promise<boolean> {
+  if ((await readSettings()).paused) return false;
+  const tabs = (await chrome.tabs.query({ url: 'https://docs.google.com/document/*' })).filter((t) => t.id !== undefined && t.url && docIdFromUrl(t.url) === docId);
+  tabs.sort((a, b) => Number(b.active) - Number(a.active));
+  const message: TabMessage = { type: 'brief/show', brief: { docId, title } };
+  for (const tab of tabs) {
+    try {
+      await chrome.tabs.sendMessage(tab.id!, message);
+      return true;
+    } catch {
+      // no content script in that tab yet
+    }
+  }
+  logEvent('card_failed', { reason: tabs.length ? 'no_content_script' : 'no_tab', kind: 'brief' });
+  return false;
+}
+
+/** "start a project" on the brief card: the projects page opens with this doc as the brief. */
+export async function startFromBrief(docId: string, sourceTab: chrome.tabs.Tab | undefined): Promise<void> {
+  if (!isDocId(docId)) return;
+  const url = chrome.runtime.getURL(`projects.html#/projects/new?doc=${encodeURIComponent(docId)}`);
+  await chrome.tabs.create({ url, active: true, ...(sourceTab?.id !== undefined ? { openerTabId: sourceTab.id, index: (sourceTab.index ?? 0) + 1 } : {}) });
+}
+
+/** "not a brief" or close on the brief card. The server keeps the answer, so the doc is never offered again. */
+export async function setBriefStatus(docId: string, status: 'declined' | 'dismissed'): Promise<void> {
+  if (!isDocId(docId)) return;
+  await api('/briefs/status', { body: { docId, status } });
 }

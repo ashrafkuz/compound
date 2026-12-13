@@ -1,11 +1,12 @@
 // Milestone 8: settings, inside the side panel. Pause, quiet mode, excluded folders, linked accounts,
 // and deleting everything. Every change is saved on the server (POST /settings) and mirrored locally.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../background/api';
 import { send } from '../shared/messages';
 import type { AuthState, IndexState, LinkedAccount, Settings } from '../shared/state';
 import { Accounts } from '../ui/Accounts';
 import { Switch } from '../ui/Switch';
+import { BUILT_IN_SITES, DEFAULT_SITE_SETTINGS, SITES_KEY, type SiteSettings } from '../shared/sites';
 import { DELETE_WORD, type Folder, deleteConfirmed, folderRows } from './panelState';
 
 export function SettingsView(props: { auth: AuthState; settings: Settings; index: IndexState; loaded: boolean }) {
@@ -46,6 +47,8 @@ export function SettingsView(props: { auth: AuthState; settings: Settings; index
         />
       </section>
 
+      <Sites busy={busy} run={run} />
+
       <ExcludedFolders accounts={auth.accounts} excluded={settings.excludedFolderIds} onSave={(folderIds) => run({ type: 'settings/setExcludedFolders', folderIds })} busy={busy} />
 
       <Accounts
@@ -65,6 +68,43 @@ export function SettingsView(props: { auth: AuthState; settings: Settings; index
         What Compound reads, and where it goes
       </button>
     </div>
+  );
+}
+
+/** Where Compound reads: each built-in site can be turned off, and sites added from the side panel removed. */
+function Sites(props: { busy: boolean; run: (m: Parameters<typeof send>[0]) => Promise<void> }) {
+  const [sites, setSites] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  useEffect(() => {
+    const read = () => void chrome.storage.local.get(SITES_KEY).then((got) => setSites((got[SITES_KEY] as SiteSettings | undefined) ?? DEFAULT_SITE_SETTINGS));
+    read();
+    const on = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'local' && changes[SITES_KEY]) read();
+    };
+    chrome.storage.onChanged.addListener(on);
+    return () => chrome.storage.onChanged.removeListener(on);
+  }, []);
+  return (
+    <section className="panel-section" aria-labelledby="s-sites">
+      <h2 className="caption secondary section-title" id="s-sites">Sites</h2>
+      {BUILT_IN_SITES.map((site) => (
+        <Switch
+          key={site.id}
+          id={`site-${site.id}`}
+          label={site.label}
+          description={site.note}
+          checked={!sites.disabled.includes(site.id)}
+          onChange={(enabled) => props.run({ type: 'sites/setBuiltIn', site: site.id, enabled })}
+          disabled={props.busy}
+        />
+      ))}
+      {sites.custom.map((origin) => (
+        <div className="panel-row" key={origin}>
+          <span className="small">{origin.replace(/^https:\/\//, '')}</span>
+          <button className="link small secondary" onClick={() => props.run({ type: 'sites/remove', origin })} disabled={props.busy}>Stop reading</button>
+        </div>
+      ))}
+      <p className="caption secondary" style={{ margin: 0 }}>To add another site, open it and choose "Read this site too" in the side panel. The Word desktop app can't be read, only Word on the web.</p>
+    </section>
   );
 }
 

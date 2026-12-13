@@ -1,6 +1,8 @@
 // Milestones 11 and 12: start a project from an uploaded file, pasted text, a Google Doc or a
 // description, with optional details. Steps 1 and 2 of the analysis run here.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { PENDING_BRIEF_PREFIX } from '../shared/state';
+import { isPageKey } from '../shared/sites';
 import { ApiError, api } from '../background/api';
 import { type ProjectView, type Route, type Stage, MAX_UPLOAD_BYTES, bytesToBase64, docIdFromLink, uploadType } from '../shared/projects';
 import { AnalysisSteps } from '../ui/ProjectBits';
@@ -16,11 +18,26 @@ const KINDS: { kind: Kind; label: string }[] = [
 ];
 
 export function NewPage({ go, docId }: { go: (r: Route) => void; docId: string | null }) {
-  const [kind, setKind] = useState<Kind>(docId ? 'doc' : 'upload');
+  const fromPage = isPageKey(docId);
+  const [kind, setKind] = useState<Kind>(fromPage ? 'paste' : docId ? 'doc' : 'upload');
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState('');
-  const [link, setLink] = useState(docId ? `https://docs.google.com/document/d/${docId}/edit` : '');
+  const [link, setLink] = useState(docId && !fromPage ? `https://docs.google.com/document/d/${docId}/edit` : '');
   const [details, setDetails] = useState({ title: '', deadline: '', projectType: '', course: '', reuseRules: '' });
+  // A brief from a page the student had open (a Canvas assignment): the background left its text in session storage.
+  const [page, setPage] = useState<{ title: string; text: string } | null>(null);
+  useEffect(() => {
+    if (!fromPage || !docId) return;
+    const key = `${PENDING_BRIEF_PREFIX}${docId}`;
+    void chrome.storage.session.get(key).then((got) => {
+      const p = got[key] as { title?: unknown; text?: unknown } | undefined;
+      if (!p || typeof p.text !== 'string') return;
+      const title = typeof p.title === 'string' ? p.title : '';
+      setPage({ title, text: p.text });
+      setText(p.text);
+      setDetails((d) => ({ ...d, title: d.title || title.slice(0, 120) }));
+    });
+  }, [fromPage, docId]);
   const [showDetails, setShowDetails] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage | null>(null);
@@ -37,6 +54,7 @@ export function NewPage({ go, docId }: { go: (r: Route) => void; docId: string |
       return { kind, name: file.name, mimeType, data: bytesToBase64(new Uint8Array(await file.arrayBuffer())) };
     }
     if (kind === 'doc') return { kind, docId: docIdFromLink(link) };
+    if (kind === 'paste' && page && docId) return { kind: 'page', text, title: page.title, pageKey: docId };
     return { kind, text };
   }
 
@@ -57,6 +75,7 @@ export function NewPage({ go, docId }: { go: (r: Route) => void; docId: string |
         body: { source: src, title: opt(details.title), deadline: opt(details.deadline), projectType: opt(details.projectType), course: opt(details.course), reuseRules: opt(details.reuseRules) },
       });
       id = created.project.id;
+      if (fromPage && docId) void chrome.storage.session.remove(`${PENDING_BRIEF_PREFIX}${docId}`);
       setStage('requirements');
       await api<ProjectView>(`/projects/${id}/extract`, { method: 'POST' });
       go({ name: 'project', id, requirementId: null });
@@ -111,6 +130,7 @@ export function NewPage({ go, docId }: { go: (r: Route) => void; docId: string |
           <label className="field-label">
             <span className="small secondary">the text of the brief</span>
             <textarea className="field area" rows={12} value={text} onChange={(e) => setText(e.target.value)} placeholder="paste the assignment or competition brief" />
+            {page && <span className="caption secondary">the assignment you had open. edit it if you like.</span>}
           </label>
         )}
         {kind === 'description' && (

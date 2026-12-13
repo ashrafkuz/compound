@@ -83,6 +83,9 @@ export const SESSION_KEYS = {
   panelView: 'panelView',
 } as const;
 
+/** chrome.storage.session key prefix for a page brief's text on its way to the projects page. */
+export const PENDING_BRIEF_PREFIX = 'pendingBrief:';
+
 export const DEFAULT_AUTH: AuthState = { status: 'signed_out', accounts: [], updatedAt: 0 };
 export const DEFAULT_SETTINGS: Settings = { paused: false, quietMode: false, excludedFolderIds: [] };
 export const DEFAULT_INDEX: IndexState = { version: INDEX_VERSION, status: 'idle', total: 0, queue: [], indexed: {}, pendingModified: {}, failed: 0, lastListedAt: 0 };

@@ -49,6 +49,13 @@ describe('manifest', () => {
   });
   it('holds no OAuth client or Google host access (Google tokens stay on the server)', () => {
     expect('oauth2' in manifest).toBe(false);
-    expect(manifest.host_permissions).toEqual(['https://*.supabase.co/*']);
+    // Page hosts are only for the page script and cards; no Google API or sign-in host, and nothing broad.
+    expect(manifest.host_permissions).toContain('https://*.supabase.co/*');
+    for (const h of manifest.host_permissions as string[]) {
+      expect(h).not.toMatch(/googleapis\.com|accounts\.google\.com|oauth2/);
+      expect(h).not.toMatch(/^(<all_urls>|https:\/\/\*\/\*|\*:\/\/)/);
+    }
+    // Other sites only when the student adds one and allows it in Chrome's prompt.
+    expect(manifest.optional_host_permissions).toEqual(['https://*/*']);
   });
 });

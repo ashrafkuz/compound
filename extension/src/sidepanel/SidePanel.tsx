@@ -48,7 +48,7 @@ export function SidePanel() {
         {connected && (
           <nav className="tabs" aria-label="Side panel views">
             <button className={view === 'doc' ? 'tab tab-on' : 'tab'} aria-current={view === 'doc' ? 'page' : undefined} onClick={() => setView('doc')}>
-              This doc
+              This page
             </button>
             <button className={view === 'project' ? 'tab tab-on' : 'tab'} aria-current={view === 'project' ? 'page' : undefined} onClick={() => setView('project')}>
               Project

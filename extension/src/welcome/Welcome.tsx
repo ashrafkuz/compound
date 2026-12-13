@@ -9,7 +9,9 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: 'What Compound reads',
     body: [
       'The files in your Google Drive that it can use: Google Docs, Slides, PDFs, Word and PowerPoint files, and text files. Folders you exclude are never read.',
-      'The Google Doc you have open, through Drive, after you have had it in front for two minutes. Compound does not read your keystrokes or the page itself.',
+      'The Google Doc or Slides deck you have open, through Drive, after you have had it in front for 30 seconds.',
+      "The page you have open on Canvas, Word on the web, Notion, Overleaf or a site you added: only its visible main text (the assignment or the document), only while it's the tab in front, and only when Compound checks it. Never form fields, never your keystrokes. Turn any site off in settings.",
+      "Compound can't read the Word desktop app, only Word on the web.",
     ],
   },
   {

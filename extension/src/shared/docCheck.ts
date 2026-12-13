@@ -1,16 +1,20 @@
-// Shapes and timing for milestone 3: checking the Google Doc the student has open.
-// The extension never reads page text. It knows only the doc ID from the tab URL;
-// the server fetches the doc through Drive with the student's own Google account.
+// Shapes and timing for milestone 3: checking the doc or page the student has open.
+// A Google Doc or Slides deck is known by its file ID from the tab URL and read by the server through
+// Drive. A page on another site is known by a hash of its address (shared/sites.ts) and sends its
+// visible text at check time. The key ("docId" below) is the file ID or the page key.
 
-/** A doc must be the focused tab this long before its first check. */
-export const FIRST_CHECK_AFTER_MS = 2 * 60 * 1000;
-/** Then at most this often while it stays focused. */
-export const RECHECK_EVERY_MS = 5 * 60 * 1000;
+/** A doc or page must be the focused tab this long before its first check. Was two minutes: too few checks ran. */
+export const FIRST_CHECK_AFTER_MS = 30 * 1000;
+/** Then at most this often while it stays focused. The server stays quiet unless 75 new words were written. */
+export const RECHECK_EVERY_MS = 2 * 60 * 1000;
 /** Results kept locally, newest first. */
 export const MAX_DOC_RESULTS = 30;
 
 export interface ActiveDoc {
+  /** Drive file ID, or a page key. */
   docId: string;
+  /** A page that may be an assignment brief (Canvas). */
+  briefHint?: boolean;
   tabId: number;
   /** When this doc became the focused tab in a focused window. */
   since: number;
@@ -73,7 +77,7 @@ export function withResult(results: DocResults, docId: string, result: DocResult
 /** One line for the side panel about the latest check of this doc. */
 export function resultLine(result: DocResult | undefined, paused: boolean): string {
   if (paused) return 'Compound is paused. Nothing is being read.';
-  if (!result) return 'Compound checks a doc after you have had it open for two minutes.';
+  if (!result) return 'Compound checks a doc or page after you have had it open for 30 seconds.';
   switch (result.status) {
     case 'paused':
       return 'Compound is paused. Nothing is being read.';

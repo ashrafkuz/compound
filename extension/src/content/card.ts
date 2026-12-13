@@ -160,5 +160,5 @@ export function mountCard(content: CardContent, handlers: CardHandlers): Mounted
 /** Milestone 11: this doc looks like a brief. onOpen starts a project; onNotUseful says it isn't a brief. */
 export function mountBriefCard(content: BriefCardContent, handlers: CardHandlers): MountedCard {
   const text = briefCardText(content);
-  return mount({ id: `brief:${content.docId}`, ariaLabel: 'compound: start a project', title: text.title, label: 'this doc looks like a brief', file: text.file, body: text.body, primary: 'start a project', secondary: 'not a brief' }, handlers);
+  return mount({ id: `brief:${content.docId}`, ariaLabel: 'compound: start a project', title: text.title, label: 'this looks like a brief', file: text.file, body: text.body, primary: 'start a project', secondary: 'not a brief' }, handlers);
 }

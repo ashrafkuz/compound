@@ -24,7 +24,7 @@ function useCheckedAt(docId: string | null): number | undefined {
 }
 
 export function ProjectView({ auth }: { auth: AuthState }) {
-  const docId = useActiveTab();
+  const docId = useActiveTab().key;
   const online = useOnline();
   const checkedAt = useCheckedAt(docId);
   const [data, setData] = useState<DocProject | null>(null);

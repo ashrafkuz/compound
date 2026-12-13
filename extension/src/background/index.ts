@@ -8,6 +8,14 @@ import { setToolbarIcon } from './icon';
 import { checkDoc, refreshActiveDoc, resetDocs, runDocTick, watchDocs } from './docWatch';
 import { INDEX_ALARM, requestRelist, resetIndex, runIndexTick, scheduleIndexing } from './indexer';
 import { pullSettings, updateSettings } from './settings';
+import { addSite, injectIntoOpenTabs, removeSite, restoreSites, setBuiltIn, targetFor } from './sites';
+import { BUILT_IN_SITES } from '../shared/sites';
+
+/** Doc and page checks run on their own 30-second alarm, so a page is first checked about 30 seconds after it comes to the front. */
+const DOC_ALARM = 'compound-docs';
+function scheduleDocChecks() {
+  chrome.alarms.create(DOC_ALARM, { periodInMinutes: 0.5, delayInMinutes: 0.5 });
+}
 
 // The popup is the toolbar action; the side panel opens from the notification card and the popup.
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => undefined);
@@ -18,11 +26,15 @@ async function syncIcon() {
 }
 
 watchDocs();
+// A worker that wakes without onInstalled/onStartup (an update of an old install) still gets the alarm.
+void chrome.alarms.get(DOC_ALARM).then((a) => a ?? scheduleDocChecks());
 
 chrome.runtime.onInstalled.addListener((details) => {
   void syncIcon();
   void check();
   scheduleIndexing();
+  scheduleDocChecks();
+  void restoreSites().then(injectIntoOpenTabs);
   // Milestone 9: the first-run page, once, right after install (not on updates).
   if (details.reason === 'install') void chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
 });
@@ -30,11 +42,12 @@ chrome.runtime.onStartup.addListener(() => {
   void syncIcon();
   void check();
   scheduleIndexing();
+  scheduleDocChecks();
+  void restoreSites();
 });
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name !== INDEX_ALARM) return;
-  void runIndexTick();
-  void runDocTick();
+  if (alarm.name === INDEX_ALARM) void runIndexTick();
+  else if (alarm.name === DOC_ALARM) void runDocTick();
 });
 
 /** "installed" needs a session to be logged, so it is sent once, after the first successful connect. */
@@ -52,11 +65,12 @@ async function clearLocalState(): Promise<void> {
   await setToolbarIcon(false);
 }
 
-const fromDocsTab = (sender: chrome.runtime.MessageSender) => Boolean(sender.tab?.url?.startsWith('https://docs.google.com/document/'));
+/** Card and brief messages come only from the top frame of a tab Compound reads (a doc or an enabled site). */
+const fromReadableTab = async (sender: chrome.runtime.MessageSender) => sender.id === chrome.runtime.id && sender.frameId === 0 && Boolean(await targetFor(sender.tab?.url));
 
 async function handle(message: Message, sender: chrome.runtime.MessageSender): Promise<Reply> {
-  // The cards' messages come only from the content script on a Google Doc.
-  if ((message.type.startsWith('card/') || message.type.startsWith('brief/')) && !fromDocsTab(sender)) return { ok: false, error: 'Unknown message' };
+  // The cards' messages come only from the content script on a doc or page Compound reads.
+  if ((message.type.startsWith('card/') || message.type.startsWith('brief/')) && !(await fromReadableTab(sender))) return { ok: false, error: 'Unknown message' };
   switch (message.type) {
     case 'auth/connect': {
       const state = await connect();
@@ -131,9 +145,20 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       return { ok: true };
     case 'doc/checkNow':
       // From the side panel's button: check now, whatever the timer says. Pause still wins.
-      if (!/^[\w-]{20,}$/.test(message.docId)) return { ok: false, error: 'Not a Google Doc.' };
+      if (!/^[\w-]{20,}$/.test(message.docId)) return { ok: false, error: 'Not a doc or page Compound reads.' };
       if ((await readSettings()).paused) return { ok: false, error: 'Compound is paused.' };
       await checkDoc(message.docId, true);
+      return { ok: true };
+    case 'sites/add':
+      return addSite(message.origin);
+    case 'sites/remove':
+      await removeSite(message.origin);
+      return { ok: true };
+    case 'sites/setBuiltIn':
+      if (!BUILT_IN_SITES.some((s) => s.id === message.site)) return { ok: false, error: 'Unknown site.' };
+      await setBuiltIn(message.site, message.enabled);
+      if (!message.enabled) await hideCards();
+      await refreshActiveDoc();
       return { ok: true };
     case 'card/open':
       await openFromCard(message.matchId, sender.tab);

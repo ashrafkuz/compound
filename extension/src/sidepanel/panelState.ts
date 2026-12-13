@@ -63,7 +63,7 @@ export const STATE_COPY: Record<Exclude<PanelState, 'match'>, string> = {
   reconnect: 'Your Compound sign-in has ended. Reconnect Google to keep going.',
   offline: "You're offline. Compound will check again when you're back.",
   paused: 'Compound is paused. Nothing is being read.',
-  no_doc: 'Open a Google Doc. Compound looks for past work that helps with it.',
+  no_doc: 'Open a Google Doc, Slides, Canvas, Word on the web, Notion or Overleaf. Compound looks for past work that helps with it.',
   error: 'The last check did not finish. Compound will try again.',
   budget: 'The check limit is reached. Compound will try again later.',
   not_readable: 'None of your linked Google accounts can open this doc. Add the account that owns it in settings.',

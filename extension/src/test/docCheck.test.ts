@@ -5,7 +5,7 @@ import { visibleMatches } from '../sidepanel/panelState';
 const active = { docId: 'd', tabId: 1, since: 0 };
 
 describe('when to check the open doc', () => {
-  it('waits two minutes in front before the first check', () => {
+  it('waits 30 seconds in front before the first check', () => {
     expect(dueForCheck(FIRST_CHECK_AFTER_MS - 1, active, undefined)).toBe(false);
     expect(dueForCheck(FIRST_CHECK_AFTER_MS, active, undefined)).toBe(true);
   });
@@ -17,7 +17,7 @@ describe('when to check the open doc', () => {
   it('never checks without a doc in front', () => {
     expect(dueForCheck(1e12, null, undefined)).toBe(false);
   });
-  it('restarts the two minutes when the doc comes back to the front', () => {
+  it('restarts the 30 seconds when the doc comes back to the front', () => {
     expect(dueForCheck(1e6 + 1000, { ...active, since: 1e6 }, 0)).toBe(false);
   });
 });

@@ -2,32 +2,52 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../background/api';
 import type { DocResult, DocResults, MatchView } from '../shared/docCheck';
-import { docIdFromUrl } from '../shared/googleDoc';
+import { DEFAULT_SITE_SETTINGS, SITES_KEY, type SiteSettings, builtInSite, isPageKey, originOf, pageKey, siteFor } from '../shared/sites';
 import { send } from '../shared/messages';
 import { type AuthState, type IndexState, SESSION_KEYS, STORAGE_KEYS, type Settings } from '../shared/state';
 import { type Pinned, type PanelState, STATE_COPY, STATUS_LABEL, panelDoc, panelState, visibleMatches } from './panelState';
 
-/** The doc ID of the active tab in this window, if it is a Google Doc; and the URL's file ID for Drive links. */
-export function useActiveTab(): string | null {
-  const [docId, setDocId] = useState<string | null>(null);
+/** The active tab of this window: its key when Compound reads it (Drive file ID or page key), and its https origin. */
+export function useActiveTab(): { key: string | null; origin: string | null } {
+  const [tab, setTab] = useState<{ key: string | null; origin: string | null }>({ key: null, origin: null });
   useEffect(() => {
     const read = async () => {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      setDocId(tab?.url ? docIdFromUrl(tab.url) : null);
+      const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+      const url = t?.url ?? '';
+      const sites = ((await chrome.storage.local.get(SITES_KEY))[SITES_KEY] as SiteSettings | undefined) ?? DEFAULT_SITE_SETTINGS;
+      const site = siteFor(url, sites);
+      const key = !site ? null : site.kind === 'doc' ? site.fileId : await pageKey(url);
+      setTab({ key, origin: originOf(url) });
     };
     void read();
     const onActivated = () => void read();
     const onUpdated = (_id: number, change: { url?: string }) => {
       if (change.url) void read();
     };
+    const onStorage = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'local' && changes[SITES_KEY]) void read();
+    };
     chrome.tabs.onActivated.addListener(onActivated);
     chrome.tabs.onUpdated.addListener(onUpdated);
+    chrome.storage.onChanged.addListener(onStorage);
     return () => {
       chrome.tabs.onActivated.removeListener(onActivated);
       chrome.tabs.onUpdated.removeListener(onUpdated);
+      chrome.storage.onChanged.removeListener(onStorage);
     };
   }, []);
-  return docId;
+  return tab;
+}
+
+/**
+ * "Read this site": Chrome's own prompt asks the student to allow the site (it must run inside the
+ * click), then the background registers the page script there.
+ */
+async function addThisSite(origin: string): Promise<string | null> {
+  const granted = await chrome.permissions.request({ origins: [`${origin}/*`] }).catch(() => false);
+  if (!granted) return 'Compound can only read the site if you allow it.';
+  const reply = await send({ type: 'sites/add', origin });
+  return reply.ok ? null : (reply.error ?? 'That did not work. Try again.');
 }
 
 function useSession<T>(key: string): T | null {
@@ -81,9 +101,12 @@ export function openProjectsPage(path: string): void {
 
 export function DocView(props: { auth: AuthState; settings: Settings; index: IndexState; loaded: boolean; onOpenSettings: () => void; onOpenProject?: () => void }) {
   const { auth, settings, loaded } = props;
-  const activeDoc = useActiveTab();
+  const activeTab = useActiveTab();
   const pinned = useSession<Pinned>(SESSION_KEYS.pinned);
-  const docId = panelDoc(activeDoc, pinned, Date.now());
+  const docId = panelDoc(activeTab.key, pinned, Date.now());
+  const isPage = isPageKey(docId);
+  // An https page Compound doesn't read yet (not a built-in site, not added): offer to read it.
+  const canAdd = !docId && activeTab.origin !== null && !builtInSite(`${activeTab.origin}/`) && !pinned;
   const result = useDocResult(docId);
   const online = useOnline();
   const [matches, setMatches] = useState<MatchView[]>([]);
@@ -171,7 +194,7 @@ export function DocView(props: { auth: AuthState; settings: Settings; index: Ind
           onNotUseful={() => setStatus(latest.id, 'not_useful')}
         />
       ) : (
-        <StateMessage state={state} message={state === 'budget' ? result?.message : undefined} />
+        <StateMessage state={state} message={state === 'budget' || (state === 'not_readable' && isPage) ? result?.message : undefined} />
       )}
 
       {state === 'signed_out' && (
@@ -196,12 +219,29 @@ export function DocView(props: { auth: AuthState; settings: Settings; index: Ind
       {connected && docId && state !== 'paused' && state !== 'offline' && (
         <div className="panel-row">
           <button className="link small secondary" onClick={checkNow} disabled={checking}>
-            {checking ? 'Checking' : 'Check this doc now'}
+            {checking ? 'Checking' : isPage ? 'Check this page now' : 'Check this doc now'}
           </button>
           {state === 'match' && (
             <button className="link small secondary" onClick={() => run({ type: 'settings/setPaused', paused: true })} disabled={busy}>Pause</button>
           )}
           {result && <span className="caption secondary num">Last checked {time(result.checkedAt)}</span>}
+        </div>
+      )}
+      {connected && canAdd && activeTab.origin && state === 'no_doc' && (
+        <div className="panel-row">
+          <button
+            className="link small secondary"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void addThisSite(activeTab.origin!).then((error) => {
+                setNote(error);
+                setBusy(false);
+              });
+            }}
+          >
+            Read this site too ({activeTab.origin.replace(/^https:\/\//, '')})
+          </button>
         </div>
       )}
       {note && <p className="small secondary" style={{ margin: 0 }} role="alert">{note}</p>}

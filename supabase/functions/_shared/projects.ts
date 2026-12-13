@@ -253,8 +253,8 @@ export const CANDIDATES_CLASSIFIED = 6;
 const MAX_CHUNKS_PER_FILE = 2;
 /** Haiku's proposal must reach this before Sonnet is asked. */
 export const PROPOSE_CONFIDENCE = 0.6;
-/** Sonnet's verification must reach this for Reuse or Adapt. */
-export const VERIFY_CONFIDENCE = 0.7;
+/** Sonnet's verification must reach this for Reuse or Adapt. 0.6 means "helps, needs real adapting": the student asked for this list and approves each item, so the bar is lower than for an interrupting card. */
+export const VERIFY_CONFIDENCE = 0.6;
 export const MAX_MINUTES = 2400;
 /** Past work older than this is flagged as possibly stale. */
 export const DATED_AFTER_DAYS = 3 * 365;
@@ -514,7 +514,10 @@ const CLASSIFY_RULES = `You help a student start a new project from their own pa
 Rules:
 - Topical similarity is not enough. The passage must do a job in the new work: a method, analysis, evidence, data, a decision, a structure or an argument the student can build on.
 - Firsthand work (interviews, experiments, data, decisions) is worth more than methods; methods are worth more than generic material anyone could regenerate.
-- Never force a match. "new" is a good answer and often the right one.
+- Past work that already holds research, evidence, sources, data, arguments or analysis on the same specific question as this requirement is useful: choose adapt (or reuse if it fits as is). Sourced evidence the student gathered, such as debate cards, research notes or a cited paper, is not generic material. Being on the same broad subject is not enough.
+- Format and side do not matter. A debate speech, notes, slides or an essay for another class still counts when its evidence, sources or arguments can be carried over: that is adapt, even if the student must rewrite it in the new format or turn it around to answer the other side. Choose new only when the student would have to redo the research or thinking from scratch.
+- Calibrate confidence: 0.9 when the past work already does most of this requirement; 0.8 when it gives a solid base on the same question; 0.6 when it helps but needs real new work; 0.3 or less when it is only loosely related.
+- Never force a match. "new" is the right answer when nothing here does a real job for the requirement.
 - Count the effort to find, adapt and check the old work. If it saves little, choose new.
 - Respect the student's reuse rules. If they forbid reusing this kind of work, choose new.`;
 
@@ -640,7 +643,7 @@ export function verifyRequest(project: ProjectRecord, req: RequirementRow, c: Ca
     role: 'verify',
     system: `${CLASSIFY_RULES}
 
-This is the verification before the student is shown a recommendation. A first pass proposed "${proposed}". Check it strictly with the six checks. If in doubt, mark it not useful or choose new. You give references and checks only: never write the student's deliverable for them. evidence_quote must be copied exactly from the past work. Write every sentence plainly, for the student, in under 30 words.
+This is the verification before the student is shown a recommendation. A first pass proposed "${proposed}". Check it honestly with the six checks. Mark it useful when the past work would genuinely save the student effort on this requirement, even if it needs adapting; mark it not useful when it would not. You give references and checks only: never write the student's deliverable for them. evidence_quote must be copied exactly from the past work. Write every sentence plainly, for the student, in under 30 words.
 
 ${UNTRUSTED_RULE}`,
     user: `${projectBlock(project)}\n\nThe requirement:\n\n${requirementBlock(req)}\n\nThe proposed past work:\n\n${pastBlock(c)}\n\nVerify it.`,
@@ -843,13 +846,15 @@ export function buildRecommendation(input: {
 /** Candidates for a requirement: never the brief itself, a working doc of the project, or files to avoid. */
 export function requirementCandidates(all: Candidate[], exclude: { fileIds: Set<string>; names: string[]; documentIds: Set<string> }): Candidate[] {
   const names = new Set(exclude.names.map(normalizeName).filter(Boolean));
+  // Copies of one file ("copy of x", "x.pdf") count as one file, so duplicates do not fill every slot.
   const perFile = new Map<string, number>();
   const out: Candidate[] = [];
   for (const c of [...all].sort((a, b) => b.similarity - a.similarity)) {
     if (exclude.fileIds.has(c.fileId) || exclude.documentIds.has(c.documentId) || names.has(normalizeName(c.fileName))) continue;
-    const n = perFile.get(c.documentId) ?? 0;
+    const key = normalizeName(c.fileName) || c.documentId;
+    const n = perFile.get(key) ?? 0;
     if (n >= MAX_CHUNKS_PER_FILE) continue;
-    perFile.set(c.documentId, n + 1);
+    perFile.set(key, n + 1);
     out.push(c);
     if (out.length >= CANDIDATES_CLASSIFIED) break;
   }

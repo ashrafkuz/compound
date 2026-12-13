@@ -215,7 +215,8 @@ describe('classification gating (milestone 14)', () => {
     expect(gate(verification({ classification: 'reuse' }))).toEqual({ classification: 'reuse', reason: 'shown' });
     expect(gate(null).classification).toBe('new');
     expect(gate(verification({ useful: false })).reason).toBe('not_useful');
-    expect(gate(verification({ confidence: 0.6 })).reason).toBe('low_confidence');
+    expect(gate(verification({ confidence: 0.55 })).reason).toBe('low_confidence');
+    expect(gate(verification({ confidence: 0.6 })).reason).toBe('shown');
     const no = (name: string) => verification({ checks: { ...verification().checks, [name]: { result: 'no', note: 'n' } } });
     expect(gate(no('addresses_requirement')).reason).toBe('does_not_address');
     expect(gate(no('reuse_allowed')).reason).toBe('reuse_not_allowed');
@@ -259,6 +260,15 @@ describe('classification gating (milestone 14)', () => {
       { fileIds: new Set(['brief']), names: ['Brief'], documentIds: new Set(['d-bad']) },
     );
     expect(out.map((x) => x.chunkId)).toEqual(['2', '3', '7']);
+  });
+
+  it('treats copies of one file as one file, so duplicates do not fill every slot', () => {
+    const c = (id: string, file: string, name: string, s: number) => ({ chunkId: id, documentId: `d-${file}`, fileId: file, fileName: name, mimeType: 'x', link: null, location: null, content: 'x', similarity: s });
+    const out = requirementCandidates(
+      [c('1', 'a', 'syringe aff', 0.9), c('2', 'b', 'Copy of syringe aff', 0.89), c('3', 'c', 'syringe aff', 0.88), c('4', 'd', 'nats prep', 0.7)],
+      { fileIds: new Set(), names: [], documentIds: new Set() },
+    );
+    expect(out.map((x) => x.chunkId)).toEqual(['1', '2', '4']);
   });
 
   it('marks old files as dated and unknown dates as unknown', () => {

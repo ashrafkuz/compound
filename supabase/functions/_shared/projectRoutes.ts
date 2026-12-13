@@ -234,7 +234,7 @@ export async function handleProjectRoute(req: Request, ctx: Context, owner: stri
 
       const id = await store.createProject({
         owner,
-        title: title ?? brief.name?.replace(/\.(pdf|docx|txt|md)$/i, '') ?? 'new project',
+        title: title ?? brief.name?.replace(/\.(pdf|docx|txt|md)$/i, '').replace(/^copy of\s+/i, '') ?? 'new project',
         summary: '',
         objective: '',
         projectType: projectType ?? null,

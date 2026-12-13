@@ -1,11 +1,44 @@
 .panel { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-5); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.view { display: flex; flex-direction: column; gap: var(--space-5); }
 .panel-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.panel-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.section-title { margin: 0; font-weight: 500; }
+
+.tabs { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--c-border); border-radius: var(--radius-pill); }
+.tab { height: 28px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--c-text-secondary); font: 500 var(--size-caption)/1 var(--font-text); text-transform: inherit; cursor: pointer; }
+.tab:hover { color: var(--c-text); }
+.tab-on { background: var(--c-surface-raised); color: var(--c-text); }
+.tab:focus-visible { outline: 2px solid var(--c-text); outline-offset: 1px; }
+
+.state { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-l); background: var(--c-surface); }
+.spinner { flex: none; width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; border: 2px solid var(--c-border-strong); border-top-color: var(--c-text); animation: spin 800ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .match { border: 1px solid var(--c-border); border-radius: var(--radius-l); background: var(--c-surface); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.match-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
 .match-file { overflow-wrap: anywhere; }
 .match-row { display: flex; flex-direction: column; gap: var(--space-1); }
 .match-row .pill { align-self: flex-start; }
-.pill-reuse { background: var(--c-reuse); }
+.match-details { display: flex; flex-direction: column; gap: var(--space-3); }
+/* Lime is kept for the one main action per view, so "what transfers" uses a neutral pill. */
+.pill-reuse { background: var(--c-surface-raised); color: var(--c-text); border: 1px solid var(--c-border-strong); }
 .pill-adapt { background: var(--c-adapt); }
+.evidence-wrap { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .evidence { margin: 0; padding: var(--space-3); border-left: 2px solid var(--c-border-strong); background: var(--c-surface-raised); border-radius: var(--radius-s); white-space: pre-wrap; overflow-wrap: anywhere; }
-.match-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-.older { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.match-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.icon-btn { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--c-text-secondary); cursor: pointer; }
+.icon-btn:hover { background: var(--c-surface-raised); color: var(--c-text); }
+.icon-btn:focus-visible { outline: 2px solid var(--c-text); outline-offset: 1px; }
+
+.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.history-row { display: flex; flex-direction: column; gap: 2px; }
+.history-row .link { overflow-wrap: anywhere; }
+
+.picker { display: flex; flex-direction: column; gap: var(--space-3); }
+.picker-account { display: flex; flex-direction: column; gap: var(--space-1); }
+.folder-list { max-height: 320px; overflow: auto; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-m); background: var(--c-surface); }
+.folder-row { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.folder-row input { accent-color: var(--c-text); margin: 0; }
+.folder-name { overflow-wrap: anywhere; }
+.danger-zone { padding-top: var(--space-4); border-top: 1px solid var(--c-border); }

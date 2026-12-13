@@ -32,8 +32,11 @@ export interface AuthState {
   updatedAt: number;
 }
 
+/** Mirrors the server's user settings (GET/POST /settings); the server is the source of truth. */
 export interface Settings {
   paused: boolean;
+  /** Only interrupt for very confident finds (0.92 instead of 0.8). */
+  quietMode: boolean;
   /** Drive folder IDs whose contents Compound must never read. */
   excludedFolderIds: string[];
 }
@@ -66,17 +69,30 @@ export const STORAGE_KEYS = {
   index: 'index',
   /** docId -> outcome of the latest check (no document text). */
   docResults: 'docResults',
+  /** Set once the "installed" event has been logged (it needs a session, so it waits for the first connect). */
+  installedLogged: 'installedLogged',
+} as const;
+
+/** chrome.storage.session keys (cleared when the browser closes). */
+export const SESSION_KEYS = {
+  /** matchId -> what the background needs to act on a card's buttons. */
+  cards: 'cards',
+  /** After "open" on a card: the side panel keeps showing that doc's match while the source is in front. */
+  pinned: 'pinnedDoc',
+  /** Which side panel view to open on: 'doc' or 'settings'. */
+  panelView: 'panelView',
 } as const;
 
 export const DEFAULT_AUTH: AuthState = { status: 'signed_out', accounts: [], updatedAt: 0 };
-export const DEFAULT_SETTINGS: Settings = { paused: false, excludedFolderIds: [] };
+export const DEFAULT_SETTINGS: Settings = { paused: false, quietMode: false, excludedFolderIds: [] };
 export const DEFAULT_INDEX: IndexState = { version: INDEX_VERSION, status: 'idle', total: 0, queue: [], indexed: {}, pendingModified: {}, failed: 0, lastListedAt: 0 };
 
 export async function readAuth(): Promise<AuthState> {
   const got = await chrome.storage.local.get(STORAGE_KEYS.auth);
   const saved = got[STORAGE_KEYS.auth] as Partial<AuthState> | undefined;
-  // State from before multi-account sign-in has no session: start signed out.
-  if (!saved || (saved.status !== 'signed_out' && saved.status !== 'connecting' && !saved.session)) return DEFAULT_AUTH;
+  // State from before multi-account sign-in has no session: start signed out. needs_reconnect has
+  // lost its session on purpose and must survive a reload, so the reason is still shown.
+  if (!saved || (saved.status === 'connected' && !saved.session)) return DEFAULT_AUTH;
   return { ...DEFAULT_AUTH, ...saved, accounts: saved.accounts ?? [] };
 }
 

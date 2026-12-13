@@ -1,10 +1,13 @@
+import { isMatchId } from '../shared/card';
 import type { Message, Reply } from '../shared/messages';
-import { STORAGE_KEYS, readAuth, readSettings } from '../shared/state';
+import { SESSION_KEYS, STORAGE_KEYS, readAuth, readSettings } from '../shared/state';
 import { addAccount, check, connect, removeAccount, signOut } from './auth';
-import { logEvent } from './api';
+import { api, logEvent } from './api';
+import { hideCards, openFromCard, setMatchStatus } from './cards';
 import { setToolbarIcon } from './icon';
 import { checkDoc, refreshActiveDoc, resetDocs, runDocTick, watchDocs } from './docWatch';
 import { INDEX_ALARM, requestRelist, resetIndex, runIndexTick, scheduleIndexing } from './indexer';
+import { pullSettings, updateSettings } from './settings';
 
 // The popup is the toolbar action; the side panel opens from the notification card and the popup.
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => undefined);
@@ -16,10 +19,12 @@ async function syncIcon() {
 
 watchDocs();
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
   void syncIcon();
   void check();
   scheduleIndexing();
+  // Milestone 9: the first-run page, once, right after install (not on updates).
+  if (details.reason === 'install') void chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
 });
 chrome.runtime.onStartup.addListener(() => {
   void syncIcon();
@@ -32,12 +37,33 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   void runDocTick();
 });
 
+/** "installed" needs a session to be logged, so it is sent once, after the first successful connect. */
+async function logInstalledOnce(): Promise<void> {
+  const got = await chrome.storage.local.get(STORAGE_KEYS.installedLogged);
+  if (got[STORAGE_KEYS.installedLogged]) return;
+  await chrome.storage.local.set({ [STORAGE_KEYS.installedLogged]: true });
+  logEvent('installed', { version: chrome.runtime.getManifest().version });
+}
+
+/** Everything this browser holds about the student. Used after DELETE /me and by tests of it. */
+async function clearLocalState(): Promise<void> {
+  await chrome.storage.local.clear();
+  await chrome.storage.session.clear();
+  await setToolbarIcon(false);
+}
+
+const fromDocsTab = (sender: chrome.runtime.MessageSender) => Boolean(sender.tab?.url?.startsWith('https://docs.google.com/document/'));
+
 async function handle(message: Message, sender: chrome.runtime.MessageSender): Promise<Reply> {
+  // The card's messages come only from the content script on a Google Doc.
+  if (message.type.startsWith('card/') && !fromDocsTab(sender)) return { ok: false, error: 'Unknown message' };
   switch (message.type) {
     case 'auth/connect': {
       const state = await connect();
       if (state.status === 'connected') {
+        await logInstalledOnce();
         logEvent('connected', { accounts: state.accounts.length });
+        await pullSettings();
         scheduleIndexing();
         await requestRelist();
       }
@@ -65,6 +91,7 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
     }
     case 'auth/signOut':
       logEvent('signed_out');
+      await hideCards();
       await signOut();
       await resetIndex();
       await resetDocs();
@@ -73,23 +100,33 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       await check();
       return { ok: true };
     case 'settings/setPaused': {
-      const settings = await readSettings();
-      await chrome.storage.local.set({ [STORAGE_KEYS.settings]: { ...settings, paused: message.paused } });
-      await setToolbarIcon(message.paused);
-      logEvent(message.paused ? 'paused' : 'resumed');
-      if (!message.paused) void runIndexTick();
+      // The server logs paused / resumed. Local first, so Pause takes effect even offline.
+      await updateSettings({ paused: message.paused }).catch(() => undefined);
+      if (message.paused) await hideCards();
+      else void runIndexTick();
       return { ok: true };
     }
+    case 'settings/setQuietMode':
+      await updateSettings({ quietMode: message.quietMode });
+      return { ok: true };
     case 'settings/setExcludedFolders': {
-      const settings = await readSettings();
-      await chrome.storage.local.set({ [STORAGE_KEYS.settings]: { ...settings, excludedFolderIds: message.folderIds } });
+      // A relist follows: files now inside an excluded folder are pruned on the server (planSync's toPrune).
+      const ids = message.folderIds.filter((x) => typeof x === 'string' && /^[\w-]{1,128}$/.test(x));
+      await updateSettings({ excludedFolderIds: ids });
       await requestRelist();
+      void runIndexTick();
+      return { ok: true };
+    }
+    case 'data/deleteAll': {
+      // Milestone 8: the server deletes the user and everything under it, then this browser forgets too.
+      await hideCards();
+      await api('/me', { method: 'DELETE' });
+      await clearLocalState();
       return { ok: true };
     }
     case 'doc/active':
       // The content script saw a doc come to the front. Timing is worked out from the focused tab,
       // so a doc in a background tab is never treated as active. Only the doc ID is known here.
-      void sender;
       await refreshActiveDoc();
       return { ok: true };
     case 'doc/checkNow':
@@ -98,12 +135,33 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       if ((await readSettings()).paused) return { ok: false, error: 'Compound is paused.' };
       await checkDoc(message.docId);
       return { ok: true };
+    case 'card/open':
+      await openFromCard(message.matchId, sender.tab);
+      return { ok: true };
+    case 'card/notUseful':
+      await setMatchStatus(message.matchId, 'not_useful');
+      return { ok: true };
+    case 'card/dismiss':
+      await setMatchStatus(message.matchId, 'dismissed');
+      return { ok: true };
+    case 'panel/setMatchStatus':
+      if (!['opened', 'not_useful', 'dismissed'].includes(message.status)) return { ok: false, error: 'Unknown status.' };
+      await setMatchStatus(message.matchId, message.status);
+      if (message.status !== 'opened') await hideCards(message.matchId);
+      return { ok: true };
     default:
       return { ok: false, error: 'Unknown message' };
   }
 }
 
 chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) => {
+  // chrome.sidePanel.open only works during a user gesture. The click on the card's "open" button
+  // carries one into this listener, but it is lost at the first await, so the panel is opened here,
+  // synchronously, before anything else. Only for a real card in a Docs tab of this extension.
+  if (message?.type === 'card/open' && isMatchId(message.matchId) && sender.tab?.windowId !== undefined && sender.id === chrome.runtime.id) {
+    chrome.sidePanel.open({ windowId: sender.tab.windowId }).catch(() => undefined);
+    void chrome.storage.session.set({ [SESSION_KEYS.panelView]: 'doc' });
+  }
   handle(message, sender)
     .then(sendResponse)
     .catch((e: unknown) => sendResponse({ ok: false, error: e instanceof Error ? e.message : String(e) }));

@@ -40,7 +40,9 @@ export interface MatchView {
 }
 
 export type CheckResponse =
-  | { status: 'match'; match: MatchView }
+  // notify: the server's milestone 6 rules allow a card for this match now.
+  | { status: 'match'; match: MatchView; notify?: boolean }
+  | { status: 'paused' }
   | { status: 'nothing'; reason: string }
   | { status: 'too_little'; added: number }
   | { status: 'budget'; reason: string }
@@ -69,6 +71,8 @@ export function resultLine(result: DocResult | undefined, paused: boolean): stri
   if (paused) return 'Compound is paused. Nothing is being read.';
   if (!result) return 'Compound checks a doc after you have had it open for two minutes.';
   switch (result.status) {
+    case 'paused':
+      return 'Compound is paused. Nothing is being read.';
     case 'not_readable':
       return "None of your linked Google accounts can open this doc. Add the account that owns it from the popup.";
     case 'budget':

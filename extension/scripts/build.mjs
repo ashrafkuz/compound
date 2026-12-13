@@ -3,6 +3,7 @@ import { build } from 'vite';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -25,6 +26,13 @@ function writeStatic() {
   mkdirSync(dist, { recursive: true });
   writeFileSync(resolve(dist, 'manifest.json'), manifest);
   cpSync(resolve(root, '../brand-kit/icons'), resolve(dist, 'icons'), { recursive: true });
+  // DM Sans for the card on Google Docs (web_accessible_resources). SIL OFL.
+  const fontDir = resolve(dirname(createRequire(import.meta.url).resolve('@fontsource/dm-sans/package.json')), 'files');
+  mkdirSync(resolve(dist, 'fonts'), { recursive: true });
+  for (const w of ['400', '500', '600']) {
+    const name = `dm-sans-latin-${w}-normal.woff2`;
+    cpSync(resolve(fontDir, name), resolve(dist, 'fonts', name));
+  }
 }
 
 rmSync(dist, { recursive: true, force: true });

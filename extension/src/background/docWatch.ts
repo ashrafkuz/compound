@@ -6,6 +6,8 @@ import { docIdFromUrl } from '../shared/googleDoc';
 import { STORAGE_KEYS, readAuth, readSettings } from '../shared/state';
 import { API_URL, ApiError, api } from './api';
 import { markAccountReconnect } from './auth';
+import { pushCard } from './cards';
+import { pullSettings } from './settings';
 
 // Session storage: cleared when the browser closes, never synced.
 const ACTIVE_KEY = 'activeDoc';
@@ -66,7 +68,10 @@ export async function runDocTick(now = Date.now()): Promise<void> {
   await checkDoc(active.docId);
 }
 
-/** Asks the server to check one doc and stores the outcome for the side panel. Respects Pause. */
+/**
+ * Asks the server to check one doc and stores the outcome for the side panel. Respects Pause.
+ * When the server says the match may interrupt (milestone 6), the card goes to the doc's tab (milestone 5).
+ */
 export async function checkDoc(docId: string): Promise<void> {
   if (inFlight.has(docId) || !(await canCheck())) return;
   inFlight.add(docId);
@@ -77,6 +82,8 @@ export async function checkDoc(docId: string): Promise<void> {
   try {
     const r = await api<CheckResponse>('/check', { body: { docId } });
     result = { checkedAt, status: r.status, message: r.status === 'budget' ? r.reason : undefined };
+    if (r.status === 'match' && r.notify) await pushCard(docId, r.match);
+    if (r.status === 'paused') await pullSettings(); // paused from another browser
   } catch (e) {
     if (e instanceof ApiError && e.code === 'account_reconnect' && e.account) await markAccountReconnect(e.account);
     result = { checkedAt, status: 'error', message: e instanceof ApiError && e.status === 400 ? e.message : undefined };

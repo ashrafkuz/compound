@@ -1,15 +1,49 @@
 // Runs on docs.google.com/document/*. It reads the doc ID from the URL and nothing else:
-// no page text, no keystrokes. Milestone 5 adds the notification card here.
+// no page text, no keystrokes. Milestone 5: it also draws the notification card the background sends.
+import { parseCard } from '../shared/card';
 import { docIdFromUrl } from '../shared/googleDoc';
+import type { Message, TabMessage } from '../shared/messages';
+import { type MountedCard, mountCard } from './card';
 
 let lastDocId: string | null = null;
+let current: (MountedCard & { docId: string }) | null = null;
+
+function sendToBackground(message: Message): void {
+  chrome.runtime.sendMessage(message).catch(() => undefined);
+}
 
 function report() {
   const docId = docIdFromUrl(location.href);
+  if (current && current.docId !== docId) {
+    current.remove(); // a card belongs to the doc it was found for
+    current = null;
+  }
   if (!docId || docId === lastDocId) return;
   lastDocId = docId;
-  chrome.runtime.sendMessage({ type: 'doc/active', docId }).catch(() => undefined);
+  sendToBackground({ type: 'doc/active', docId });
 }
+
+chrome.runtime.onMessage.addListener((raw: TabMessage) => {
+  if (raw?.type === 'card/hide') {
+    if (current && (!raw.matchId || current.matchId === raw.matchId)) {
+      current.remove();
+      current = null;
+    }
+    return;
+  }
+  if (raw?.type !== 'card/show') return;
+  const card = parseCard(raw.card);
+  if (!card || card.docId !== docIdFromUrl(location.href)) return;
+  current?.remove();
+  const matchId = card.matchId;
+  const mounted = mountCard(card, {
+    // "open" must reach the background inside the click, so it can open the side panel (a user gesture).
+    onOpen: () => sendToBackground({ type: 'card/open', matchId }),
+    onNotUseful: () => sendToBackground({ type: 'card/notUseful', matchId }),
+    onDismiss: () => sendToBackground({ type: 'card/dismiss', matchId }),
+  });
+  current = { ...mounted, docId: card.docId };
+});
 
 report();
 // Docs changes the URL without a reload when you switch docs from inside the editor.

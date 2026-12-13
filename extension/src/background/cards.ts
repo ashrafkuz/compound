@@ -1,0 +1,65 @@
+// Milestone 5: pushes the notification card to the tab showing the doc, and acts on its buttons.
+// The server has already applied the milestone 6 rules (confidence, one per doc per hour, three a day)
+// and marked the match shown; this only delivers it.
+import { type CardRecord, isMatchId, isSafeSourceLink, withCard } from '../shared/card';
+import type { MatchView } from '../shared/docCheck';
+import { docIdFromUrl } from '../shared/googleDoc';
+import type { TabMessage } from '../shared/messages';
+import { SESSION_KEYS, readSettings } from '../shared/state';
+import { api, logEvent } from './api';
+
+export type CardStatus = 'opened' | 'not_useful' | 'dismissed';
+
+async function readCards(): Promise<Record<string, CardRecord>> {
+  return ((await chrome.storage.session.get(SESSION_KEYS.cards))[SESSION_KEYS.cards] as Record<string, CardRecord> | undefined) ?? {};
+}
+
+export async function readCard(matchId: string): Promise<CardRecord | null> {
+  if (!isMatchId(matchId)) return null;
+  return (await readCards())[matchId] ?? null;
+}
+
+/** Finds the tab showing this doc, preferring the active one, and shows the card there. */
+export async function pushCard(docId: string, match: MatchView): Promise<boolean> {
+  if ((await readSettings()).paused) return false;
+  const record: CardRecord = { matchId: match.id, docId, fileName: match.fileName, why: match.why, fileId: match.fileId, link: match.link, shownAt: Date.now() };
+  await chrome.storage.session.set({ [SESSION_KEYS.cards]: withCard(await readCards(), record) });
+
+  const tabs = (await chrome.tabs.query({ url: 'https://docs.google.com/document/*' })).filter((t) => t.id !== undefined && t.url && docIdFromUrl(t.url) === docId);
+  tabs.sort((a, b) => Number(b.active) - Number(a.active));
+  const message: TabMessage = { type: 'card/show', card: { matchId: record.matchId, docId, fileName: record.fileName, why: record.why } };
+  for (const tab of tabs) {
+    try {
+      await chrome.tabs.sendMessage(tab.id!, message);
+      return true;
+    } catch {
+      // That tab has no content script yet (still loading, or opened before install). Try the next.
+    }
+  }
+  logEvent('card_failed', { reason: tabs.length ? 'no_content_script' : 'no_tab' });
+  return false;
+}
+
+/** Records what the student did with a match. The server logs opened / not_useful / dismissed. */
+export async function setMatchStatus(matchId: string, status: CardStatus): Promise<void> {
+  if (!isMatchId(matchId)) return;
+  await api('/matches/status', { body: { id: matchId, status } });
+}
+
+/** "open" on the card: the side panel is already opening (see index.ts); open the source next to the doc. */
+export async function openFromCard(matchId: string, sourceTab: chrome.tabs.Tab | undefined): Promise<void> {
+  const card = await readCard(matchId);
+  if (!card) return;
+  await chrome.storage.session.set({ [SESSION_KEYS.pinned]: { docId: card.docId, sourceFileId: card.fileId, matchId, at: Date.now() } });
+  if (isSafeSourceLink(card.link)) {
+    await chrome.tabs.create({ url: card.link, active: true, ...(sourceTab?.id !== undefined ? { openerTabId: sourceTab.id, index: (sourceTab.index ?? 0) + 1 } : {}) });
+  }
+  await setMatchStatus(matchId, 'opened');
+}
+
+/** Hides one card, or every card, on every Docs tab (pause, sign-out, delete, a verdict in the side panel). */
+export async function hideCards(matchId?: string): Promise<void> {
+  const tabs = await chrome.tabs.query({ url: 'https://docs.google.com/document/*' });
+  const message: TabMessage = { type: 'card/hide', matchId };
+  await Promise.all(tabs.map((t) => (t.id === undefined ? undefined : chrome.tabs.sendMessage(t.id, message).catch(() => undefined))));
+}

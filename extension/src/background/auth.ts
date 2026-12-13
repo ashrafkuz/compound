@@ -6,8 +6,9 @@
 // server, which exchanges it using the Web client's secret and keeps the refresh token. The extension
 // never holds a Google token; it keeps only a Compound session token.
 
-import { type AuthState, DEFAULT_AUTH, type LinkedAccount, readAuth, writeAuth } from '../shared/state';
+import { type AuthState, DEFAULT_AUTH, type LinkedAccount, type Settings, readAuth, writeAuth } from '../shared/state';
 import { ApiError, api } from './api';
+import { mirrorSettings } from './settings';
 
 declare const __COMPOUND_WEB_CLIENT_ID__: string;
 export const WEB_CLIENT_ID: string = typeof __COMPOUND_WEB_CLIENT_ID__ === 'string' ? __COMPOUND_WEB_CLIENT_ID__ : 'SET_ME';
@@ -142,7 +143,8 @@ export async function check(): Promise<AuthState> {
   const auth = await readAuth();
   if (auth.status !== 'connected' || !auth.session) return auth;
   try {
-    const me = await api<{ user: { email: string | null }; accounts: LinkedAccount[] }>('/me');
+    const me = await api<{ user: { email: string | null }; accounts: LinkedAccount[]; settings?: Partial<Settings> }>('/me');
+    await mirrorSettings(me.settings);
     return writeAuth({ ...auth, email: me.user.email ?? auth.email, accounts: me.accounts });
   } catch {
     // Offline or server trouble: keep what we have. A dead session is handled inside api().

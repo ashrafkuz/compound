@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIRST_CHECK_AFTER_MS, MAX_DOC_RESULTS, RECHECK_EVERY_MS, dueForCheck, resultLine, withResult, type MatchView } from '../shared/docCheck';
-import { visibleMatches } from '../sidepanel/SidePanel';
+import { visibleMatches } from '../sidepanel/panelState';
 
 const active = { docId: 'd', tabId: 1, since: 0 };
 

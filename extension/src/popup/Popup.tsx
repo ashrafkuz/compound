@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { send } from '../shared/messages';
-import type { IndexState, LinkedAccount } from '../shared/state';
+import { type IndexState, SESSION_KEYS } from '../shared/state';
+import { Accounts } from '../ui/Accounts';
 import { useCompoundState } from '../ui/useStorage';
 import { Wordmark } from '../ui/Wordmark';
 
@@ -25,9 +26,14 @@ export function Popup() {
   const connect = () => run({ type: 'auth/connect' });
   const togglePause = () => send({ type: 'settings/setPaused', paused: !settings.paused });
   // Must run inside the click (a user gesture), so the window is read first and the panel opened directly.
-  const openSidePanel = async () => {
+  const openSidePanel = async (view: 'doc' | 'settings' = 'doc') => {
     const win = await chrome.windows.getCurrent();
     if (win.id !== undefined) await chrome.sidePanel.open({ windowId: win.id });
+    await chrome.storage.session.set({ [SESSION_KEYS.panelView]: view });
+    window.close();
+  };
+  const openWelcome = () => {
+    void chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
     window.close();
   };
 
@@ -50,6 +56,9 @@ export function Popup() {
           </div>
           <button className="btn btn-primary btn-block" onClick={connect} disabled={busy}>
             Connect Google
+          </button>
+          <button className="link caption secondary" style={{ alignSelf: 'flex-start' }} onClick={openWelcome}>
+            What Compound reads, and where it goes
           </button>
         </>
       )}
@@ -92,9 +101,10 @@ export function Popup() {
             <button className="btn btn-secondary btn-block" onClick={togglePause}>
               {settings.paused ? 'Resume' : 'Pause'}
             </button>
-            <button className="link" style={{ alignSelf: 'flex-start', fontSize: 'var(--size-small)' }} onClick={() => void openSidePanel()}>
-              Open side panel
-            </button>
+            <span className="popup-links small">
+              <button className="link" onClick={() => void openSidePanel('doc')}>Open side panel</button>
+              <button className="link" onClick={() => void openSidePanel('settings')}>Settings</button>
+            </span>
           </div>
           <Accounts
             accounts={auth.accounts}
@@ -105,54 +115,12 @@ export function Popup() {
             onRemove={(sub) => run({ type: 'auth/removeAccount', sub })}
             onSignOut={() => run({ type: 'auth/signOut' })}
           />
+          <button className="link caption secondary" style={{ alignSelf: 'flex-start' }} onClick={openWelcome}>
+            What Compound reads, and where it goes
+          </button>
         </>
       )}
     </main>
-  );
-}
-
-function Accounts(props: {
-  accounts: LinkedAccount[];
-  message?: string;
-  busy: boolean;
-  onAdd: () => void;
-  onReconnect: (email: string) => void;
-  onRemove: (sub: string) => void;
-  onSignOut: () => void;
-}) {
-  const [confirming, setConfirming] = useState<string | null>(null);
-  return (
-    <section className="account" aria-label="Google accounts">
-      <span className="caption secondary">Google accounts</span>
-      <ul className="account-list">
-        {props.accounts.map((a) => (
-          <li key={a.sub} className="account-row">
-            <span className="small strong email">{a.email}</span>
-            {confirming === a.sub ? (
-              <span className="account-confirm caption">
-                <span className="secondary">Remove its files from Compound?</span>
-                <button className="link" onClick={() => { setConfirming(null); props.onRemove(a.sub); }} disabled={props.busy}>Remove</button>
-                <button className="link" onClick={() => setConfirming(null)}>Keep</button>
-              </span>
-            ) : (
-              <span className="account-actions caption">
-                {a.needsReconnect && (
-                  <button className="link" onClick={() => props.onReconnect(a.email)} disabled={props.busy}>Reconnect</button>
-                )}
-                <button className="link secondary" onClick={() => setConfirming(a.sub)}>Remove</button>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-      {props.message && <p className="caption secondary" style={{ margin: 0 }} role="alert">{props.message}</p>}
-      <button className="btn btn-secondary btn-block" onClick={props.onAdd} disabled={props.busy}>
-        Add another Google account
-      </button>
-      <button className="link" style={{ alignSelf: 'flex-start', fontSize: 'var(--size-caption)' }} onClick={props.onSignOut}>
-        Sign out
-      </button>
-    </section>
   );
 }
 

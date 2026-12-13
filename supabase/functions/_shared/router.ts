@@ -23,7 +23,7 @@ export interface Context {
 /** Events the extension may log (spec section 16). Anything else is refused. */
 export const CLIENT_EVENTS = new Set([
   'installed', 'connected', 'paused', 'resumed', 'check_run', 'candidate_found', 'notification_shown',
-  'opened', 'not_useful', 'dismissed',
+  'opened', 'not_useful', 'dismissed', 'index_error',
 ]);
 
 const CORS = {

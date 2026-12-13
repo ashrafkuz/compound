@@ -85,25 +85,24 @@ Rules
 
 | Role | Face | Where to get it | Licence |
 |---|---|---|---|
-| Display | Instrument Serif, Regular and Italic | https://fonts.google.com/specimen/Instrument+Serif | SIL Open Font License |
-| Text and interface | Inter, 400 / 500 / 600 | https://fonts.google.com/specimen/Inter | SIL Open Font License |
+| All text (display and interface) | DM Sans, 400 / 500 / 600 | https://fonts.google.com/specimen/DM+Sans | SIL Open Font License |
 
-Bundle both font files inside the extension. A Manifest V3 extension should not load fonts from a remote server.
+All interface text is set in lowercase (Dec 2026 update). The wordmark stays the supplied SVG. Bundle the font files inside the extension. A Manifest V3 extension should not load fonts from a remote server.
 
 Scale
 
 | Token | Size / line height | Face | Use |
 |---|---|---|---|
-| display-xl | 56 / 1.05 | Instrument Serif | Landing headline |
-| display-l | 40 / 1.05 | Instrument Serif | Page titles |
-| display-m | 28 / 1.1 | Instrument Serif | Card headlines, the notification title at 24 |
-| title | 20 / 1.3 | Inter 600 | Section titles |
-| body | 15 / 1.5 | Inter 400 | Body |
-| small | 13 / 1.5 | Inter 400 or 600 | Pills, buttons, metadata |
-| caption | 12 / 1.4 | Inter 400 | Footnotes |
+| display-xl | 56 / 1.05 | DM Sans 600 | Landing headline |
+| display-l | 40 / 1.05 | DM Sans 600 | Page titles |
+| display-m | 28 / 1.1 | DM Sans 600 | Card headlines, the notification title at 24 |
+| title | 20 / 1.3 | DM Sans 600 | Section titles |
+| body | 15 / 1.5 | DM Sans 400 | Body |
+| small | 13 / 1.5 | DM Sans 400 or 600 | Pills, buttons, metadata |
+| caption | 12 / 1.4 | DM Sans 400 | Footnotes |
 
 Rules
-- Two typefaces only. Adam's brief suggests IBM Plex Mono for metadata; I recommend leaving it out and using Inter with tabular figures (`font-feature-settings: "tnum"`) for numbers. A third face plus spaced capitals is one of the most recognisable AI-template looks.
+- One typeface only: DM Sans. Use tabular figures (`font-feature-settings: "tnum"`) for numbers.
 - Headlines in sentence case, at most two lines.
 - Italic serif only for a file or project title inside a headline.
 

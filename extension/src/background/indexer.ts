@@ -1,9 +1,9 @@
 // Background indexing. Runs in small, resumable steps from an alarm, because Chrome stops idle
 // service workers. All progress lives in chrome.storage, so a stopped worker picks up where it left off.
-import { listFolders, listIndexableFiles } from '../sources/drive';
+import { DriveError, listFolders, listIndexableFiles } from '../sources/drive';
 import { planSync } from '../shared/syncPlan';
 import { DEFAULT_INDEX, type IndexState, readAuth, readIndex, readSettings, writeIndex } from '../shared/state';
-import { API_URL, ApiError, api, type IngestResponse } from './api';
+import { API_URL, ApiError, api, logEvent, type IngestResponse } from './api';
 import { AuthError } from './auth';
 
 export const INDEX_ALARM = 'compound-index';
@@ -102,6 +102,9 @@ export async function runIndexTick(): Promise<void> {
     const state = await readIndex();
     if (e instanceof AuthError) {
       await writeIndex({ ...state, status: 'error', message: 'Reconnect Google to keep indexing.' });
+    } else if (e instanceof DriveError) {
+      logEvent('index_error', { stage: 'drive_list', status: e.status, reason: e.reason });
+      await writeIndex({ ...state, status: 'error', message: driveMessage(e) });
     } else if (e instanceof ApiError || e instanceof TypeError) {
       // TypeError is what fetch throws when offline. The next tick tries again.
       await writeIndex({ ...state, status: 'error', message: "Can't reach Compound's server right now. It will try again." });
@@ -111,4 +114,11 @@ export async function runIndexTick(): Promise<void> {
   } finally {
     running = false;
   }
+}
+
+/** Plain words for the Drive errors a student can act on. */
+export function driveMessage(e: DriveError): string {
+  if (e.reason === 'accessNotConfigured' || e.reason === 'SERVICE_DISABLED') return 'Google Drive is turned off for this app. It will try again.';
+  if (e.status === 403 || e.status === 401) return `Google Drive refused access (${e.reason}). Try a personal Google account.`;
+  return `Google Drive had a problem (${e.status}). It will try again.`;
 }

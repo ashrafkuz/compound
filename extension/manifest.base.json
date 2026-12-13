@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Compound",
+  "name": "compound",
   "short_name": "Compound",
-  "description": "You've done part of this before. Start your next project with the work you've already done.",
+  "description": "you've done part of this before. start your next project with the work you've already done.",
   "version": "0.1.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwDFs3ZJmBZt429J2eKJjaT3NBjQ6l/XxjJnvLogvU1CuH1TRJ16988tNWNtVDDkO96/pLq39J6vYp7GgwibkTreZjt1o4ErQY0SnMFl76gFqN/7iSIneOHrNKNrbfR1dBYxQ6zbpsYiukw5i/+UW8F9HUkc17DBSoHNNDj6oZgqG18vyV4SOKIR6AtfB8KWe3fiNH5AYWJbCwCaDDAmO/XjSmgFEleItNff5qHD1SaxkBWl1lNNGcW4+jxiaairl4iZpe+mVEO/y9YkiqPZZ0besl0MvMtVfUd+H3KCnCC5YYP905A+rw+Pk09yCQUehDeDfZdLAF8w2Lb+XdEns6QIDAQAB",
   "minimum_chrome_version": "116",
@@ -13,7 +13,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Compound",
+    "default_title": "compound",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

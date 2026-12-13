@@ -84,7 +84,7 @@ function Sites(props: { busy: boolean; run: (m: Parameters<typeof send>[0]) => P
     return () => chrome.storage.onChanged.removeListener(on);
   }, []);
   return (
-    <section className="panel-section" aria-labelledby="s-sites">
+    <section className="panel-section settings-group" aria-labelledby="s-sites">
       <h2 className="caption secondary section-title" id="s-sites">Sites</h2>
       {BUILT_IN_SITES.map((site) => (
         <Switch

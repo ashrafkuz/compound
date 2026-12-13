@@ -133,7 +133,7 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       // From the side panel's button: check now, whatever the timer says. Pause still wins.
       if (!/^[\w-]{20,}$/.test(message.docId)) return { ok: false, error: 'Not a Google Doc.' };
       if ((await readSettings()).paused) return { ok: false, error: 'Compound is paused.' };
-      await checkDoc(message.docId);
+      await checkDoc(message.docId, true);
       return { ok: true };
     case 'card/open':
       await openFromCard(message.matchId, sender.tab);

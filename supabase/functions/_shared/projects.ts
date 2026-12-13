@@ -851,10 +851,9 @@ export function requirementCandidates(all: Candidate[], exclude: { fileIds: Set<
   const out: Candidate[] = [];
   for (const c of [...all].sort((a, b) => b.similarity - a.similarity)) {
     if (exclude.fileIds.has(c.fileId) || exclude.documentIds.has(c.documentId) || names.has(normalizeName(c.fileName))) continue;
-    const key = normalizeName(c.fileName) || c.documentId;
-    const n = perFile.get(key) ?? 0;
-    if (n >= MAX_CHUNKS_PER_FILE) continue;
-    perFile.set(key, n + 1);
+    const keys = [`doc:${c.documentId}`, `name:${normalizeName(c.fileName)}`];
+    if (keys.some((k) => (perFile.get(k) ?? 0) >= MAX_CHUNKS_PER_FILE)) continue;
+    for (const k of keys) perFile.set(k, (perFile.get(k) ?? 0) + 1);
     out.push(c);
     if (out.length >= CANDIDATES_CLASSIFIED) break;
   }

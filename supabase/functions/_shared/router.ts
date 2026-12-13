@@ -165,7 +165,7 @@ async function signIn(req: Request, ctx: Context): Promise<Response> {
  */
 async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Response> {
   const { store } = ctx;
-  const input = await body<{ docId?: unknown }>(req);
+  const input = await body<{ docId?: unknown; manual?: unknown }>(req);
   if (typeof input.docId !== 'string' || !FILE_ID.test(input.docId)) throw new HttpError(400, 'docId is missing.', 'bad_request');
   const docId = input.docId;
 
@@ -183,7 +183,7 @@ async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Resp
     if (brief.isBrief) return json({ status: 'brief', brief: { offer: brief.offer, title: brief.title } });
   }
 
-  const decision = await decideNewText(doc.text, previous, doc.account);
+  const decision = await decideNewText(doc.text, previous, doc.account, input.manual === true);
   if (!decision.run) {
     if (decision.saveSnapshot) await store.saveSnapshot(owner, docId, decision.saveSnapshot);
     return json({ status: 'too_little', added: decision.added });
@@ -215,7 +215,7 @@ async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Resp
     }
   }
 
-  const outcome = await findMatch(owner, { fileId: docId, title: doc.file.name, newText: decision.newText }, deps, pre);
+  const outcome = await findMatch(owner, { fileId: docId, title: doc.file.name, newText: decision.newText, text: doc.text }, deps, pre);
   if (outcome.status !== 'match') return json({ ...outcome, project });
   // Milestone 6: the match is stored and listed in the side panel either way; the card is rarer.
   const card = await maybeNotify(store, owner, outcome.match, settings, new Date());

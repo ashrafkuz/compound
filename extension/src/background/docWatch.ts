@@ -72,7 +72,7 @@ export async function runDocTick(now = Date.now()): Promise<void> {
  * Asks the server to check one doc and stores the outcome for the side panel. Respects Pause.
  * When the server says the match may interrupt (milestone 6), the card goes to the doc's tab (milestone 5).
  */
-export async function checkDoc(docId: string): Promise<void> {
+export async function checkDoc(docId: string, manual = false): Promise<void> {
   if (inFlight.has(docId) || !(await canCheck())) return;
   inFlight.add(docId);
   const checkedAt = Date.now();
@@ -80,7 +80,7 @@ export async function checkDoc(docId: string): Promise<void> {
   await chrome.storage.session.set({ [CHECKED_KEY]: { ...(await readCheckedAt()), [docId]: checkedAt } });
   let result: Parameters<typeof withResult>[2];
   try {
-    const r = await api<CheckResponse>('/check', { body: { docId } });
+    const r = await api<CheckResponse>('/check', { body: { docId, manual } });
     result = { checkedAt, status: r.status, message: r.status === 'budget' ? r.reason : undefined };
     if (r.status === 'match' && r.notify) await pushCard(docId, r.match);
     if (r.status === 'brief' && r.brief.offer) await pushBrief(docId, r.brief.title ?? '');

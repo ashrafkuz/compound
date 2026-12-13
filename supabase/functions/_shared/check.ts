@@ -140,7 +140,7 @@ export function lastWords(text: string, n: number): string {
 }
 
 export type NewTextDecision =
-  | { run: true; newText: string; snapshot: Snapshot; reason: 'first_check' | 'enough_new_text' }
+  | { run: true; newText: string; snapshot: Snapshot; reason: 'first_check' | 'enough_new_text' | 'manual' }
   | { run: false; added: number; saveSnapshot: Snapshot | null };
 
 /**
@@ -151,12 +151,19 @@ export type NewTextDecision =
  *   exception is a doc that shrank: deleted paragraphs would otherwise cancel out new writing for good,
  *   so the baseline moves to the current state.
  */
-export async function decideNewText(text: string, previous: Snapshot | null, accountSub: string): Promise<NewTextDecision> {
+export const MIN_MANUAL_WORDS = 30;
+
+/** `manual` is the student pressing "check this doc now": it checks the whole doc (its latest 1,200 words) whatever was added. */
+export async function decideNewText(text: string, previous: Snapshot | null, accountSub: string, manual = false): Promise<NewTextDecision> {
   const paragraphs = splitParagraphs(text);
   const hashes = await paragraphHashes(paragraphs);
   const wordCount = hashes.reduce((s, [, w]) => s + w, 0);
   const snapshot: Snapshot = { accountSub, paragraphs: hashes, wordCount };
 
+  if (manual) {
+    if (wordCount < MIN_MANUAL_WORDS) return { run: false, added: wordCount, saveSnapshot: null };
+    return { run: true, newText: lastWords(paragraphs.join('\n'), FIRST_CHECK_WORDS), snapshot, reason: 'manual' };
+  }
   if (!previous) {
     if (wordCount < MIN_NEW_WORDS) return { run: false, added: wordCount, saveSnapshot: snapshot };
     return { run: true, newText: lastWords(paragraphs.join('\n'), FIRST_CHECK_WORDS), snapshot, reason: 'first_check' };
@@ -178,15 +185,41 @@ export const normalizeName = (s: string) =>
   s.toLowerCase().replace(/\.(pdf|docx?|pptx?|txt|md)$/i, '').replace(/^copy of\s+/i, '').replace(/\s+/g, ' ').trim();
 const sameName = (a: string, b: string) => normalizeName(a) === normalizeName(b);
 
-/** Drops the doc itself, files with the same name (copies, earlier drafts), and sources already matched for this doc. */
-export function filterCandidates(all: Candidate[], doc: { fileId: string; title: string }, excludedDocumentIds: Set<string>): Candidate[] {
+const SHINGLE_WORDS = 6;
+/** A passage this much contained in the open doc is a copy of it (a renamed copy, an earlier version). */
+export const COPY_OVERLAP = 0.5;
+
+function shingles(text: string): Set<string> {
+  const w = text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  const out = new Set<string>();
+  for (let i = 0; i + SHINGLE_WORDS <= w.length; i++) out.add(w.slice(i, i + SHINGLE_WORDS).join(' '));
+  return out;
+}
+
+/** Share of a passage's 6-word runs that also appear in the open doc: 0 to 1. */
+export function overlapWithDoc(passage: string, docShingles: Set<string>): number {
+  const s = shingles(passage);
+  if (!s.size) return 0;
+  let n = 0;
+  for (const x of s) if (docShingles.has(x)) n++;
+  return n / s.size;
+}
+
+/**
+ * Drops the doc itself, files with the same name (copies, earlier drafts), passages that are mostly
+ * already in the open doc (copies under another name), and sources already matched for this doc.
+ * Copies of one file count as one file.
+ */
+export function filterCandidates(all: Candidate[], doc: { fileId: string; title: string; text?: string }, excludedDocumentIds: Set<string>): Candidate[] {
+  const docShingles = doc.text ? shingles(doc.text) : null;
   const perFile = new Map<string, number>();
   const out: Candidate[] = [];
   for (const c of [...all].sort((a, b) => b.similarity - a.similarity)) {
     if (c.fileId === doc.fileId || sameName(c.fileName, doc.title) || excludedDocumentIds.has(c.documentId)) continue;
-    const n = perFile.get(c.documentId) ?? 0;
-    if (n >= MAX_CHUNKS_PER_FILE) continue;
-    perFile.set(c.documentId, n + 1);
+    if (docShingles && overlapWithDoc(c.content, docShingles) >= COPY_OVERLAP) continue;
+    const keys = [`doc:${c.documentId}`, `name:${normalizeName(c.fileName)}`];
+    if (keys.some((k) => (perFile.get(k) ?? 0) >= MAX_CHUNKS_PER_FILE)) continue;
+    for (const k of keys) perFile.set(k, (perFile.get(k) ?? 0) + 1);
     out.push(c);
     if (out.length >= CANDIDATES_JUDGED) break;
   }
@@ -250,6 +283,7 @@ Rules:
 - Count the effort to find, adapt and check the old work. If it saves the student little, it is not useful.
 - Fewer, better recommendations. Saying nothing is useful is a good answer, and the usual one.
 - Past work that already holds research, evidence, data, arguments or analysis on the same specific question the student is working on now is useful: it saves them redoing that work. Being on the same broad subject is not enough.
+- Past work that is a finished piece on the same specific bill, prompt, case or question the student is preparing now (a speech, essay, case or answer they already wrote) is highly useful, 0.8 or more, even when the current document is only notes and shares some evidence with it.
 - Past work of the same kind as the new work (an earlier essay, application, report or problem set of the same type) can be useful for its structure, stories, evidence or reasoning even when the subject differs. Judge whether it would really help this piece.
 - Be calibrated. Confidence is how likely the passage is to save the student real effort right now:
   0.9 or more: directly reusable for what they are writing, and they would clearly want it now.
@@ -289,7 +323,7 @@ export function judgeRequest(title: string, newText: string, candidates: Candida
 export function checkRequest(title: string, newText: string, c: Candidate): ChatRequest {
   return {
     role: 'check',
-    system: `${RULES}\n\nThis is the final check before the student is shown one recommendation. Be strict: if in doubt, mark it not useful. evidence_quote must be copied exactly from the past work.`,
+    system: `${RULES}\n\nThis is the final check before the student is shown one recommendation. Judge honestly: mark it useful when it would genuinely save the student effort on what they are writing, even if it needs adapting. Mark it not useful only if it adds nothing the document lacks. Shared evidence does not cancel what it adds: a structure, a finished argument, or evidence and sources the document does not have yet. evidence_quote must be copied exactly from the past work.`,
     user: `The student is writing this:\n\n${docBlock(title, newText)}\n\nThe proposed past work:\n\n<past_work file="${escapeAttr(c.fileName)}"${c.location ? ` location="${escapeAttr(c.location)}"` : ''}>\n${escapeTags(c.content)}\n</past_work>\n\nIs it useful for what the student is writing now?`,
     schema: CHECK_SCHEMA,
     maxTokens: 4000,
@@ -421,7 +455,8 @@ export async function checkBudget(owner: string, deps: CheckDeps, now: Date): Pr
 /** Milestone 4: embed the new text, retrieve, judge with Haiku, confirm with Sonnet, store. */
 export async function findMatch(
   owner: string,
-  doc: { fileId: string; title: string; newText: string },
+  /** text is the whole doc, used only to drop past passages it already contains. */
+  doc: { fileId: string; title: string; newText: string; text?: string },
   deps: CheckDeps,
   /** The query's embedding when the caller already made it (a doc linked to a project). */
   pre?: { vector: number[]; costCents: number },
@@ -444,7 +479,7 @@ export async function findMatch(
     store.matchChunks(owner, vector, doc.fileId, CANDIDATES_FETCHED),
     store.matchedDocumentIds(owner, doc.fileId),
   ]);
-  const candidates = filterCandidates(raw, { fileId: doc.fileId, title: doc.title }, new Set(matched));
+  const candidates = filterCandidates(raw, { fileId: doc.fileId, title: doc.title, text: doc.text }, new Set(matched));
 
   const finish = async (outcome: MatchOutcome, extra: Record<string, unknown> = {}) => {
     await store.logEvent(owner, 'check_run', { outcome: outcome.status, candidates: candidates.length, ...extra }, embedded.costCents);

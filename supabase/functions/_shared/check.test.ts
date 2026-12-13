@@ -53,6 +53,14 @@ describe('new text since the last check', () => {
     if (enough.run) expect(enough.newText).toBe(`${words(100, 'q')} ${words(60, 'r')}`);
   });
 
+  it('checks the whole doc when the student presses check now, even with nothing new', async () => {
+    const first = await decideNewText(words(300, 'p'), null, 'acct');
+    if (!first.run) throw new Error('expected a run');
+    const manual = await decideNewText(words(300, 'p'), first.snapshot, 'acct', true);
+    expect(manual).toMatchObject({ run: true, reason: 'manual' });
+    expect((await decideNewText(words(10, 'p'), null, 'acct', true)).run).toBe(false);
+  });
+
   it('moves the baseline when the doc shrank, so deletions do not cancel new writing forever', async () => {
     const first = await decideNewText(`${words(300, 'p')}\n${words(300, 'gone')}`, null, 'acct');
     if (!first.run) throw new Error('expected a run');
@@ -92,6 +100,17 @@ describe('candidate filtering', () => {
     expect(out.map((c) => c.chunkId)).not.toContain('chunk-2');
     expect(out.map((c) => c.chunkId)).not.toContain('chunk-3');
     expect(out.filter((c) => c.documentId === 'big')).toHaveLength(2);
+  });
+
+  it('drops passages the open doc already contains, under any name', () => {
+    const doc = 'hcv cases rose three and a half fold from 2010 to 2016 among people who inject drugs in rural counties';
+    const cand = (id: string, name: string, content: string) => ({ chunkId: id, documentId: `d${id}`, fileId: `f${id}`, fileName: name, mimeType: 'x', link: null, location: null, content, similarity: 0.9 });
+    const out = filterCandidates(
+      [cand('1', 'RYAN syringe aff', doc), cand('2', 'prelims syringe', 'needle exchanges cut hiv incidence by a third in a ten year cohort study of new york')],
+      { fileId: 'open', title: 'sy', text: `intro paragraph here\n${doc}` },
+      new Set(),
+    );
+    expect(out.map((c) => c.chunkId)).toEqual(['2']);
   });
 });
 

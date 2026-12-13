@@ -15,9 +15,13 @@ bjaglgnbdhehinkophjalcihimeofann
 
 ## 1. Create a Google Cloud project
 
-1. Go to https://console.cloud.google.com and sign in with the Google account that will own Compound.
-2. Click the project picker at the top left, then **New project**.
-3. Name it `Compound`. Leave the organisation as it is. Click **Create**, then select the new project.
+1. Go to https://console.cloud.google.com and sign in with a **personal Gmail account**. Check the account
+   picture at the top right. Berkeley accounts cannot create projects outside the berkeley.edu organisation
+   ("You do not have the required resourcemanager.projects.create permission"), and a project under that
+   organisation would be controlled by Berkeley IT. Your Berkeley account can still use Compound as a test user.
+2. Ignore the "$300 free trial" offer. Compound needs no billing account.
+3. Click **Select a project** at the top left, then **New project**.
+4. Name it `Compound`. Organization: **No organization** (or none shown). Click **Create**, then select the new project.
 
 ## 2. Turn on the Drive API
 

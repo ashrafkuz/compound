@@ -12,6 +12,7 @@ import { ACCOUNT_ID, CORS, FILE_ID, UUID, body, json, routePath } from './http.t
 export { routePath };
 import { type DriveFile, HttpError, getDriveFile, listDriveFolders, listDriveItems, readDriveText } from './google.ts';
 import { readOpenDoc } from './openDoc.ts';
+import { normalizeText } from './text.ts';
 import { handleProjectRoute } from './projectRoutes.ts';
 import { type ProjectStore, detectBrief, nearestRequirement } from './projects.ts';
 import { type Budget, type Store, ingestFile, recordFailure } from './ingest.ts';
@@ -173,7 +174,7 @@ async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Resp
   if (settings.paused) return json({ status: 'paused' });
 
   const previous = await store.getSnapshot(owner, docId);
-  const doc = await readOpenDoc(ctx, owner, docId, previous?.accountSub);
+  const doc = await readOpenDoc(ctx, owner, docId, previous?.accountSub ?? undefined);
   if (!doc) return json({ status: 'not_readable' });
 
   const deps = { store, embedder: ctx.embedder, chat: ctx.chat, budget: ctx.budget };
@@ -220,6 +221,67 @@ async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Resp
   // Milestone 6: the match is stored and listed in the side panel either way; the card is rarer.
   const card = await maybeNotify(store, owner, outcome.match, settings, new Date());
   return json({ ...outcome, notify: card.show, project });
+}
+
+/** A page's key: "page_" and 40 hex characters of a hash of its address (made in the extension). */
+export const PAGE_KEY = /^page_[0-9a-f]{40}$/;
+/** Most page text accepted. The extension caps at 60,000 characters; anything longer is cut. */
+export const MAX_PAGE_TEXT = 60_000;
+
+export interface PageInput {
+  pageKey: string;
+  title: string;
+  text: string;
+  manual: boolean;
+  briefHint: boolean;
+}
+
+/** Validates POST /check-page. The page address is accepted but never stored or logged. */
+export function parsePageInput(input: Record<string, unknown>): PageInput {
+  const bad = (m: string) => new HttpError(400, m, 'bad_request');
+  if (typeof input.pageKey !== 'string' || !PAGE_KEY.test(input.pageKey)) throw bad('pageKey is missing.');
+  if (input.url !== undefined) {
+    if (typeof input.url !== 'string' || input.url.length > 500 || !input.url.startsWith('https://')) throw bad('url must be an https address.');
+  }
+  if (typeof input.text !== 'string') throw bad('text is missing.');
+  const title = typeof input.title === 'string' ? input.title.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
+  return { pageKey: input.pageKey, title: title || 'this page', text: input.text.slice(0, MAX_PAGE_TEXT), manual: input.manual === true, briefHint: input.briefHint === true };
+}
+
+/**
+ * POST /check-page {pageKey, url, title, text, manual?, briefHint?}: the same check as /check for a page
+ * the student has open on another site (Canvas, Word on the web, Notion, Overleaf, a site they added).
+ * The extension sends the page's visible text; it is untrusted, held for this request only, and never
+ * logged. Snapshots keep paragraph hashes under the page key. A Canvas assignment (briefHint) may be a
+ * brief, which is offered as a project instead of being matched.
+ */
+async function checkPage(req: Request, ctx: Context, owner: string): Promise<Response> {
+  const { store } = ctx;
+  const page = parsePageInput(await body<Record<string, unknown>>(req));
+  const settings = await store.getSettings(owner);
+  if (settings.paused) return json({ status: 'paused' });
+
+  const deps = { store, embedder: ctx.embedder, chat: ctx.chat, budget: ctx.budget };
+  const text = normalizeText(page.text);
+  if (page.briefHint) {
+    const brief = await detectBrief(owner, { docId: page.pageKey, title: page.title, text }, deps);
+    if (brief.isBrief) return json({ status: 'brief', brief: { offer: brief.offer, title: brief.title } });
+  }
+
+  const previous = await store.getSnapshot(owner, page.pageKey);
+  const decision = await decideNewText(text, previous, null, page.manual);
+  if (!decision.run) {
+    if (decision.saveSnapshot) await store.saveSnapshot(owner, page.pageKey, decision.saveSnapshot);
+    return json({ status: 'too_little', added: decision.added });
+  }
+  const over = await checkBudget(owner, deps, new Date());
+  if (over) return json({ status: 'budget', reason: over });
+  await store.saveSnapshot(owner, page.pageKey, decision.snapshot);
+
+  const outcome = await findMatch(owner, { fileId: page.pageKey, title: page.title, newText: decision.newText, text }, deps);
+  if (outcome.status !== 'match') return json(outcome);
+  const card = await maybeNotify(store, owner, outcome.match, settings, new Date());
+  return json({ ...outcome, notify: card.show });
 }
 
 export async function handle(req: Request, ctx: Context): Promise<Response> {
@@ -325,6 +387,9 @@ export async function handle(req: Request, ctx: Context): Promise<Response> {
 
       case 'POST /check':
         return await checkDoc(req, ctx, owner);
+
+      case 'POST /check-page':
+        return await checkPage(req, ctx, owner);
 
       case 'GET /matches': {
         const docId = new URL(req.url).searchParams.get('docId') ?? '';

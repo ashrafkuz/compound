@@ -3,7 +3,7 @@ import { decryptSecret, encryptSecret, hashToken, importTokenKey } from './crypt
 import { DRIVE_READONLY } from './google.ts';
 import { MemoryStore } from './memoryStore.test-helper.ts';
 import { AccessTokens, type OAuthConfig } from './oauth.ts';
-import { handle, routePath, type Context } from './router.ts';
+import { MAX_PAGE_TEXT, handle, parsePageInput, routePath, type Context } from './router.ts';
 
 const KEY_B64 = btoa(String.fromCharCode(...new Uint8Array(32).map((_, i) => i + 1)));
 const oauth: OAuthConfig = { clientId: 'web-client', clientSecret: 'shh', extensionId: 'bjaglgnbdhehinkophjalcihimeofann' };
@@ -295,10 +295,10 @@ describe('checking the open doc', () => {
     expect((await handle(req('POST', '/check', { docId: '../x' }, session), c)).status).toBe(400);
   });
 
-  it('reads the doc through whichever linked account can open it, and stays quiet under 150 words', async () => {
-    const { store, c, session } = await signedIn(words(100));
+  it('reads the doc through whichever linked account can open it, and stays quiet under 75 words', async () => {
+    const { store, c, session } = await signedIn(words(60));
     const r = await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json();
-    expect(r).toEqual({ status: 'too_little', added: 100 });
+    expect(r).toEqual({ status: 'too_little', added: 60 });
     expect(store.snapshots.get(`school|${DOC}`)?.accountSub).toBe('personal');
     // The snapshot keeps hashes and counts only, never the text.
     expect(JSON.stringify(store.snapshots.get(`school|${DOC}`))).not.toContain('w1');
@@ -364,6 +364,69 @@ describe('checking the open doc', () => {
     expect(store.snapshots.size).toBe(0);
     await handle(req('DELETE', '/me', undefined, session), c);
     expect(store.matches).toHaveLength(0);
+  });
+});
+
+describe('checking a page on another site', () => {
+  const PAGE = `page_${'ab'.repeat(20)}`;
+  const verdicts = { json: { results: [{ candidate_id: 'c1', useful: true, confidence: 0.9, why: 'Same method.', what_transfers: 'The survey.', what_must_change: 'The dates.' }] } };
+  const confirm = { json: { useful: true, confidence: 0.9, why: 'Your survey answers this.', what_transfers: 'The survey.', what_must_change: 'The dates.', evidence_quote: 'past survey of 40 students' } };
+  const BRIEF = { json: { is_brief: true, confidence: 0.95, title: 'Essay 2' } };
+  function chat(answers: object[], detect: object = NOT_A_BRIEF): Context['chat'] {
+    return { complete: async (r) => ({ json: null, model: r.role, inputTokens: 1, outputTokens: 1, costCents: 0.01, stopReason: 'end_turn', ...(r.role === 'detect' ? detect : answers.shift()) }) };
+  }
+  async function signedIn(answers: object[] = [], detect?: object) {
+    const store = new MemoryStore();
+    const c = await ctx(store, fakeGoogle({}), chat(answers, detect));
+    const { session } = (await (await signIn(c, 'school')).json()) as { session: string };
+    await store.saveDocument({ ...docBase, owner: 'school', accountSub: 'school', fileId: 'past-1', name: 'Old report' }, [{ ...chunk, content: 'Our past survey of 40 students.' }]);
+    return { store, c, session };
+  }
+  const page = (text: string, extra: object = {}) => ({ pageKey: PAGE, url: 'https://school.instructure.com/courses/1/pages/x', title: 'Week 3 reflection', text, ...extra });
+
+  it('validates the page key, address and text', async () => {
+    const { c, session } = await signedIn();
+    expect((await handle(req('POST', '/check-page', page(words(10))), c)).status).toBe(401);
+    expect((await handle(req('POST', '/check-page', { ...page(words(10)), pageKey: 'page_xyz' }, session), c)).status).toBe(400);
+    expect((await handle(req('POST', '/check-page', { ...page(words(10)), url: 'http://insecure.example' }, session), c)).status).toBe(400);
+    expect((await handle(req('POST', '/check-page', { pageKey: PAGE }, session), c)).status).toBe(400);
+    expect(parsePageInput({ pageKey: PAGE, text: 'x'.repeat(MAX_PAGE_TEXT + 10) }).text).toHaveLength(MAX_PAGE_TEXT);
+  });
+
+  it('stays quiet under 75 words and keeps only hashes of the page', async () => {
+    const { store, c, session } = await signedIn();
+    expect(await (await handle(req('POST', '/check-page', page(words(60)), session), c)).json()).toEqual({ status: 'too_little', added: 60 });
+    const snap = store.snapshots.get(`school|${PAGE}`);
+    expect(snap?.accountSub).toBeNull();
+    expect(JSON.stringify(snap)).not.toContain('w1');
+  });
+
+  it('matches a page like a doc, records the match under the page key, and never logs its text', async () => {
+    const { store, c, session } = await signedIn([verdicts, confirm]);
+    const r = (await (await handle(req('POST', '/check-page', page(words(400)), session), c)).json()) as { status: string; notify: boolean; match: { fileName: string } };
+    expect(r).toMatchObject({ status: 'match', notify: true, match: { fileName: 'Old report' } });
+    const list = (await (await handle(req('GET', `/matches?docId=${PAGE}`, undefined, session), c)).json()) as { matches: unknown[] };
+    expect(list.matches).toHaveLength(1);
+    expect(JSON.stringify(store.events)).not.toContain('w1');
+    expect(JSON.stringify(store.events)).not.toContain('instructure');
+    // Nothing new: too little. Check now reads it all again.
+    expect(await (await handle(req('POST', '/check-page', page(words(400)), session), c)).json()).toMatchObject({ status: 'too_little' });
+  });
+
+  it('offers a Canvas assignment as a brief instead of matching it', async () => {
+    const { c, session } = await signedIn([], BRIEF);
+    const r = await (await handle(req('POST', '/check-page', page(words(200), { briefHint: true }), session), c)).json();
+    expect(r).toEqual({ status: 'brief', brief: { offer: true, title: 'Essay 2' } });
+    // Without the hint (any other page), brief detection does not run.
+    const plain = await (await handle(req('POST', '/check-page', { ...page(words(60)), pageKey: `page_${'cd'.repeat(20)}` }, session), c)).json();
+    expect(plain).toEqual({ status: 'too_little', added: 60 });
+  });
+
+  it('reads nothing while paused', async () => {
+    const { store, c, session } = await signedIn();
+    await handle(req('POST', '/settings', { paused: true }, session), c);
+    expect(await (await handle(req('POST', '/check-page', page(words(400)), session), c)).json()).toEqual({ status: 'paused' });
+    expect(store.snapshots.size).toBe(0);
   });
 });
 

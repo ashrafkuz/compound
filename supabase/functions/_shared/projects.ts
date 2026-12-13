@@ -23,7 +23,8 @@ export type Classification = 'reuse' | 'adapt' | 'new';
 export type Approval = 'pending' | 'accepted' | 'rejected';
 export type CheckResult = 'yes' | 'unsure' | 'no';
 export type Origin = 'explicit' | 'inferred' | 'student';
-export type BriefKind = 'doc' | 'upload' | 'paste' | 'description';
+/** 'page': the text of a page the student had open, such as a Canvas assignment. */
+export type BriefKind = 'doc' | 'upload' | 'paste' | 'description' | 'page';
 export type ProjectStatus = 'draft' | 'analyzing' | 'ready';
 
 export const CHECK_NAMES = ['addresses_requirement', 'comparable_context', 'method_transfers', 'evidence_valid', 'reuse_allowed', 'net_effort_saved'] as const;

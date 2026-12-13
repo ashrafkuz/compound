@@ -97,8 +97,16 @@ function decodeBase64(data: string): Uint8Array {
 }
 
 /** Reads the brief from the request. Uploaded files are turned into text here and never stored. */
-async function readBrief(ctx: Context, owner: string, src: Record<string, unknown>): Promise<{ kind: BriefKind; text: string; name: string | null; docId: string | null }> {
+async function readBrief(ctx: Context, owner: string, src: Record<string, unknown>): Promise<{ kind: BriefKind; text: string; name: string | null; docId: string | null; pageKey?: string }> {
   switch (src.kind) {
+    case 'page': {
+      // A page the student had open (a Canvas assignment): its text, kept like an upload. The address is not stored.
+      if (typeof src.text !== 'string' || !src.text.trim()) throw bad('compound could not read that page. try pasting the text instead.');
+      if (src.text.length > MAX_BRIEF_STORED_CHARS * 4) throw bad('that page is too long. paste the part that describes the project.');
+      const name = typeof src.title === 'string' ? src.title.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
+      const pageKey = typeof src.pageKey === 'string' && /^page_[0-9a-f]{40}$/.test(src.pageKey) ? src.pageKey : undefined;
+      return { kind: 'page', text: src.text, name: name || null, docId: null, pageKey };
+    }
     case 'doc': {
       let docId = typeof src.docId === 'string' ? src.docId : '';
       if (!docId && typeof src.url === 'string') docId = DOC_URL.exec(src.url.trim())?.[1] ?? '';
@@ -251,6 +259,7 @@ export async function handleProjectRoute(req: Request, ctx: Context, owner: stri
         insight: null,
       });
       if (brief.docId) await store.setBriefStatus(owner, brief.docId, 'accepted');
+      if (brief.pageKey) await store.setBriefStatus(owner, brief.pageKey, 'accepted');
       await store.logEvent(owner, 'project_created', { brief: brief.kind, words: countWords(text) });
       return json(await projectView(ctx, owner, id));
     }

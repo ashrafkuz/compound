@@ -425,6 +425,14 @@ describe('project routes', () => {
     expect(t.asked.length).toBe(calls);
   });
 
+  it('starts a project from the text of a page the student had open, such as a Canvas assignment', async () => {
+    const t = await setup(FULL_SCRIPT);
+    const r = await t.call('POST', '/projects', { source: { kind: 'page', text: BRIEF, title: 'Essay 2: Rate hikes', pageKey: `page_${'ab'.repeat(20)}` } });
+    expect(r.status).toBe(200);
+    expect(r.body.project).toMatchObject({ briefKind: 'page', briefName: 'Essay 2: Rate hikes', title: 'Essay 2: Rate hikes', briefLink: null });
+    expect((await t.call('POST', '/projects', { source: { kind: 'page', text: '   ' } })).status).toBe(400);
+  });
+
   it('validates inputs', async () => {
     const t = await setup(FULL_SCRIPT);
     expect((await t.call('POST', '/projects', { source: { kind: 'paste', text: 'hi' } })).status).toBe(400);
@@ -523,8 +531,8 @@ describe('briefs and linked docs during a doc check', () => {
   });
 
   it('a doc that is not a brief is classified once and then checked as usual', async () => {
-    const t = await setup({ detect: [{ is_brief: false, confidence: 0.95, title: '' }] }, { [WORK_DOC]: { name: 'Essay', text: words(100) } });
-    expect((await t.call('POST', '/check', { docId: WORK_DOC })).body).toEqual({ status: 'too_little', added: 100 });
+    const t = await setup({ detect: [{ is_brief: false, confidence: 0.95, title: '' }] }, { [WORK_DOC]: { name: 'Essay', text: words(60) } });
+    expect((await t.call('POST', '/check', { docId: WORK_DOC })).body).toEqual({ status: 'too_little', added: 60 });
     await t.call('POST', '/check', { docId: WORK_DOC });
     expect(t.asked.filter((a) => a.role === 'detect')).toHaveLength(1);
   });

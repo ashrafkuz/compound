@@ -27,10 +27,10 @@ describe('new text since the last check', () => {
     expect(wordsAdded([['a', 50]], [['a', 50]]).added).toBe(0);
   });
 
-  it('first check needs 150 words and uses the newest part', async () => {
-    const short = await decideNewText(words(100), null, 'acct');
+  it('first check needs 75 words and uses the newest part', async () => {
+    const short = await decideNewText(words(60), null, 'acct');
     expect(short.run).toBe(false);
-    if (!short.run) expect(short.saveSnapshot?.wordCount).toBe(100);
+    if (!short.run) expect(short.saveSnapshot?.wordCount).toBe(60);
 
     const long = await decideNewText(`${words(2000, 'old')}\n${words(200, 'new')}`, null, 'acct');
     expect(long.run).toBe(true);
@@ -40,17 +40,17 @@ describe('new text since the last check', () => {
     }
   });
 
-  it('runs only after 150 new words, and keeps the baseline until then', async () => {
+  it('runs only after 75 new words, and keeps the baseline until then', async () => {
     const first = await decideNewText(`${words(300, 'p')}`, null, 'acct');
     if (!first.run) throw new Error('expected a run');
     const base = first.snapshot;
 
-    const little = await decideNewText(`${words(300, 'p')}\n${words(100, 'q')}`, base, 'acct');
-    expect(little).toMatchObject({ run: false, added: 100, saveSnapshot: null });
+    const little = await decideNewText(`${words(300, 'p')}\n${words(50, 'q')}`, base, 'acct');
+    expect(little).toMatchObject({ run: false, added: 50, saveSnapshot: null });
 
-    const enough = await decideNewText(`${words(300, 'p')}\n${words(100, 'q')}\n${words(60, 'r')}`, base, 'acct');
+    const enough = await decideNewText(`${words(300, 'p')}\n${words(50, 'q')}\n${words(30, 'r')}`, base, 'acct');
     expect(enough.run).toBe(true);
-    if (enough.run) expect(enough.newText).toBe(`${words(100, 'q')} ${words(60, 'r')}`);
+    if (enough.run) expect(enough.newText).toBe(`${words(50, 'q')} ${words(30, 'r')}`);
   });
 
   it('checks the whole doc when the student presses check now, even with nothing new', async () => {

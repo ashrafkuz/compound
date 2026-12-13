@@ -8,8 +8,8 @@ import { type Chat, type ChatRequest, type ChatResult } from './chat.ts';
 import type { Budget } from './ingest.ts';
 import { countWords, normalizeText, sha256Hex } from './text.ts';
 
-/** Spec milestone 3: fewer than about 150 new words since the last check, and Compound stays quiet. */
-export const MIN_NEW_WORDS = 150;
+/** Fewer than this many new words since the last check, and Compound stays quiet. Was 150: so few checks ran that students never saw a card. */
+export const MIN_NEW_WORDS = 75;
 /** On the first check of a doc, only its most recent part is used. */
 export const FIRST_CHECK_WORDS = 1200;
 /** The query sent to embeddings and the judge is capped so one long doc cannot run up the bill. */
@@ -28,7 +28,8 @@ export const EVIDENCE_CHARS = 600;
 export type Paragraph = [hash: string, words: number];
 
 export interface Snapshot {
-  accountSub: string;
+  /** Google account that read the doc; null for a page read in the browser. */
+  accountSub: string | null;
   paragraphs: Paragraph[];
   wordCount: number;
 }
@@ -154,7 +155,7 @@ export type NewTextDecision =
 export const MIN_MANUAL_WORDS = 30;
 
 /** `manual` is the student pressing "check this doc now": it checks the whole doc (its latest 1,200 words) whatever was added. */
-export async function decideNewText(text: string, previous: Snapshot | null, accountSub: string, manual = false): Promise<NewTextDecision> {
+export async function decideNewText(text: string, previous: Snapshot | null, accountSub: string | null, manual = false): Promise<NewTextDecision> {
   const paragraphs = splitParagraphs(text);
   const hashes = await paragraphHashes(paragraphs);
   const wordCount = hashes.reduce((s, [, w]) => s + w, 0);

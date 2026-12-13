@@ -19,6 +19,8 @@ bjaglgnbdhehinkophjalcihimeofann
    picture at the top right. Berkeley accounts cannot create projects outside the berkeley.edu organisation
    ("You do not have the required resourcemanager.projects.create permission"), and a project under that
    organisation would be controlled by Berkeley IT. Your Berkeley account can still use Compound as a test user.
+   If you see "Google Cloud access blocked", Google needs 2-step verification on the account first:
+   click **Enable MFA**, turn on 2-Step Verification, then come back and refresh after a few minutes.
 2. Ignore the "$300 free trial" offer. Compound needs no billing account.
 3. Click **Select a project** at the top left, then **New project**.
 4. Name it `Compound`. Organization: **No organization** (or none shown). Click **Create**, then select the new project.

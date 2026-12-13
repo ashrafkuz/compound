@@ -24,6 +24,12 @@ export function Popup() {
   };
   const connect = () => run({ type: 'auth/connect' });
   const togglePause = () => send({ type: 'settings/setPaused', paused: !settings.paused });
+  // Must run inside the click (a user gesture), so the window is read first and the panel opened directly.
+  const openSidePanel = async () => {
+    const win = await chrome.windows.getCurrent();
+    if (win.id !== undefined) await chrome.sidePanel.open({ windowId: win.id });
+    window.close();
+  };
 
   if (!loaded) return <div className="popup" aria-busy="true" />;
 
@@ -85,6 +91,9 @@ export function Popup() {
           <div className="popup-actions">
             <button className="btn btn-secondary btn-block" onClick={togglePause}>
               {settings.paused ? 'Resume' : 'Pause'}
+            </button>
+            <button className="link" style={{ alignSelf: 'flex-start', fontSize: 'var(--size-small)' }} onClick={() => void openSidePanel()}>
+              Open side panel
             </button>
           </div>
           <Accounts

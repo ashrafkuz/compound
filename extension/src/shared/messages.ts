@@ -7,7 +7,8 @@ export type Message =
   | { type: 'auth/check' }
   | { type: 'settings/setPaused'; paused: boolean }
   | { type: 'settings/setExcludedFolders'; folderIds: string[] }
-  | { type: 'doc/active'; docId: string };
+  | { type: 'doc/active'; docId: string }
+  | { type: 'doc/checkNow'; docId: string };
 
 export interface Reply {
   ok: boolean;

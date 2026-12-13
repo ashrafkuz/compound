@@ -3,7 +3,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Chunk } from './text.ts';
 import type { DocumentRecord, StoredDocument } from './ingest.ts';
-import type { AccountRow, ApiStore } from './router.ts';
+import type { AccountRow, ApiStore, MatchStatus } from './router.ts';
+import { type Candidate, type MatchRecord, type MatchView, type Snapshot, fileLink } from './check.ts';
 
 export class SupabaseStore implements ApiStore {
   constructor(private readonly db: SupabaseClient) {}
@@ -175,8 +176,114 @@ export class SupabaseStore implements ApiStore {
     return rows.map((r) => this.toAccount(r));
   }
 
+  /** Documents read through the account go (with their chunks and matches); its doc snapshots go by cascade. */
   async deleteAccount(owner: string, sub: string): Promise<void> {
     this.check(await this.db.from('documents').delete().eq('owner', owner).eq('account_sub', sub));
     this.check(await this.db.from('google_accounts').delete().eq('owner', owner).eq('sub', sub));
+  }
+
+  // Milestones 3 and 4: snapshots of open docs and doc-level matches.
+  async getSnapshot(owner: string, docId: string): Promise<Snapshot | null> {
+    const row = this.check(
+      await this.db.from('doc_snapshots').select('account_sub, paragraphs, word_count').eq('owner', owner).eq('doc_id', docId).maybeSingle(),
+    ) as { account_sub: string; paragraphs: [string, number][]; word_count: number } | null;
+    return row ? { accountSub: row.account_sub, paragraphs: row.paragraphs, wordCount: row.word_count } : null;
+  }
+
+  async saveSnapshot(owner: string, docId: string, snap: Snapshot): Promise<void> {
+    this.check(
+      await this.db.from('doc_snapshots').upsert(
+        { owner, doc_id: docId, account_sub: snap.accountSub, paragraphs: snap.paragraphs, word_count: snap.wordCount, checked_at: new Date().toISOString() },
+        { onConflict: 'owner,doc_id' },
+      ),
+    );
+  }
+
+  async matchChunks(owner: string, query: number[], excludeFileId: string, limit: number): Promise<Candidate[]> {
+    const rows = this.check(
+      await this.db.rpc('match_chunks', { p_owner: owner, p_query: JSON.stringify(query), p_exclude_file: excludeFileId, p_limit: limit }),
+    ) as { chunk_id: string; document_id: string; file_id: string; file_name: string; mime_type: string; link: string | null; location: string | null; content: string; similarity: number }[];
+    return (rows ?? []).map((r) => ({
+      chunkId: r.chunk_id,
+      documentId: r.document_id,
+      fileId: r.file_id,
+      fileName: r.file_name,
+      mimeType: r.mime_type,
+      link: r.link,
+      location: r.location,
+      content: r.content,
+      similarity: Number(r.similarity),
+    }));
+  }
+
+  async matchedDocumentIds(owner: string, docId: string): Promise<string[]> {
+    const rows = this.check(await this.db.from('matches').select('document_id').eq('owner', owner).eq('doc_id', docId)) as { document_id: string }[];
+    return rows.map((r) => r.document_id);
+  }
+
+  async saveMatch(m: MatchRecord): Promise<string> {
+    const row = this.check(
+      await this.db
+        .from('matches')
+        .insert({
+          owner: m.owner,
+          doc_id: m.docId,
+          document_id: m.documentId,
+          chunk_id: m.chunkId,
+          useful: m.useful,
+          confidence: m.confidence,
+          why: m.why,
+          what_transfers: m.whatTransfers,
+          what_must_change: m.whatMustChange,
+          evidence_excerpt: m.evidenceExcerpt,
+          location: m.location,
+          model: m.model,
+        })
+        .select('id')
+        .single(),
+    ) as { id: string };
+    return row.id;
+  }
+
+  async listMatches(owner: string, docId: string, limit: number): Promise<MatchView[]> {
+    // Inner joins: a match whose past file or evidence chunk is gone is never returned.
+    const rows = this.check(
+      await this.db
+        .from('matches')
+        .select('id, doc_id, why, what_transfers, what_must_change, evidence_excerpt, location, confidence, status, created_at, documents!inner(name, file_id, mime_type, link), document_chunks!inner(id)')
+        .eq('owner', owner)
+        .eq('doc_id', docId)
+        .order('created_at', { ascending: false })
+        .limit(limit),
+    ) as unknown as {
+      id: string; doc_id: string; why: string; what_transfers: string; what_must_change: string; evidence_excerpt: string; location: string | null;
+      confidence: number; status: string; created_at: string; documents: { name: string; file_id: string; mime_type: string; link: string | null };
+    }[];
+    return rows.map((r) => ({
+      id: r.id,
+      docId: r.doc_id,
+      fileName: r.documents.name,
+      fileId: r.documents.file_id,
+      link: fileLink(r.documents.file_id, r.documents.mime_type, r.documents.link),
+      why: r.why,
+      whatTransfers: r.what_transfers,
+      whatMustChange: r.what_must_change,
+      evidenceExcerpt: r.evidence_excerpt,
+      location: r.location,
+      confidence: Number(r.confidence),
+      status: r.status,
+      createdAt: r.created_at,
+    }));
+  }
+
+  async setMatchStatus(owner: string, id: string, status: MatchStatus): Promise<boolean> {
+    const rows = this.check(await this.db.from('matches').update({ status }).eq('owner', owner).eq('id', id).select('id')) as unknown[];
+    return rows.length > 0;
+  }
+
+  async countEventsSince(owner: string, type: string, since: Date): Promise<number> {
+    const r = await this.db.from('events').select('id', { count: 'exact', head: true }).eq('owner', owner).eq('type', type).gte('created_at', since.toISOString());
+    if (r.error) throw new Error(`Database error: ${r.error.message}`);
+    return r.count ?? 0;
   }
 }

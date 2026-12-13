@@ -1,6 +1,7 @@
 {
   "imports": {
     "jszip": "npm:jszip@3.10.2",
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@1.20.0",
     "unpdf": "npm:unpdf@2.2.3",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0"
   }

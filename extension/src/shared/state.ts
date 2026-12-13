@@ -64,6 +64,8 @@ export const STORAGE_KEYS = {
   auth: 'auth',
   settings: 'settings',
   index: 'index',
+  /** docId -> outcome of the latest check (no document text). */
+  docResults: 'docResults',
 } as const;
 
 export const DEFAULT_AUTH: AuthState = { status: 'signed_out', accounts: [], updatedAt: 0 };

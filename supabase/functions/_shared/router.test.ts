@@ -13,7 +13,7 @@ const b64url = (o: unknown) => btoa(JSON.stringify(o)).replace(/\+/g, '-').repla
 const idToken = (claims: Record<string, unknown>) => `h.${b64url({ iss: 'https://accounts.google.com', aud: 'web-client', exp: 9e9, ...claims })}.sig`;
 
 /** A fake Google: codes map to accounts; refresh tokens mint access tokens; Drive answers listing and files. */
-function fakeGoogle(opts: { scope?: string; aud?: string; noRefresh?: boolean; revokedRefresh?: Set<string> } = {}) {
+function fakeGoogle(opts: { scope?: string; aud?: string; noRefresh?: boolean; revokedRefresh?: Set<string>; doc?: { text: string; reader: string; mimeType?: string } } = {}) {
   const calls: string[] = [];
   const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -41,6 +41,14 @@ function fakeGoogle(opts: { scope?: string; aud?: string; noRefresh?: boolean; r
       const folders = decodeURIComponent(url).includes('folder');
       return Response.json({ files: folders ? [{ id: 'folder-1', name: 'F', mimeType: 'application/vnd.google-apps.folder', modifiedTime: 't' }] : [{ id: 'file-aaaaaaaaaa', name: 'Essay', mimeType: 'text/plain', modifiedTime: '2026-01-01T00:00:00Z', parents: ['folder-1'] }] });
     }
+    const docMatch = url.match(/\/drive\/v3\/files\/(doc-open-[\w-]+)(\/export)?\?/);
+    if (docMatch && opts.doc) {
+      // Only the reader's access token can see the open doc.
+      const auth = new Headers(init?.headers).get('Authorization');
+      if (auth !== `Bearer at-${opts.doc.reader}`) return new Response('not found', { status: 404 });
+      if (docMatch[2]) return new Response(opts.doc.text);
+      return Response.json({ id: docMatch[1], name: 'Venture plan', mimeType: opts.doc.mimeType ?? 'application/vnd.google-apps.document', modifiedTime: 't' });
+    }
     if (url.includes('/drive/v3/files/file-aaaaaaaaaa?fields')) {
       return Response.json({ id: 'file-aaaaaaaaaa', name: 'Essay', mimeType: 'text/plain', modifiedTime: '2026-01-01T00:00:00Z' });
     }
@@ -50,12 +58,13 @@ function fakeGoogle(opts: { scope?: string; aud?: string; noRefresh?: boolean; r
   return { f, calls };
 }
 
-async function ctx(store = new MemoryStore(), google = fakeGoogle()): Promise<Context> {
+async function ctx(store = new MemoryStore(), google = fakeGoogle(), chat: Context['chat'] = { complete: async () => { throw new Error('no chat in this test'); } }): Promise<Context> {
   const tokenKey = await importTokenKey(KEY_B64);
   return {
     store,
     embedder: { model: 'fake', dimensions: 3, embed: async (t) => ({ vectors: t.map(() => [1, 2, 3]), tokens: 0, costCents: 0 }) },
-    budget: { userMonthlyCents: 100, globalMonthlyCents: 2000 },
+    budget: { userMonthlyCents: 100, globalMonthlyCents: 2000, userDailyChecks: 60 },
+    chat,
     oauth,
     tokenKey,
     tokens: new AccessTokens(oauth, store, tokenKey, google.f),
@@ -253,6 +262,95 @@ describe('deletion', () => {
     const { session } = (await (await signIn(c, 'a')).json()) as { session: string };
     expect((await handle(req('POST', '/events', { type: 'notification_shown' }, session), c)).status).toBe(200);
     expect((await handle(req('POST', '/events', { type: 'anything' }, session), c)).status).toBe(400);
+  });
+});
+
+const words = (n: number, w = 'w') => Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ');
+const DOC = 'doc-open-1234567';
+
+describe('checking the open doc', () => {
+  const verdicts = { json: { results: [{ candidate_id: 'c1', useful: true, confidence: 0.9, why: 'Same method.', what_transfers: 'The survey.', what_must_change: 'The dates.' }] } };
+  const confirm = { json: { useful: true, confidence: 0.9, why: 'Your survey answers this.', what_transfers: 'The survey.', what_must_change: 'The dates.', evidence_quote: 'past survey of 40 students' } };
+  function chat(answers: object[]): Context['chat'] {
+    return { complete: async (r) => ({ json: null, model: r.role, inputTokens: 1, outputTokens: 1, costCents: 0.01, stopReason: 'end_turn', ...answers.shift() }) };
+  }
+
+  async function signedIn(text: string, answers: object[] = [], reader = 'personal') {
+    const store = new MemoryStore();
+    const c = await ctx(store, fakeGoogle({ doc: { text, reader } }), chat(answers));
+    const { session } = (await (await signIn(c, 'school')).json()) as { session: string };
+    await signIn(c, 'personal', session);
+    await store.saveDocument({ ...docBase, owner: 'school', accountSub: 'school', fileId: 'past-1', name: 'Old report' }, [{ ...chunk, content: 'Our past survey of 40 students.' }]);
+    return { store, c, session };
+  }
+
+  it('needs a session and a docId', async () => {
+    const { c, session } = await signedIn(words(10));
+    expect((await handle(req('POST', '/check', { docId: DOC }), c)).status).toBe(401);
+    expect((await handle(req('POST', '/check', { docId: '../x' }, session), c)).status).toBe(400);
+  });
+
+  it('reads the doc through whichever linked account can open it, and stays quiet under 150 words', async () => {
+    const { store, c, session } = await signedIn(words(100));
+    const r = await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json();
+    expect(r).toEqual({ status: 'too_little', added: 100 });
+    expect(store.snapshots.get(`school|${DOC}`)?.accountSub).toBe('personal');
+    // The snapshot keeps hashes and counts only, never the text.
+    expect(JSON.stringify(store.snapshots.get(`school|${DOC}`))).not.toContain('w1');
+  });
+
+  it("reports not_readable when no linked account can open it, and never reads another user's docs", async () => {
+    const { c, session } = await signedIn(words(400), [], 'stranger');
+    expect(await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()).toEqual({ status: 'not_readable' });
+  });
+
+  it('runs matching once enough is written, and records the match', async () => {
+    const { store, c, session } = await signedIn(words(400), [verdicts, confirm]);
+    const r = (await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()) as { status: string; match: { id: string; fileName: string; evidenceExcerpt: string } };
+    expect(r.status).toBe('match');
+    expect(r.match).toMatchObject({ fileName: 'Old report', evidenceExcerpt: 'past survey of 40 students' });
+
+    const list = (await (await handle(req('GET', `/matches?docId=${DOC}`, undefined, session), c)).json()) as { matches: { id: string }[] };
+    expect(list.matches.map((m) => m.id)).toEqual([r.match.id]);
+
+    expect((await handle(req('POST', '/matches/status', { id: r.match.id, status: 'not_useful' }, session), c)).status).toBe(200);
+    expect(store.events.some((e) => e.type === 'not_useful')).toBe(true);
+    expect((await handle(req('POST', '/matches/status', { id: r.match.id, status: 'deleted' }, session), c)).status).toBe(400);
+
+    // The same text again is too little; nothing is re-sent to the AI.
+    expect(await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()).toMatchObject({ status: 'too_little' });
+  });
+
+  it("can't change another user's match", async () => {
+    const { c, session } = await signedIn(words(400), [verdicts, confirm]);
+    const r = (await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()) as { match: { id: string } };
+    const other = (await (await signIn(c, 'eve')).json()) as { session: string };
+    expect((await handle(req('POST', '/matches/status', { id: r.match.id, status: 'dismissed' }, other.session), c)).status).toBe(404);
+    expect(await (await handle(req('GET', `/matches?docId=${DOC}`, undefined, other.session), c)).json()).toEqual({ matches: [] });
+  });
+
+  it('keeps the baseline when over budget, so the text is checked later', async () => {
+    const { store, c, session } = await signedIn(words(400));
+    c.budget.userDailyChecks = 0;
+    expect(await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()).toMatchObject({ status: 'budget' });
+    expect(store.snapshots.size).toBe(0);
+  });
+
+  it('refuses anything but a Google Doc', async () => {
+    const store = new MemoryStore();
+    const c = await ctx(store, fakeGoogle({ doc: { text: 'x', reader: 'a', mimeType: 'application/pdf' } }));
+    const { session } = (await (await signIn(c, 'a')).json()) as { session: string };
+    expect((await handle(req('POST', '/check', { docId: DOC }, session), c)).status).toBe(400);
+  });
+
+  it('deleting the account or the user removes snapshots and matches', async () => {
+    const { store, c, session } = await signedIn(words(400), [verdicts, confirm]);
+    await handle(req('POST', '/check', { docId: DOC }, session), c);
+    expect(store.matches).toHaveLength(1);
+    await handle(req('DELETE', '/accounts/personal', undefined, session), c);
+    expect(store.snapshots.size).toBe(0);
+    await handle(req('DELETE', '/me', undefined, session), c);
+    expect(store.matches).toHaveLength(0);
   });
 });
 

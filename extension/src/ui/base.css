@@ -35,6 +35,7 @@ button, input, select, textarea { text-transform: inherit; }
   cursor: pointer;
   transition: background var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
 }
+.btn { text-decoration: none; }
 .btn:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn-primary { background: var(--c-accent); color: var(--c-on-accent); border: 1px solid var(--c-accent); }

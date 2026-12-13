@@ -49,5 +49,7 @@ reload arrow on the Compound card.
 | Milestone | Status |
 |---|---|
 | 1. Skeleton, Google sign-in, popup with email | Done |
-| 2. Indexing | Built; needs the Supabase and Voyage setup to run |
-| 3. Reading the open doc | Next |
+| 2. Indexing | Done |
+| 3. Reading the open doc | Built; needs migration 0004 and a deploy |
+| 4. Matching | Built; needs `ANTHROPIC_API_KEY`, migration 0004 and a deploy |
+| 5. Notification card | Next |

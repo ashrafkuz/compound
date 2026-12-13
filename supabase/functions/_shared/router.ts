@@ -5,8 +5,11 @@
 // the refresh token encrypted, and returns a Compound session token. Every other route takes that
 // session token. One Compound user can link several Google accounts (school, personal).
 import { type Embedder } from './ai.ts';
+import type { Chat } from './chat.ts';
+import { type CheckStore, checkBudget, decideNewText, findMatch } from './check.ts';
 import { encryptSecret, hashToken, newSessionToken } from './crypto.ts';
-import { HttpError, getDriveFile, listDriveItems, readDriveText } from './google.ts';
+import { type DriveFile, HttpError, getDriveFile, listDriveItems, readDriveText } from './google.ts';
+import { MIME } from './extract.ts';
 import { type Budget, type Store, ingestFile, recordFailure } from './ingest.ts';
 import { type AccessTokens, type OAuthConfig, type TokenStore, exchangeCode, revokeRefreshToken } from './oauth.ts';
 
@@ -20,7 +23,7 @@ export interface AccountRow {
 }
 
 /** What the routes need from storage. SupabaseStore implements it; tests use an in-memory one. */
-export interface ApiStore extends Store, TokenStore {
+export interface ApiStore extends Store, TokenStore, CheckStore {
   ensureUser(id: string, email: string): Promise<void>;
   getUserEmail(id: string): Promise<string | null>;
   ensureDriveSource(owner: string): Promise<string>;
@@ -38,12 +41,18 @@ export interface ApiStore extends Store, TokenStore {
   listAccounts(owner: string): Promise<AccountRow[]>;
   /** Deletes the account and every document read through it. */
   deleteAccount(owner: string, sub: string): Promise<void>;
+  /** Returns false when the match is not the caller's. */
+  setMatchStatus(owner: string, id: string, status: MatchStatus): Promise<boolean>;
 }
+
+export type MatchStatus = 'shown' | 'not_useful' | 'dismissed' | 'opened';
+const MATCH_STATUS_EVENTS: Record<MatchStatus, string> = { shown: 'notification_shown', not_useful: 'not_useful', dismissed: 'dismissed', opened: 'opened' };
 
 export interface Context {
   store: ApiStore;
   embedder: Embedder;
-  budget: Budget;
+  budget: Budget & { userDailyChecks: number };
+  chat: Chat;
   oauth: OAuthConfig;
   tokenKey: CryptoKey;
   tokens: AccessTokens;
@@ -83,6 +92,7 @@ async function body<T>(req: Request): Promise<T> {
 }
 
 const FILE_ID = /^[\w-]{10,}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACCOUNT_ID = /^[\w-]{1,64}$/;
 
 function bearer(req: Request): string {
@@ -156,6 +166,57 @@ async function signIn(req: Request, ctx: Context): Promise<Response> {
   }
   const email = (await store.getUserEmail(owner)) ?? google.email;
   return json({ session, user: { id: owner, email }, account: { sub: google.sub, email: google.email }, accounts: await accountsView(store, owner) });
+}
+
+/**
+ * Reads the open doc through whichever linked account can see it, trying the one that worked last time
+ * first. Returns null when none of the student's accounts can read it.
+ */
+async function readOpenDoc(ctx: Context, owner: string, docId: string, preferred: string | undefined): Promise<{ account: string; file: DriveFile; text: string } | null> {
+  const f = ctx.fetch ?? fetch;
+  const accounts = (await ctx.store.listAccounts(owner)).filter((a) => !a.needsReconnect);
+  accounts.sort((a, b) => Number(b.sub === preferred) - Number(a.sub === preferred));
+  for (const a of accounts) {
+    try {
+      const token = await ctx.tokens.get(a.sub);
+      const file = await getDriveFile(token, docId, f);
+      if (file.mimeType !== MIME.gdoc || file.trashed) throw new HttpError(400, 'Only Google Docs are checked.', 'not_a_doc');
+      const { text } = await readDriveText(token, file, f);
+      return { account: a.sub, file, text };
+    } catch (e) {
+      if (!(e instanceof HttpError)) throw e;
+      if (e.code === 'not_a_doc') throw e;
+      if (e.code === 'drive_auth') ctx.tokens.forget(a.sub);
+      // not_found, drive (403), account_reconnect, drive_auth: try the next account.
+    }
+  }
+  return null;
+}
+
+/** Milestone 3: POST /check {docId}. Decides whether enough was written, then runs matching (milestone 4). */
+async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Response> {
+  const { store } = ctx;
+  const input = await body<{ docId?: unknown }>(req);
+  if (typeof input.docId !== 'string' || !FILE_ID.test(input.docId)) throw new HttpError(400, 'docId is missing.', 'bad_request');
+  const docId = input.docId;
+
+  const previous = await store.getSnapshot(owner, docId);
+  const doc = await readOpenDoc(ctx, owner, docId, previous?.accountSub);
+  if (!doc) return json({ status: 'not_readable' });
+
+  const decision = await decideNewText(doc.text, previous, doc.account);
+  if (!decision.run) {
+    if (decision.saveSnapshot) await store.saveSnapshot(owner, docId, decision.saveSnapshot);
+    return json({ status: 'too_little', added: decision.added });
+  }
+
+  const deps = { store, embedder: ctx.embedder, chat: ctx.chat, budget: ctx.budget };
+  const over = await checkBudget(owner, deps, new Date());
+  if (over) return json({ status: 'budget', reason: over }); // baseline kept, so the text is checked once allowed
+
+  // Save the baseline before matching: a failed or empty check should not re-run on the same text.
+  await store.saveSnapshot(owner, docId, decision.snapshot);
+  return json(await findMatch(owner, { fileId: docId, title: doc.file.name, newText: decision.newText }, deps));
 }
 
 export async function handle(req: Request, ctx: Context): Promise<Response> {
@@ -233,6 +294,25 @@ export async function handle(req: Request, ctx: Context): Promise<Response> {
         }
       }
 
+      case 'POST /check':
+        return await checkDoc(req, ctx, owner);
+
+      case 'GET /matches': {
+        const docId = new URL(req.url).searchParams.get('docId') ?? '';
+        if (!FILE_ID.test(docId)) throw new HttpError(400, 'docId is missing.', 'bad_request');
+        return json({ matches: await store.listMatches(owner, docId, 10) });
+      }
+
+      case 'POST /matches/status': {
+        const input = await body<{ id?: unknown; status?: unknown }>(req);
+        if (typeof input.id !== 'string' || !UUID.test(input.id)) throw new HttpError(400, 'id is missing.', 'bad_request');
+        const status = input.status as MatchStatus;
+        if (!(status in MATCH_STATUS_EVENTS)) throw new HttpError(400, 'Unknown status.', 'bad_request');
+        if (!(await store.setMatchStatus(owner, input.id, status))) throw new HttpError(404, 'Not found.', 'not_found');
+        await store.logEvent(owner, MATCH_STATUS_EVENTS[status], { match: input.id });
+        return json({ ok: true });
+      }
+
       case 'POST /prune': {
         const input = await body<{ account?: unknown; fileIds?: unknown }>(req);
         if (!Array.isArray(input.fileIds) || !input.fileIds.every((x) => typeof x === 'string')) throw new HttpError(400, 'fileIds must be a list.', 'bad_request');
@@ -254,7 +334,7 @@ export async function handle(req: Request, ctx: Context): Promise<Response> {
           await revokeRefreshToken(ctx.tokenKey, a.refreshTokenEnc, f);
           ctx.tokens.forget(a.sub);
         }
-        await store.deleteUser(owner); // cascades to accounts, sessions, documents, chunks, events
+        await store.deleteUser(owner); // cascades to accounts, sessions, documents, chunks, snapshots, matches, events
         return json({ deleted: true });
       }
 

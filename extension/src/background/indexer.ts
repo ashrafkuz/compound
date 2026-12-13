@@ -27,10 +27,16 @@ export async function resetIndex(): Promise<void> {
 }
 
 /** Ask for a fresh Drive listing on the next tick (after a settings change, or an account added or removed). */
+// Kept outside the index state, so a tick that is already running can't overwrite the request.
+const RELIST_KEY = 'relistRequested';
+
 export async function requestRelist(): Promise<void> {
-  const state = await readIndex();
-  await writeIndex({ ...state, lastListedAt: 0 });
+  await chrome.storage.local.set({ [RELIST_KEY]: true });
   void runIndexTick();
+}
+
+async function relistRequested(): Promise<boolean> {
+  return Boolean((await chrome.storage.local.get(RELIST_KEY))[RELIST_KEY]);
 }
 
 async function canRun(): Promise<boolean> {
@@ -93,12 +99,14 @@ async function list(state: IndexState): Promise<IndexState> {
 export async function runIndexTick(): Promise<void> {
   if (running) return;
   running = true;
+  let relistNow = false;
   const started = Date.now();
   try {
     if (!(await canRun())) return;
     let state = await readIndex();
 
-    if (!state.lastListedAt || Date.now() - state.lastListedAt > RELIST_EVERY_MS) {
+    if ((await relistRequested()) || !state.lastListedAt || Date.now() - state.lastListedAt > RELIST_EVERY_MS) {
+      await chrome.storage.local.remove(RELIST_KEY);
       state = await list(state);
       await writeIndex(state);
     }
@@ -110,6 +118,7 @@ export async function runIndexTick(): Promise<void> {
     const skipAccounts = new Set<string>();
     const worker = async () => {
       while (!stop && Date.now() - started < TICK_BUDGET_MS) {
+        if (await relistRequested()) { stop = true; relistNow = true; return; } // An account or folder changed: list again now.
         const key = state.queue.find((k) => !inFlight.has(k) && !skipAccounts.has(splitIndexKey(k).account));
         if (!key) return;
         if (!(await canRun())) { stop = true; return; } // Pause stops reading straight away.
@@ -172,5 +181,6 @@ export async function runIndexTick(): Promise<void> {
     }
   } finally {
     running = false;
+    if (relistNow) void runIndexTick();
   }
 }

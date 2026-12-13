@@ -1,9 +1,15 @@
 // Chat models, behind one interface so the provider can be swapped and tests can use a fake.
 // Ashraf's choice (Dec 2026): Claude Haiku 5.5 judges candidates, Claude Sonnet 5.5 makes the final check.
+// Phase 2: Haiku also detects briefs, extracts requirements and makes the first-pass classification;
+// Sonnet verifies every Reuse or Adapt recommendation before the student sees it.
 // Anthropic's commercial API terms: inputs and outputs are not used to train models.
 import Anthropic from '@anthropic-ai/sdk';
 
-export type ChatRole = 'judge' | 'check';
+/** judge, detect, extract, classify: Haiku. check, verify: Sonnet. */
+export type ChatRole = 'judge' | 'check' | 'detect' | 'extract' | 'classify' | 'verify';
+
+/** Roles that run on the stronger model. */
+export const STRONG_ROLES: ReadonlySet<ChatRole> = new Set(['check', 'verify']);
 
 export interface ChatRequest {
   role: ChatRole;
@@ -79,7 +85,7 @@ export class AnthropicChat implements Chat {
 
   async complete(req: ChatRequest): Promise<ChatResult> {
     const format = { type: 'json_schema' as const, schema: req.schema };
-    if (req.role === 'judge') {
+    if (!STRONG_ROLES.has(req.role)) {
       const r = await this.client.messages.create({
         model: JUDGE_MODEL,
         max_tokens: req.maxTokens,
@@ -90,7 +96,7 @@ export class AnthropicChat implements Chat {
       const t = tokens(r.usage as Usage);
       return { json: readJson(r.stop_reason, r.content as { type: string; text?: string }[]), model: r.model, inputTokens: t.input, outputTokens: t.output, costCents: costCents(r.model, t.input, t.output), stopReason: r.stop_reason };
     }
-    // Final check on Sonnet 5.5. If its safety classifiers decline, the API re-runs the request on a
+    // Final check and verification on Sonnet 5.5. If its safety classifiers decline, the API re-runs the request on a
     // fallback model chosen by refusal category, inside the same call.
     const r = await this.client.beta.messages.create({
       model: CHECK_MODEL,

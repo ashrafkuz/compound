@@ -26,6 +26,7 @@ const budget = {
   userMonthlyCents: Number(env('USER_MONTHLY_BUDGET_CENTS', '100')),
   globalMonthlyCents: Number(env('GLOBAL_MONTHLY_BUDGET_CENTS', '2000')),
   userDailyChecks: Number(env('USER_DAILY_CHECKS', '60')),
+  userDailyProjects: Number(env('USER_DAILY_PROJECTS', '10')),
 };
 const chat = new AnthropicChat(env('ANTHROPIC_API_KEY'));
 const oauth = {

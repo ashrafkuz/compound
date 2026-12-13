@@ -6,10 +6,14 @@
 // session token. One Compound user can link several Google accounts (school, personal).
 import { type Embedder } from './ai.ts';
 import type { Chat } from './chat.ts';
-import { type CheckStore, checkBudget, decideNewText, findMatch } from './check.ts';
+import { type CheckStore, checkBudget, decideNewText, findMatch, matchQuery } from './check.ts';
 import { encryptSecret, hashToken, newSessionToken } from './crypto.ts';
+import { ACCOUNT_ID, CORS, FILE_ID, UUID, body, json, routePath } from './http.ts';
+export { routePath };
 import { type DriveFile, HttpError, getDriveFile, listDriveFolders, listDriveItems, readDriveText } from './google.ts';
-import { MIME } from './extract.ts';
+import { readOpenDoc } from './openDoc.ts';
+import { handleProjectRoute } from './projectRoutes.ts';
+import { type ProjectStore, detectBrief, nearestRequirement } from './projects.ts';
 import { type Budget, type Store, ingestFile, recordFailure } from './ingest.ts';
 import { type NotifyStore, mergeSettings, maybeNotify } from './notify.ts';
 import { type AccessTokens, type OAuthConfig, type TokenStore, exchangeCode, revokeRefreshToken } from './oauth.ts';
@@ -24,7 +28,7 @@ export interface AccountRow {
 }
 
 /** What the routes need from storage. SupabaseStore implements it; tests use an in-memory one. */
-export interface ApiStore extends Store, TokenStore, CheckStore, NotifyStore {
+export interface ApiStore extends Store, TokenStore, CheckStore, NotifyStore, ProjectStore {
   ensureUser(id: string, email: string): Promise<void>;
   getUserEmail(id: string): Promise<string | null>;
   ensureDriveSource(owner: string): Promise<string>;
@@ -63,7 +67,7 @@ const CLIENT_MATCH_STATUS: Record<string, { status: MatchStatus; event: string }
 export interface Context {
   store: ApiStore;
   embedder: Embedder;
-  budget: Budget & { userDailyChecks: number };
+  budget: Budget & { userDailyChecks: number; userDailyProjects: number };
   chat: Chat;
   oauth: OAuthConfig;
   tokenKey: CryptoKey;
@@ -79,36 +83,6 @@ export interface Context {
 export const CLIENT_EVENTS = new Set([
   'installed', 'connected', 'account_added', 'account_removed', 'signed_out', 'index_error', 'card_failed', 'first_run_viewed',
 ]);
-
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, content-type',
-  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-};
-
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
-}
-
-/** "/functions/v1/api/ingest" or "/api/ingest" -> "/ingest" */
-export function routePath(url: string): string {
-  const path = new URL(url).pathname;
-  const i = path.indexOf('/api');
-  const rest = i >= 0 ? path.slice(i + 4) : path;
-  return rest.replace(/\/+$/, '') || '/';
-}
-
-async function body<T>(req: Request): Promise<T> {
-  try {
-    return (await req.json()) as T;
-  } catch {
-    throw new HttpError(400, 'Request body must be JSON.', 'bad_request');
-  }
-}
-
-const FILE_ID = /^[\w-]{10,}$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ACCOUNT_ID = /^[\w-]{1,64}$/;
 
 function bearer(req: Request): string {
   return (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
@@ -184,31 +158,11 @@ async function signIn(req: Request, ctx: Context): Promise<Response> {
 }
 
 /**
- * Reads the open doc through whichever linked account can see it, trying the one that worked last time
- * first. Returns null when none of the student's accounts can read it.
+ * Milestone 3: POST /check {docId}. Decides whether enough was written, then runs matching (milestone 4).
+ * Phase 2: a doc not linked to a project is classified once as a brief or not (milestone 11); a brief
+ * is not matched against past work. A doc linked to a project is matched to the requirement the new
+ * text is about, and an approved recommendation for that requirement is preferred (milestone 18).
  */
-async function readOpenDoc(ctx: Context, owner: string, docId: string, preferred: string | undefined): Promise<{ account: string; file: DriveFile; text: string } | null> {
-  const f = ctx.fetch ?? fetch;
-  const accounts = (await ctx.store.listAccounts(owner)).filter((a) => !a.needsReconnect);
-  accounts.sort((a, b) => Number(b.sub === preferred) - Number(a.sub === preferred));
-  for (const a of accounts) {
-    try {
-      const token = await ctx.tokens.get(a.sub);
-      const file = await getDriveFile(token, docId, f);
-      if (file.mimeType !== MIME.gdoc || file.trashed) throw new HttpError(400, 'Only Google Docs are checked.', 'not_a_doc');
-      const { text } = await readDriveText(token, file, f);
-      return { account: a.sub, file, text };
-    } catch (e) {
-      if (!(e instanceof HttpError)) throw e;
-      if (e.code === 'not_a_doc') throw e;
-      if (e.code === 'drive_auth') ctx.tokens.forget(a.sub);
-      // not_found, drive (403), account_reconnect, drive_auth: try the next account.
-    }
-  }
-  return null;
-}
-
-/** Milestone 3: POST /check {docId}. Decides whether enough was written, then runs matching (milestone 4). */
 async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Response> {
   const { store } = ctx;
   const input = await body<{ docId?: unknown }>(req);
@@ -222,23 +176,50 @@ async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Resp
   const doc = await readOpenDoc(ctx, owner, docId, previous?.accountSub);
   if (!doc) return json({ status: 'not_readable' });
 
+  const deps = { store, embedder: ctx.embedder, chat: ctx.chat, budget: ctx.budget };
+  const link = await store.getDocLink(owner, docId);
+  if (!link) {
+    const brief = await detectBrief(owner, { docId, title: doc.file.name, text: doc.text }, deps);
+    if (brief.isBrief) return json({ status: 'brief', brief: { offer: brief.offer, title: brief.title } });
+  }
+
   const decision = await decideNewText(doc.text, previous, doc.account);
   if (!decision.run) {
     if (decision.saveSnapshot) await store.saveSnapshot(owner, docId, decision.saveSnapshot);
     return json({ status: 'too_little', added: decision.added });
   }
 
-  const deps = { store, embedder: ctx.embedder, chat: ctx.chat, budget: ctx.budget };
   const over = await checkBudget(owner, deps, new Date());
   if (over) return json({ status: 'budget', reason: over }); // baseline kept, so the text is checked once allowed
 
   // Save the baseline before matching: a failed or empty check should not re-run on the same text.
   await store.saveSnapshot(owner, docId, decision.snapshot);
-  const outcome = await findMatch(owner, { fileId: docId, title: doc.file.name, newText: decision.newText }, deps);
-  if (outcome.status !== 'match') return json(outcome);
+
+  let pre: { vector: number[]; costCents: number } | undefined;
+  let project: { projectId: string; requirementId: string | null } | undefined;
+  if (link) {
+    const embedded = await ctx.embedder.embed([matchQuery(doc.file.name, decision.newText)], 'query');
+    const vector = embedded.vectors[0];
+    if (vector) {
+      pre = { vector, costCents: embedded.costCents };
+      const near = nearestRequirement(vector, await store.listRequirements(owner, link.projectId));
+      const requirementId = near?.id ?? link.currentRequirementId;
+      if (near && near.id !== link.currentRequirementId) await store.setCurrentRequirement(owner, docId, near.id);
+      project = { projectId: link.projectId, requirementId };
+      const approved = requirementId ? (await store.listRecommendations(owner, link.projectId)).find((r) => r.requirementId === requirementId && r.approvalStatus === 'accepted' && r.source) : undefined;
+      if (approved) {
+        // The student already chose past work for this requirement: point at it, find nothing new.
+        await store.logEvent(owner, 'check_run', { outcome: 'approved', candidates: 0 }, embedded.costCents);
+        return json({ status: 'approved', project, recommendationId: approved.id });
+      }
+    }
+  }
+
+  const outcome = await findMatch(owner, { fileId: docId, title: doc.file.name, newText: decision.newText }, deps, pre);
+  if (outcome.status !== 'match') return json({ ...outcome, project });
   // Milestone 6: the match is stored and listed in the side panel either way; the card is rarer.
   const card = await maybeNotify(store, owner, outcome.match, settings, new Date());
-  return json({ ...outcome, notify: card.show });
+  return json({ ...outcome, notify: card.show, project });
 }
 
 export async function handle(req: Request, ctx: Context): Promise<Response> {
@@ -265,6 +246,9 @@ export async function handle(req: Request, ctx: Context): Promise<Response> {
       }
       return json({ deletedUser: false, accounts: await accountsView(store, owner) });
     }
+
+    const projectResponse = await handleProjectRoute(req, ctx, owner, path);
+    if (projectResponse) return projectResponse;
 
     switch (route) {
       case 'GET /me':
@@ -379,7 +363,7 @@ export async function handle(req: Request, ctx: Context): Promise<Response> {
           await revokeRefreshToken(ctx.tokenKey, a.refreshTokenEnc, f);
           ctx.tokens.forget(a.sub);
         }
-        await store.deleteUser(owner); // cascades to accounts, sessions, documents, chunks, snapshots, matches, events
+        await store.deleteUser(owner); // cascades to accounts, sessions, documents, chunks, snapshots, matches, projects and everything under them, events
         return json({ deleted: true });
       }
 

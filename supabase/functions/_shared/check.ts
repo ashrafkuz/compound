@@ -260,7 +260,7 @@ function docBlock(title: string, text: string): string {
   return `<current_doc title="${escapeAttr(title)}">\n${escapeTags(text)}\n</current_doc>`;
 }
 
-function escapeAttr(s: string): string {
+export function escapeAttr(s: string): string {
   return s.replace(/[<>"&\n]/g, ' ');
 }
 
@@ -345,7 +345,7 @@ export function evidenceFrom(chunk: string, quote: string): string {
 }
 
 /** Calls a model, validates, retries once on an invalid answer, then gives up (spec section 3). Logs cost per call. */
-async function validated<T>(
+export async function validated<T>(
   chat: Chat,
   req: ChatRequest,
   validate: (json: unknown) => T | null,
@@ -369,6 +369,9 @@ async function validated<T>(
 
 // ---------------------------------------------------------------------------------------------
 // The whole check
+
+/** What is embedded to search past work for the doc being written. */
+export const matchQuery = (title: string, newText: string) => `${title}\n\n${newText}`;
 
 export interface CheckDeps {
   store: CheckStore;
@@ -412,7 +415,13 @@ export async function checkBudget(owner: string, deps: CheckDeps, now: Date): Pr
 }
 
 /** Milestone 4: embed the new text, retrieve, judge with Haiku, confirm with Sonnet, store. */
-export async function findMatch(owner: string, doc: { fileId: string; title: string; newText: string }, deps: CheckDeps): Promise<MatchOutcome> {
+export async function findMatch(
+  owner: string,
+  doc: { fileId: string; title: string; newText: string },
+  deps: CheckDeps,
+  /** The query's embedding when the caller already made it (a doc linked to a project). */
+  pre?: { vector: number[]; costCents: number },
+): Promise<MatchOutcome> {
   const { store, embedder, chat } = deps;
   const logCall = (purpose: string) => async (r: ChatResult | null, ok: boolean, attempt: number) => {
     await store.logEvent(
@@ -423,8 +432,7 @@ export async function findMatch(owner: string, doc: { fileId: string; title: str
     );
   };
 
-  const query = `${doc.title}\n\n${doc.newText}`;
-  const embedded = await embedder.embed([query], 'query');
+  const embedded = pre ? { vectors: [pre.vector], costCents: pre.costCents } : await embedder.embed([matchQuery(doc.title, doc.newText)], 'query');
   const vector = embedded.vectors[0];
   if (!vector) return { status: 'nothing', reason: 'no_embedding' };
 

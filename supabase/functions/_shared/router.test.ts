@@ -63,7 +63,7 @@ async function ctx(store = new MemoryStore(), google = fakeGoogle(), chat: Conte
   return {
     store,
     embedder: { model: 'fake', dimensions: 3, embed: async (t) => ({ vectors: t.map(() => [1, 2, 3]), tokens: 0, costCents: 0 }) },
-    budget: { userMonthlyCents: 100, globalMonthlyCents: 2000, userDailyChecks: 60 },
+    budget: { userMonthlyCents: 100, globalMonthlyCents: 2000, userDailyChecks: 60, userDailyProjects: 10 },
     chat,
     oauth,
     tokenKey,
@@ -270,12 +270,14 @@ describe('deletion', () => {
 
 const words = (n: number, w = 'w') => Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ');
 const DOC = 'doc-open-1234567';
+const NOT_A_BRIEF = { json: { is_brief: false, confidence: 0.95, title: '' } };
 
 describe('checking the open doc', () => {
   const verdicts = { json: { results: [{ candidate_id: 'c1', useful: true, confidence: 0.9, why: 'Same method.', what_transfers: 'The survey.', what_must_change: 'The dates.' }] } };
   const confirm = { json: { useful: true, confidence: 0.9, why: 'Your survey answers this.', what_transfers: 'The survey.', what_must_change: 'The dates.', evidence_quote: 'past survey of 40 students' } };
   function chat(answers: object[]): Context['chat'] {
-    return { complete: async (r) => ({ json: null, model: r.role, inputTokens: 1, outputTokens: 1, costCents: 0.01, stopReason: 'end_turn', ...answers.shift() }) };
+    // Brief detection (milestone 11) runs first on a doc not linked to a project: these docs are not briefs.
+    return { complete: async (r) => ({ json: null, model: r.role, inputTokens: 1, outputTokens: 1, costCents: 0.01, stopReason: 'end_turn', ...(r.role === 'detect' ? NOT_A_BRIEF : answers.shift()) }) };
   }
 
   async function signedIn(text: string, answers: object[] = [], reader = 'personal') {
@@ -369,7 +371,8 @@ describe('notification rules and settings (milestone 6)', () => {
   const verdicts = (confidence: number) => ({ json: { results: [{ candidate_id: 'c1', useful: true, confidence, why: 'w', what_transfers: 't', what_must_change: 'm' }] } });
   const confirm = (confidence: number) => ({ json: { useful: true, confidence, why: 'w', what_transfers: 't', what_must_change: 'm', evidence_quote: 'past survey' } });
   function chat(answers: object[]): Context['chat'] {
-    return { complete: async (r) => ({ json: null, model: r.role, inputTokens: 1, outputTokens: 1, costCents: 0.01, stopReason: 'end_turn', ...answers.shift() }) };
+    // Brief detection (milestone 11) runs first on a doc not linked to a project: these docs are not briefs.
+    return { complete: async (r) => ({ json: null, model: r.role, inputTokens: 1, outputTokens: 1, costCents: 0.01, stopReason: 'end_turn', ...(r.role === 'detect' ? NOT_A_BRIEF : answers.shift()) }) };
   }
   async function setup(answers: object[]) {
     const store = new MemoryStore();

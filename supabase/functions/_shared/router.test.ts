@@ -260,8 +260,11 @@ describe('deletion', () => {
   it('accepts only known client events', async () => {
     const c = await ctx();
     const { session } = (await (await signIn(c, 'a')).json()) as { session: string };
-    expect((await handle(req('POST', '/events', { type: 'notification_shown' }, session), c)).status).toBe(200);
+    expect((await handle(req('POST', '/events', { type: 'installed' }, session), c)).status).toBe(200);
     expect((await handle(req('POST', '/events', { type: 'anything' }, session), c)).status).toBe(400);
+    // Events the server records itself can't be sent by the extension, so none is counted twice.
+    expect((await handle(req('POST', '/events', { type: 'notification_shown' }, session), c)).status).toBe(400);
+    expect((await handle(req('POST', '/events', { type: 'check_run' }, session), c)).status).toBe(400);
   });
 });
 
@@ -309,6 +312,9 @@ describe('checking the open doc', () => {
     const r = (await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()) as { status: string; match: { id: string; fileName: string; evidenceExcerpt: string } };
     expect(r.status).toBe('match');
     expect(r.match).toMatchObject({ fileName: 'Old report', evidenceExcerpt: 'past survey of 40 students' });
+    expect(r).toMatchObject({ notify: true });
+    expect(store.events.filter((e) => e.type === 'notification_shown')).toHaveLength(1);
+    expect(store.matches[0]).toMatchObject({ status: 'shown' });
 
     const list = (await (await handle(req('GET', `/matches?docId=${DOC}`, undefined, session), c)).json()) as { matches: { id: string }[] };
     expect(list.matches.map((m) => m.id)).toEqual([r.match.id]);
@@ -316,6 +322,11 @@ describe('checking the open doc', () => {
     expect((await handle(req('POST', '/matches/status', { id: r.match.id, status: 'not_useful' }, session), c)).status).toBe(200);
     expect(store.events.some((e) => e.type === 'not_useful')).toBe(true);
     expect((await handle(req('POST', '/matches/status', { id: r.match.id, status: 'deleted' }, session), c)).status).toBe(400);
+    expect((await handle(req('POST', '/matches/status', { id: r.match.id, status: 'shown' }, session), c)).status).toBe(400);
+    expect((await handle(req('POST', '/matches/status', { id: r.match.id, status: 'constructor' }, session), c)).status).toBe(400);
+    // A not-useful verdict stays, even if the card is dismissed afterwards.
+    await handle(req('POST', '/matches/status', { id: r.match.id, status: 'dismissed' }, session), c);
+    expect(store.matches[0]!.status).toBe('not_useful');
 
     // The same text again is too little; nothing is re-sent to the AI.
     expect(await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()).toMatchObject({ status: 'too_little' });
@@ -351,6 +362,81 @@ describe('checking the open doc', () => {
     expect(store.snapshots.size).toBe(0);
     await handle(req('DELETE', '/me', undefined, session), c);
     expect(store.matches).toHaveLength(0);
+  });
+});
+
+describe('notification rules and settings (milestone 6)', () => {
+  const verdicts = (confidence: number) => ({ json: { results: [{ candidate_id: 'c1', useful: true, confidence, why: 'w', what_transfers: 't', what_must_change: 'm' }] } });
+  const confirm = (confidence: number) => ({ json: { useful: true, confidence, why: 'w', what_transfers: 't', what_must_change: 'm', evidence_quote: 'past survey' } });
+  function chat(answers: object[]): Context['chat'] {
+    return { complete: async (r) => ({ json: null, model: r.role, inputTokens: 1, outputTokens: 1, costCents: 0.01, stopReason: 'end_turn', ...answers.shift() }) };
+  }
+  async function setup(answers: object[]) {
+    const store = new MemoryStore();
+    const c = await ctx(store, fakeGoogle({ doc: { text: words(400), reader: 'me' } }), chat(answers));
+    const { session } = (await (await signIn(c, 'me')).json()) as { session: string };
+    for (const n of [1, 2]) {
+      await store.saveDocument({ ...docBase, owner: 'me', accountSub: 'me', fileId: `past-${n}`, name: `Old ${n}` }, [{ ...chunk, content: 'Our past survey of 40 students.' }]);
+    }
+    return { store, c, session };
+  }
+
+  it('stores and returns settings, validates them, and logs pause changes', async () => {
+    const { store, c, session } = await setup([]);
+    expect(await (await handle(req('GET', '/settings', undefined, session), c)).json()).toEqual({ settings: { paused: false, quietMode: false, excludedFolderIds: [] } });
+    const r = await handle(req('POST', '/settings', { quietMode: true, paused: true, excludedFolderIds: ['folder-1'] }, session), c);
+    expect(await r.json()).toEqual({ settings: { paused: true, quietMode: true, excludedFolderIds: ['folder-1'] } });
+    expect(store.events.map((e) => e.type)).toEqual(expect.arrayContaining(['paused', 'settings_changed']));
+    expect((await handle(req('POST', '/settings', { quietMode: 'loud' }, session), c)).status).toBe(400);
+    expect((await handle(req('POST', '/settings', { excludedFolderIds: ["x' or 1=1"] }, session), c)).status).toBe(400);
+    expect((await handle(req('POST', '/settings', { paused: false }), c)).status).toBe(401);
+    const me = (await (await handle(req('GET', '/me', undefined, session), c)).json()) as { settings: { quietMode: boolean } };
+    expect(me.settings.quietMode).toBe(true);
+  });
+
+  it('a paused student is never checked', async () => {
+    const { c, session } = await setup([]);
+    await handle(req('POST', '/settings', { paused: true }, session), c);
+    expect(await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()).toEqual({ status: 'paused' });
+  });
+
+  it('quiet mode keeps a 0.85 match in the side panel but sends no card', async () => {
+    const { store, c, session } = await setup([verdicts(0.85), confirm(0.85)]);
+    await handle(req('POST', '/settings', { quietMode: true }, session), c);
+    const r = (await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()) as { status: string; notify: boolean };
+    expect(r).toMatchObject({ status: 'match', notify: false });
+    expect(store.matches[0]).toMatchObject({ status: 'new' });
+    expect(store.events.some((e) => e.type === 'notification_held' && e.props.reason === 'low_confidence')).toBe(true);
+  });
+
+  it('one card per doc per hour; a second match within the hour is held', async () => {
+    const { store, c, session } = await setup([verdicts(0.9), confirm(0.9), verdicts(0.9), confirm(0.9)]);
+    const first = (await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()) as { notify: boolean; match: { fileName: string } };
+    expect(first.notify).toBe(true);
+    // More text, so the doc is checked again; the first source is never matched twice for this doc.
+    c.fetch = fakeGoogle({ doc: { text: `${words(400)}\n\n${words(400, 'z')}`, reader: 'me' } }).f;
+    c.tokens = new AccessTokens(oauth, store, c.tokenKey, c.fetch);
+    const second = (await (await handle(req('POST', '/check', { docId: DOC }, session), c)).json()) as { status: string; notify: boolean; match: { fileName: string } };
+    expect(second).toMatchObject({ status: 'match', notify: false });
+    expect(second.match.fileName).not.toBe(first.match.fileName);
+    expect(store.events.filter((e) => e.type === 'notification_shown')).toHaveLength(1);
+  });
+
+  it('lists Drive folders for the picker, only for the caller\'s own accounts', async () => {
+    const { c, session } = await setup([]);
+    expect(await (await handle(req('GET', '/drive/folders?account=me', undefined, session), c)).json()).toEqual({ folders: [{ id: 'folder-1', name: 'F', parents: [] }] });
+    expect((await handle(req('GET', '/drive/folders?account=someone', undefined, session), c)).status).toBe(404);
+  });
+
+  it('DELETE /me removes settings and notification history too', async () => {
+    const { store, c, session } = await setup([verdicts(0.9), confirm(0.9)]);
+    await handle(req('POST', '/settings', { quietMode: false, excludedFolderIds: ['folder-1'] }, session), c);
+    await handle(req('POST', '/check', { docId: DOC }, session), c);
+    expect(store.matches).toHaveLength(1);
+    await handle(req('DELETE', '/me', undefined, session), c);
+    expect(store.settings.size).toBe(0);
+    expect(store.matches).toHaveLength(0);
+    expect(store.events).toHaveLength(0);
   });
 });
 

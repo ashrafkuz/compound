@@ -8,9 +8,10 @@ import { type Embedder } from './ai.ts';
 import type { Chat } from './chat.ts';
 import { type CheckStore, checkBudget, decideNewText, findMatch } from './check.ts';
 import { encryptSecret, hashToken, newSessionToken } from './crypto.ts';
-import { type DriveFile, HttpError, getDriveFile, listDriveItems, readDriveText } from './google.ts';
+import { type DriveFile, HttpError, getDriveFile, listDriveFolders, listDriveItems, readDriveText } from './google.ts';
 import { MIME } from './extract.ts';
 import { type Budget, type Store, ingestFile, recordFailure } from './ingest.ts';
+import { type NotifyStore, mergeSettings, maybeNotify } from './notify.ts';
 import { type AccessTokens, type OAuthConfig, type TokenStore, exchangeCode, revokeRefreshToken } from './oauth.ts';
 
 export interface AccountRow {
@@ -23,7 +24,7 @@ export interface AccountRow {
 }
 
 /** What the routes need from storage. SupabaseStore implements it; tests use an in-memory one. */
-export interface ApiStore extends Store, TokenStore, CheckStore {
+export interface ApiStore extends Store, TokenStore, CheckStore, NotifyStore {
   ensureUser(id: string, email: string): Promise<void>;
   getUserEmail(id: string): Promise<string | null>;
   ensureDriveSource(owner: string): Promise<string>;
@@ -41,12 +42,23 @@ export interface ApiStore extends Store, TokenStore, CheckStore {
   listAccounts(owner: string): Promise<AccountRow[]>;
   /** Deletes the account and every document read through it. */
   deleteAccount(owner: string, sub: string): Promise<void>;
-  /** Returns false when the match is not the caller's. */
+  /**
+   * Returns false when the match is not the caller's. A match marked not_useful keeps that status,
+   * so the student's verdict keeps lowering that file.
+   */
   setMatchStatus(owner: string, id: string, status: MatchStatus): Promise<boolean>;
 }
 
 export type MatchStatus = 'shown' | 'not_useful' | 'dismissed' | 'opened';
-const MATCH_STATUS_EVENTS: Record<MatchStatus, string> = { shown: 'notification_shown', not_useful: 'not_useful', dismissed: 'dismissed', opened: 'opened' };
+/**
+ * What the extension may report about a match (milestone 6). 'shown' is not here: the server marks a
+ * match shown when it decides to send the card, so a card is counted once whatever the extension does.
+ */
+const CLIENT_MATCH_STATUS: Record<string, { status: MatchStatus; event: string }> = {
+  opened: { status: 'opened', event: 'opened' },
+  not_useful: { status: 'not_useful', event: 'not_useful' },
+  dismissed: { status: 'dismissed', event: 'dismissed' },
+};
 
 export interface Context {
   store: ApiStore;
@@ -59,10 +71,13 @@ export interface Context {
   fetch?: typeof fetch;
 }
 
-/** Events the extension may log (spec section 16). Anything else is refused. */
+/**
+ * Events the extension may log (spec section 16). Anything else is refused. Events the server records
+ * itself (check_run, candidate_found, notification_shown, opened, not_useful, dismissed, paused,
+ * indexed_file) are not accepted from the extension, so none is counted twice.
+ */
 export const CLIENT_EVENTS = new Set([
-  'installed', 'connected', 'account_added', 'account_removed', 'signed_out', 'paused', 'resumed', 'check_run',
-  'candidate_found', 'notification_shown', 'opened', 'not_useful', 'dismissed', 'index_error',
+  'installed', 'connected', 'account_added', 'account_removed', 'signed_out', 'index_error', 'card_failed', 'first_run_viewed',
 ]);
 
 const CORS = {
@@ -200,6 +215,9 @@ async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Resp
   if (typeof input.docId !== 'string' || !FILE_ID.test(input.docId)) throw new HttpError(400, 'docId is missing.', 'bad_request');
   const docId = input.docId;
 
+  const settings = await store.getSettings(owner);
+  if (settings.paused) return json({ status: 'paused' });
+
   const previous = await store.getSnapshot(owner, docId);
   const doc = await readOpenDoc(ctx, owner, docId, previous?.accountSub);
   if (!doc) return json({ status: 'not_readable' });
@@ -216,7 +234,11 @@ async function checkDoc(req: Request, ctx: Context, owner: string): Promise<Resp
 
   // Save the baseline before matching: a failed or empty check should not re-run on the same text.
   await store.saveSnapshot(owner, docId, decision.snapshot);
-  return json(await findMatch(owner, { fileId: docId, title: doc.file.name, newText: decision.newText }, deps));
+  const outcome = await findMatch(owner, { fileId: docId, title: doc.file.name, newText: decision.newText }, deps);
+  if (outcome.status !== 'match') return json(outcome);
+  // Milestone 6: the match is stored and listed in the side panel either way; the card is rarer.
+  const card = await maybeNotify(store, owner, outcome.match, settings, new Date());
+  return json({ ...outcome, notify: card.show });
 }
 
 export async function handle(req: Request, ctx: Context): Promise<Response> {
@@ -250,7 +272,30 @@ export async function handle(req: Request, ctx: Context): Promise<Response> {
           user: { id: owner, email: await store.getUserEmail(owner) },
           accounts: await accountsView(store, owner),
           status: await store.status(owner),
+          settings: await store.getSettings(owner),
         });
+
+      case 'GET /settings':
+        return json({ settings: await store.getSettings(owner) });
+
+      case 'POST /settings': {
+        const current = await store.getSettings(owner);
+        const next = mergeSettings(current, await body<unknown>(req));
+        if (typeof next === 'string') throw new HttpError(400, next, 'bad_request');
+        await store.saveSettings(owner, next);
+        if (next.paused !== current.paused) await store.logEvent(owner, next.paused ? 'paused' : 'resumed', {});
+        if (next.quietMode !== current.quietMode || next.excludedFolderIds.join() !== current.excludedFolderIds.join()) {
+          await store.logEvent(owner, 'settings_changed', { quietMode: next.quietMode, excludedFolders: next.excludedFolderIds.length });
+        }
+        return json({ settings: next });
+      }
+
+      case 'GET /drive/folders': {
+        // Folder names and IDs only, for the excluded-folders picker. Never file contents.
+        const account = await ownedAccount(store, owner, new URL(req.url).searchParams.get('account'));
+        const token = await ctx.tokens.get(account.sub);
+        return json({ folders: await listDriveFolders(token, f) });
+      }
 
       case 'POST /auth/logout':
         await store.deleteSession(await hashToken(bearer(req)));
@@ -306,10 +351,10 @@ export async function handle(req: Request, ctx: Context): Promise<Response> {
       case 'POST /matches/status': {
         const input = await body<{ id?: unknown; status?: unknown }>(req);
         if (typeof input.id !== 'string' || !UUID.test(input.id)) throw new HttpError(400, 'id is missing.', 'bad_request');
-        const status = input.status as MatchStatus;
-        if (!(status in MATCH_STATUS_EVENTS)) throw new HttpError(400, 'Unknown status.', 'bad_request');
-        if (!(await store.setMatchStatus(owner, input.id, status))) throw new HttpError(404, 'Not found.', 'not_found');
-        await store.logEvent(owner, MATCH_STATUS_EVENTS[status], { match: input.id });
+        const change = typeof input.status === 'string' ? CLIENT_MATCH_STATUS[input.status] : undefined;
+        if (!change || !Object.prototype.hasOwnProperty.call(CLIENT_MATCH_STATUS, input.status as string)) throw new HttpError(400, 'Unknown status.', 'bad_request');
+        if (!(await store.setMatchStatus(owner, input.id, change.status))) throw new HttpError(404, 'Not found.', 'not_found');
+        await store.logEvent(owner, change.event, { match: input.id });
         return json({ ok: true });
       }
 

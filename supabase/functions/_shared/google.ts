@@ -110,3 +110,9 @@ export async function listDriveItems(token: string, f: Fetch = fetch): Promise<{
   ]);
   return { files, folders };
 }
+
+/** Every folder the account can see, for the excluded-folders picker. Names and IDs only. */
+export async function listDriveFolders(token: string, f: Fetch = fetch): Promise<{ id: string; name: string; parents: string[] }[]> {
+  const folders = await listAll(token, "trashed = false and mimeType = 'application/vnd.google-apps.folder'", f);
+  return folders.map((x) => ({ id: x.id, name: x.name, parents: x.parents ?? [] }));
+}

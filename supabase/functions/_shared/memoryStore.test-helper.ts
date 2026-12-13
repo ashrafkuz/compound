@@ -3,6 +3,7 @@ import type { DocumentRecord, StoredDocument } from './ingest.ts';
 import type { AccountRow, ApiStore, MatchStatus } from './router.ts';
 import { type Candidate, type MatchRecord, type MatchView, type Snapshot, fileLink } from './check.ts';
 import type { Chunk } from './text.ts';
+import { DEFAULT_USER_SETTINGS, type Notified, type UserSettings } from './notify.ts';
 
 export class MemoryStore implements ApiStore {
   users = new Map<string, string>();
@@ -11,7 +12,8 @@ export class MemoryStore implements ApiStore {
   chunks: (Chunk & { embedding: number[]; documentId: string; owner: string; id: string })[] = [];
   events: { owner: string; type: string; props: Record<string, unknown>; cents: number; at: Date }[] = [];
   snapshots = new Map<string, Snapshot & { owner: string; docId: string }>();
-  matches: (MatchRecord & { id: string; status: string; createdAt: string })[] = [];
+  matches: (MatchRecord & { id: string; status: string; createdAt: string; notifiedAt?: Date })[] = [];
+  settings = new Map<string, UserSettings>();
   now = () => new Date();
   spend = new Map<string | null, number>();
   accounts = new Map<string, AccountRow>();
@@ -60,6 +62,7 @@ export class MemoryStore implements ApiStore {
   }
   async deleteUser(owner: string) {
     this.users.delete(owner);
+    this.settings.delete(owner);
     this.sources.delete(owner);
     for (const [id, d] of this.docs) if (d.owner === owner) this.dropDoc(id);
     this.events = this.events.filter((e) => e.owner !== owner);
@@ -147,8 +150,20 @@ export class MemoryStore implements ApiStore {
   async setMatchStatus(owner: string, id: string, status: MatchStatus) {
     const m = this.matches.find((x) => x.id === id && x.owner === owner);
     if (!m) return false;
-    m.status = status;
+    if (m.status !== 'not_useful') m.status = status;
     return true;
+  }
+  async getSettings(owner: string) { return { ...DEFAULT_USER_SETTINGS, ...this.settings.get(owner) }; }
+  async saveSettings(owner: string, s: UserSettings) { this.settings.set(owner, { ...s }); }
+  async notifiedSince(owner: string, since: Date): Promise<Notified[]> {
+    return this.matches.filter((m) => m.owner === owner && m.notifiedAt && m.notifiedAt >= since).map((m) => ({ docId: m.docId, notifiedAt: m.notifiedAt! }));
+  }
+  async notUsefulCount(owner: string, fileId: string) {
+    return this.matches.filter((m) => m.owner === owner && m.status === 'not_useful' && this.docs.get(m.documentId)?.fileId === fileId).length;
+  }
+  async markNotified(owner: string, id: string, at: Date) {
+    const m = this.matches.find((x) => x.id === id && x.owner === owner);
+    if (m) { m.status = 'shown'; m.notifiedAt = at; }
   }
   async countEventsSince(owner: string, type: string, since: Date) {
     return this.events.filter((e) => e.owner === owner && e.type === type && e.at >= since).length;

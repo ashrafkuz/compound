@@ -5,6 +5,7 @@ import type { Chunk } from './text.ts';
 import type { DocumentRecord, StoredDocument } from './ingest.ts';
 import type { AccountRow, ApiStore, MatchStatus } from './router.ts';
 import { type Candidate, type MatchRecord, type MatchView, type Snapshot, fileLink } from './check.ts';
+import { type Notified, type UserSettings, settingsFromRow } from './notify.ts';
 
 export class SupabaseStore implements ApiStore {
   constructor(private readonly db: SupabaseClient) {}
@@ -277,8 +278,45 @@ export class SupabaseStore implements ApiStore {
   }
 
   async setMatchStatus(owner: string, id: string, status: MatchStatus): Promise<boolean> {
-    const rows = this.check(await this.db.from('matches').update({ status }).eq('owner', owner).eq('id', id).select('id')) as unknown[];
-    return rows.length > 0;
+    const row = this.check(await this.db.from('matches').select('status').eq('owner', owner).eq('id', id).maybeSingle()) as { status: string } | null;
+    if (!row) return false;
+    if (row.status === 'not_useful') return true; // the verdict stays
+    this.check(await this.db.from('matches').update({ status }).eq('owner', owner).eq('id', id));
+    return true;
+  }
+
+  // Milestone 6: server-side settings and card limits.
+  async getSettings(owner: string): Promise<UserSettings> {
+    const row = this.check(await this.db.from('users').select('paused, settings').eq('id', owner).maybeSingle()) as { paused: boolean; settings: unknown } | null;
+    return settingsFromRow(row);
+  }
+
+  async saveSettings(owner: string, s: UserSettings): Promise<void> {
+    this.check(
+      await this.db.from('users').update({ paused: s.paused, settings: { quietMode: s.quietMode, excludedFolderIds: s.excludedFolderIds } }).eq('id', owner),
+    );
+  }
+
+  async notifiedSince(owner: string, since: Date): Promise<Notified[]> {
+    const rows = this.check(
+      await this.db.from('matches').select('doc_id, notified_at').eq('owner', owner).gte('notified_at', since.toISOString()),
+    ) as { doc_id: string; notified_at: string }[];
+    return rows.map((r) => ({ docId: r.doc_id, notifiedAt: new Date(r.notified_at) }));
+  }
+
+  async notUsefulCount(owner: string, fileId: string): Promise<number> {
+    const r = await this.db
+      .from('matches')
+      .select('id, documents!inner(file_id)', { count: 'exact', head: true })
+      .eq('owner', owner)
+      .eq('status', 'not_useful')
+      .eq('documents.file_id', fileId);
+    if (r.error) throw new Error(`Database error: ${r.error.message}`);
+    return r.count ?? 0;
+  }
+
+  async markNotified(owner: string, id: string, at: Date): Promise<void> {
+    this.check(await this.db.from('matches').update({ status: 'shown', notified_at: at.toISOString() }).eq('owner', owner).eq('id', id));
   }
 
   async countEventsSince(owner: string, type: string, since: Date): Promise<number> {

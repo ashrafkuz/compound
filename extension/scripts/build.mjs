@@ -36,9 +36,8 @@ const DEFAULT_API_URL = 'https://fwlxgryqeqgvawmbmwwt.supabase.co/functions/v1/a
 const apiUrl = (readEnv().COMPOUND_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
 
 // Google "Web application" OAuth client ID used by launchWebAuthFlow. Not a secret (its secret stays on
-// the server). Set COMPOUND_WEB_CLIENT_ID in extension/.env or the environment.
-const webClientId = readEnv().COMPOUND_WEB_CLIENT_ID || 'SET_ME';
-if (webClientId === 'SET_ME') console.warn('[compound] COMPOUND_WEB_CLIENT_ID is not set. Connect Google will show a setup error.');
+// the server). Override with COMPOUND_WEB_CLIENT_ID in extension/.env or the environment.
+const webClientId = readEnv().COMPOUND_WEB_CLIENT_ID || '984863570193-l9t8fb16rpol2ovla7vone2oibd6cnn2.apps.googleusercontent.com';
 const define = { __COMPOUND_API_URL__: JSON.stringify(apiUrl), __COMPOUND_WEB_CLIENT_ID__: JSON.stringify(webClientId) };
 
 const watchOpt = watch ? {} : null;

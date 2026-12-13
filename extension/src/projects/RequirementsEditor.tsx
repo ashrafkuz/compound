@@ -20,7 +20,7 @@ export function RequirementsEditor(props: {
         ))}
       </ol>
       <div className="req-add">
-        <p className="small strong" style={{ margin: 0 }}>add a requirement</p>
+        <p className="label">add a requirement</p>
         <input className="field" placeholder="name, e.g. market sizing" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} disabled={props.disabled} />
         <input className="field" placeholder="what exactly is needed (optional)" maxLength={600} value={detail} onChange={(e) => setDetail(e.target.value)} disabled={props.disabled} />
         <div>
@@ -59,24 +59,29 @@ function RequirementRow({ r, disabled, onSave, onDelete }: { r: Requirement; dis
   };
   return (
     <li className="req-edit">
-      <div className="req-edit-fields">
+      <div className="req-edit-head">
         <input className="field field-title" aria-label="requirement name" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} onBlur={save} disabled={disabled} />
-        <textarea className="field area" aria-label="requirement detail" rows={2} maxLength={600} value={detail} onChange={(e) => setDetail(e.target.value)} onBlur={save} disabled={disabled} />
-        <p className="caption secondary" style={{ margin: 0 }}>
-          {ORIGIN_LABEL[r.origin]}
-          {r.quote ? <>: <q>{r.quote}</q></> : null}
-        </p>
+        {confirm ? (
+          <div className="req-confirm">
+            <button className="btn btn-danger btn-sm" onClick={onDelete} disabled={disabled}>delete</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setConfirm(false)}>keep</button>
+          </div>
+        ) : (
+          <button className="icon-btn req-delete" aria-label={`delete ${r.title}`} onClick={() => setConfirm(true)} disabled={disabled}>
+            <Trash2 size={15} />
+          </button>
+        )}
       </div>
-      {confirm ? (
-        <div className="req-confirm">
-          <button className="link small" onClick={onDelete} disabled={disabled}>delete</button>
-          <button className="link small secondary" onClick={() => setConfirm(false)}>keep</button>
+      <details className="req-more">
+        <summary>
+          <span className="disclose">details</span>
+          <span className="caption tertiary">{ORIGIN_LABEL[r.origin]}</span>
+        </summary>
+        <div className="req-more-body">
+          <textarea className="field area" aria-label="requirement detail" rows={2} maxLength={600} value={detail} onChange={(e) => setDetail(e.target.value)} onBlur={save} disabled={disabled} placeholder="what exactly is needed" />
+          {r.quote && <blockquote className="quote small as-is">{r.quote}</blockquote>}
         </div>
-      ) : (
-        <button className="icon-btn" aria-label={`delete ${r.title}`} onClick={() => setConfirm(true)} disabled={disabled}>
-          <Trash2 size={15} />
-        </button>
-      )}
+      </details>
     </li>
   );
 }

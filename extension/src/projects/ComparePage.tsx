@@ -33,7 +33,7 @@ export function ComparePage({ id, recommendationId, go }: { id: string; recommen
   return (
     <div className="page-wide">
       <header className="stack-2">
-        <button className="caption secondary link-quiet" onClick={() => go({ name: 'project', id, requirementId: req.id })}>← {view.project.title}</button>
+        <button className="small link-quiet" onClick={() => go({ name: 'project', id, requirementId: req.id })}>← <span className="as-is">{view.project.title}</span></button>
         <h1 className="display-m">side by side</h1>
         <div className="pill-row">
           <ClassPill cls={cls} />
@@ -41,7 +41,7 @@ export function ComparePage({ id, recommendationId, go }: { id: string; recommen
         </div>
       </header>
 
-      <div className="compare" role="table" aria-label="previous work, current requirement and transfer status">
+      <div className="compare as-is" role="table" aria-label="previous work, current requirement and transfer status">
         <div className="compare-row compare-head" role="row">
           <span role="columnheader" className="caption secondary">previous work</span>
           <span role="columnheader" className="caption secondary">current requirement</span>

@@ -15,11 +15,11 @@ export function Accounts(props: {
   const [confirming, setConfirming] = useState<string | null>(null);
   return (
     <section className={props.bordered === false ? 'account account-plain' : 'account'} aria-label="Google accounts">
-      <span className="caption secondary">Google accounts</span>
+      <span className="label">Google accounts</span>
       <ul className="account-list">
         {props.accounts.map((a) => (
           <li key={a.sub} className="account-row">
-            <span className="small strong email">{a.email}</span>
+            <span className="small strong email as-is">{a.email}</span>
             {confirming === a.sub ? (
               <span className="account-confirm caption">
                 <span className="secondary">Remove its files from Compound?</span>
@@ -38,7 +38,7 @@ export function Accounts(props: {
         ))}
       </ul>
       {props.message && <p className="caption secondary" style={{ margin: 0 }} role="alert">{props.message}</p>}
-      <button className="btn btn-secondary btn-block" onClick={props.onAdd} disabled={props.busy}>
+      <button className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={props.onAdd} disabled={props.busy}>
         Add another Google account
       </button>
       <button className="link" style={{ alignSelf: 'flex-start', fontSize: 'var(--size-caption)' }} onClick={props.onSignOut}>

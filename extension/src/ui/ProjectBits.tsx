@@ -36,21 +36,25 @@ export function CountBar({ totals, compact = false }: { totals: Totals; compact?
   );
 }
 
-/** The analysis sequence (milestone 13). `stage` and the counts come from the server's responses. */
-export function AnalysisSteps({ stage, done, total }: { stage: Stage; done: number; total: number }) {
-  const states = stepStates(stage);
+/**
+ * The analysis sequence (milestone 13). `stage` and the counts come from the server's responses.
+ * `yourTurn` says the step at `stage` waits on the student (e.g. checking the requirements): it shows
+ * no spinner, only what the student needs to do, so nothing looks stuck.
+ */
+export function AnalysisSteps({ stage, done, total, yourTurn }: { stage: Stage; done: number; total: number; yourTurn?: string }) {
+  const states = stepStates(stage, Boolean(yourTurn));
   return (
     <ol className="steps" aria-label="analysis steps">
       {STEPS.map((s, i) => (
-        <li key={s.stage} className={`step step-${states[i]}`} aria-current={states[i] === 'active' ? 'step' : undefined}>
+        <li key={s.stage} className={`step step-${states[i]}`} aria-current={states[i] === 'active' || states[i] === 'yours' ? 'step' : undefined}>
           <span className="step-icon" aria-hidden="true">
-            {states[i] === 'done' ? <Check size={14} strokeWidth={2.5} /> : states[i] === 'active' ? <span className="spinner spinner-sm" /> : null}
+            {states[i] === 'done' ? <Check size={13} strokeWidth={2.75} /> : states[i] === 'active' ? <span className="spinner spinner-sm" /> : states[i] === 'yours' ? <span className="step-dot" /> : null}
           </span>
-          <span className="step-label">{s.label}</span>
+          <span className="step-label">{states[i] === 'yours' ? yourTurn : s.label}</span>
           {s.stage === 'evaluating' && states[i] === 'active' && total > 0 && (
-            <span className="caption secondary num">{done} of {total} requirements</span>
+            <span className="step-note num">{done} of {total} requirements</span>
           )}
-          <span className="sr">{states[i] === 'done' ? ', done' : states[i] === 'active' ? ', in progress' : ''}</span>
+          <span className="sr">{states[i] === 'done' ? ', done' : states[i] === 'active' ? ', in progress' : states[i] === 'yours' ? ', waiting for you' : ''}</span>
         </li>
       ))}
     </ol>

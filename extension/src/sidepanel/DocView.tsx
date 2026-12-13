@@ -217,14 +217,15 @@ export function DocView(props: { auth: AuthState; settings: Settings; index: Ind
       )}
 
       {connected && docId && state !== 'paused' && state !== 'offline' && (
-        <div className="panel-row">
-          <button className="link small secondary" onClick={checkNow} disabled={checking}>
+        <div className="check-row-meta">
+          <button className="btn btn-secondary btn-sm" onClick={checkNow} disabled={checking}>
+            {checking ? <span className="spinner spinner-sm" aria-hidden="true" /> : null}
             {checking ? 'Checking' : isPage ? 'Check this page now' : 'Check this doc now'}
           </button>
           {state === 'match' && (
-            <button className="link small secondary" onClick={() => run({ type: 'settings/setPaused', paused: true })} disabled={busy}>Pause</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => run({ type: 'settings/setPaused', paused: true })} disabled={busy}>Pause</button>
           )}
-          {result && <span className="caption secondary num">Last checked {time(result.checkedAt)}</span>}
+          {result && <span className="caption tertiary num">Last checked {time(result.checkedAt)}</span>}
         </div>
       )}
       {connected && canAdd && activeTab.origin && state === 'no_doc' && (
@@ -252,8 +253,8 @@ export function DocView(props: { auth: AuthState; settings: Settings; index: Ind
           <ul className="history">
             {history.map((m) => (
               <li key={m.id} className="history-row">
-                <a className="link small" href={m.link} target="_blank" rel="noreferrer" onClick={() => void setStatus(m.id, 'opened')}>{m.fileName}</a>
-                <span className="caption secondary num">{day(m.createdAt)} · {STATUS_LABEL[m.status]}</span>
+                <a className="link small as-is" href={m.link} target="_blank" rel="noreferrer" onClick={() => void setStatus(m.id, 'opened')}>{m.fileName}</a>
+                <span className="caption tertiary num">{day(m.createdAt)} · {STATUS_LABEL[m.status]}</span>
               </li>
             ))}
           </ul>
@@ -277,39 +278,41 @@ function StateMessage({ state, message }: { state: Exclude<PanelState, 'match'> 
 function MatchCard(props: { match: MatchView; collapsed: boolean; onToggle: () => void; onOpen: () => void; onNotNow: () => void; onNotUseful: () => void }) {
   const { match, collapsed } = props;
   return (
-    <article className="match" aria-labelledby="match-file">
+    <article className={collapsed ? 'match collapsed' : 'match'} aria-labelledby="match-file">
       <div className="match-top">
-        <div className="match-row">
-          <span className="caption secondary">You've done part of this before</span>
-          <p className="title match-file" id="match-file">{match.fileName}</p>
+        <div>
+          <span className="match-kicker">You've done part of this before</span>
+          <p className="title match-file as-is" id="match-file">{match.fileName}</p>
         </div>
         <button className="icon-btn" onClick={props.onToggle} aria-expanded={!collapsed} aria-controls="match-details" aria-label={collapsed ? 'Expand' : 'Collapse'}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            {collapsed ? <path d="m6 9 6 6 6-6" /> : <path d="m18 15-6-6-6 6" />}
+          <svg className="collapse-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="m18 15-6-6-6 6" />
           </svg>
         </button>
       </div>
-      <p style={{ margin: 0 }}>{match.why}</p>
+      <p className="as-is" style={{ margin: 0 }}>{match.why}</p>
       {!collapsed && (
         <div id="match-details" className="match-details">
-          <div className="match-row">
-            <span className="pill pill-reuse">What transfers</span>
-            <p className="small" style={{ margin: 0 }}>{match.whatTransfers}</p>
-          </div>
-          <div className="match-row">
-            <span className="pill pill-adapt">What must change</span>
-            <p className="small" style={{ margin: 0 }}>{match.whatMustChange}</p>
+          <div className="match-facts">
+            <div className="fact">
+              <p className="label">What carries over</p>
+              <p className="small as-is" style={{ margin: 0 }}>{match.whatTransfers}</p>
+            </div>
+            <div className="fact">
+              <p className="label">What to change</p>
+              <p className="small as-is" style={{ margin: 0 }}>{match.whatMustChange}</p>
+            </div>
           </div>
           <figure className="evidence-wrap">
-            <blockquote className="evidence small">{match.evidenceExcerpt}</blockquote>
-            <figcaption className="caption secondary">{match.location ? `${match.fileName}, ${match.location}` : match.fileName}</figcaption>
+            <blockquote className="evidence small as-is">{match.evidenceExcerpt}</blockquote>
+            <figcaption className="caption tertiary as-is">{match.location ? `${match.fileName}, ${match.location}` : match.fileName}</figcaption>
           </figure>
         </div>
       )}
       <div className="match-actions">
-        <a className="btn btn-primary" href={match.link} target="_blank" rel="noreferrer" onClick={props.onOpen}>Open the original</a>
-        <button className="link small" onClick={props.onNotNow}>Not now</button>
-        <button className="link small secondary" onClick={props.onNotUseful}>Not useful</button>
+        <a className="btn btn-primary btn-block" href={match.link} target="_blank" rel="noreferrer" onClick={props.onOpen}>Open the original</a>
+        <button className="btn btn-ghost btn-sm" onClick={props.onNotNow}>Not now</button>
+        <button className="btn btn-ghost btn-sm" onClick={props.onNotUseful}>Not useful</button>
       </div>
     </article>
   );

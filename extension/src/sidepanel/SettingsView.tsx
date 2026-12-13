@@ -27,7 +27,7 @@ export function SettingsView(props: { auth: AuthState; settings: Settings; index
 
   return (
     <div className="view">
-      <section className="panel-section" aria-labelledby="s-reading">
+      <section className="panel-section settings-group" aria-labelledby="s-reading">
         <h2 className="caption secondary section-title" id="s-reading">Reading</h2>
         <Switch
           id="pause"
@@ -158,7 +158,7 @@ function ExcludedFolders(props: { accounts: LinkedAccount[]; excluded: string[];
           : `${props.excluded.length} ${props.excluded.length === 1 ? 'folder is' : 'folders are'} excluded. Files inside are never read, and anything already read is removed.`}
       </p>
       {!open ? (
-        <button className="btn btn-secondary btn-block" onClick={start} disabled={!props.accounts.length}>Choose folders</button>
+        <button className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={start} disabled={!props.accounts.length}>Choose folders</button>
       ) : (
         <div className="picker">
           {props.accounts.length > 1 && (
@@ -177,7 +177,7 @@ function ExcludedFolders(props: { accounts: LinkedAccount[]; excluded: string[];
             {rows.map((r) => (
               <label key={r.id} className="folder-row small" style={{ paddingLeft: query ? 0 : r.depth * 16 }} title={r.path}>
                 <input type="checkbox" checked={r.checked || r.inherited} disabled={r.inherited} onChange={() => toggle(r.id)} />
-                <span className="folder-name">{query ? r.path : r.name}</span>
+                <span className="folder-name as-is">{query ? r.path : r.name}</span>
                 {r.inherited && <span className="caption secondary">(inside an excluded folder)</span>}
               </label>
             ))}
@@ -212,7 +212,7 @@ function DeleteAll(props: { onDelete: () => void; busy: boolean }) {
         Removes everything Compound stored about you: indexed files, finds, settings, linked accounts and logs. Google access is revoked. This can't be undone.
       </p>
       {!open ? (
-        <button className="btn btn-danger btn-block" onClick={() => setOpen(true)}>Delete all data</button>
+        <button className="btn btn-danger btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setOpen(true)}>Delete all data</button>
       ) : (
         <form
           className="picker"

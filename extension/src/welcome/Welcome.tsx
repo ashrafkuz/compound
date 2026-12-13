@@ -41,20 +41,22 @@ export function Welcome() {
   return (
     <main className="welcome">
       <Wordmark width={120} />
-      <h1 className="display-m">You've done part of this before.</h1>
+      <h1 className="display-m" style={{ fontSize: 44 }}>You've done part of this before.</h1>
       <p className="secondary welcome-lead">
         Compound finds the work you've already done that helps with what you're writing now, and tells you only when it's useful.
       </p>
-      {SECTIONS.map((s) => (
-        <section key={s.title} className="welcome-section" aria-labelledby={`w-${s.title}`}>
-          <h2 className="title" id={`w-${s.title}`}>{s.title}</h2>
-          {s.body.map((p) => <p key={p} className="secondary">{p}</p>)}
-        </section>
-      ))}
+      <div className="welcome-sections">
+        {SECTIONS.map((s) => (
+          <section key={s.title} className="welcome-section" aria-labelledby={`w-${s.title}`}>
+            <h2 className="title" id={`w-${s.title}`}>{s.title}</h2>
+            {s.body.map((p) => <p key={p} className="secondary">{p}</p>)}
+          </section>
+        ))}
+      </div>
       {loaded && (
         <div className="welcome-actions">
           {connected ? (
-            <p className="secondary" style={{ margin: 0 }}>You're connected as {auth.email}. Open a Google Doc and keep writing.</p>
+            <p className="secondary" style={{ margin: 0 }}>You're connected as <span className="as-is">{auth.email}</span>. Open a Google Doc and keep writing.</p>
           ) : (
             <button className="btn btn-primary" onClick={() => void send({ type: 'auth/connect' })} disabled={auth.status === 'connecting'}>
               Connect Google

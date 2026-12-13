@@ -64,8 +64,8 @@ export function ProjectPage({ id, requirementId, go }: { id: string; requirement
   if (progress) {
     return (
       <div className="page-narrow">
-        <div>
-          <span className="caption secondary">{project.title}</span>
+        <div className="stack-2">
+          <span className="label as-is">{project.title}</span>
           <h1 className="display-m">analysing your project</h1>
         </div>
         <AnalysisSteps stage={progress.stage} done={progress.done} total={progress.total} />
@@ -90,7 +90,7 @@ export function ProjectPage({ id, requirementId, go }: { id: string; requirement
     return (
       <div className="page-narrow">
         <ProjectHeader view={view} />
-        <AnalysisSteps stage={noReqs ? 'requirements' : 'searching'} done={0} total={0} />
+        <AnalysisSteps stage={noReqs ? 'requirements' : 'searching'} done={0} total={0} yourTurn={noReqs ? 'your turn: add the requirements' : 'your turn: check the requirements'} />
         <section className="stack-3">
           <h2 className="title">check the requirements</h2>
           <p className="small secondary" style={{ margin: 0 }}>
@@ -105,7 +105,7 @@ export function ProjectPage({ id, requirementId, go }: { id: string; requirement
         {error && <p className="small error-text" role="alert" style={{ margin: 0 }}>{error}</p>}
         <div className="panel-row sticky-actions">
           <button className="btn btn-primary" onClick={() => void analyse()} disabled={saving || noReqs}>look through my past work</button>
-          <span className="caption secondary">step 3 of 5. this counts toward your daily project limit.</span>
+          <span className="caption tertiary">this counts toward your daily project limit.</span>
         </div>
       </div>
     );
@@ -148,14 +148,14 @@ export function ProjectPage({ id, requirementId, go }: { id: string; requirement
         {project.insight && (
           <aside className="insight" aria-label="insight">
             <span className="pill pill-insight">insight</span>
-            <p className="small" style={{ margin: 0 }}>{project.insight.text}</p>
+            <p className="small as-is" style={{ margin: 0 }}>{project.insight.text}</p>
           </aside>
         )}
 
         <section className="stack-3" aria-labelledby="reqs-title">
           <div className="row-between">
-            <h2 className="caption secondary section-title" id="reqs-title">requirements</h2>
-            <button className="link small" onClick={() => setEditing((e) => !e)}>{editing ? 'done editing' : 'edit requirements'}</button>
+            <h2 className="section-title" id="reqs-title">requirements</h2>
+            <button className="btn btn-ghost btn-sm" onClick={() => setEditing((e) => !e)}>{editing ? 'done editing' : 'edit'}</button>
           </div>
           {editing ? (
             <>
@@ -171,8 +171,8 @@ export function ProjectPage({ id, requirementId, go }: { id: string; requirement
                   <li key={r.id}>
                     <a className={r.id === selectedId ? 'req-row req-on' : 'req-row'} href={`#/projects/${id}/r/${r.id}`} aria-current={r.id === selectedId ? 'true' : undefined}>
                       <span className="req-row-main">
-                        <span className="strong">{r.title}</span>
-                        <span className="caption secondary req-asset">{rec?.source ? rec.source.fileName : rec ? 'no past work used' : 'not analysed'}</span>
+                        <span className="strong as-is">{r.title}</span>
+                        <span className={rec?.source ? 'caption secondary req-asset as-is' : 'caption tertiary req-asset'}>{rec?.source ? rec.source.fileName : rec ? 'no past work used' : 'not analysed'}</span>
                       </span>
                       <span className="req-row-side">
                         <span className="pill-row">
@@ -180,7 +180,7 @@ export function ProjectPage({ id, requirementId, go }: { id: string; requirement
                           {rec?.checkFirst && rec.approvalStatus !== 'rejected' && <CheckFirstPill />}
                         </span>
                         {rec && rec.classification !== 'new' && (
-                          <span className="caption secondary num">~{formatMinutes(rec.effort.net)} est. · {APPROVAL_LABEL[rec.approvalStatus]}</span>
+                          <span className="caption tertiary num">~{formatMinutes(rec.effort.net)} · {APPROVAL_LABEL[rec.approvalStatus]}</span>
                         )}
                       </span>
                     </a>
@@ -234,12 +234,12 @@ function ProjectHeader({ view }: { view: ProjectView }) {
   const meta = [p.deadline ? `due ${shortDate(p.deadline)}` : null, p.course, p.projectType].filter(Boolean).join(' · ');
   return (
     <header className="stack-2">
-      <a className="caption secondary link-quiet" href="#/projects">← projects</a>
-      <h1 className="display-m">{p.title}</h1>
-      {p.summary && <p className="secondary" style={{ margin: 0 }}>{p.summary}</p>}
-      {meta && <p className="small num" style={{ margin: 0 }}>{meta}</p>}
-      <p className="caption secondary" style={{ margin: 0 }}>
-        brief: {p.briefName ?? BRIEF_WORD[p.briefKind]} ({BRIEF_WORD[p.briefKind]}, {p.briefWords} words)
+      <a className="small link-quiet" href="#/projects">← projects</a>
+      <h1 className="display-m as-is">{p.title}</h1>
+      {p.summary && <p className="secondary as-is" style={{ margin: 0 }}>{p.summary}</p>}
+      {meta && <p className="small num as-is meta-line" style={{ margin: 0 }}>{meta}</p>}
+      <p className="caption tertiary" style={{ margin: 0 }}>
+        brief: <span className={p.briefName ? 'as-is' : undefined}>{p.briefName ?? BRIEF_WORD[p.briefKind]}</span> ({BRIEF_WORD[p.briefKind]}, {p.briefWords} words)
         {p.briefLink && isSafeLink(p.briefLink) && (
           <>
             {' · '}
@@ -266,13 +266,13 @@ function BriefDetails({ view }: { view: ProjectView }) {
   if (!shown.length && !view.project.objective) return null;
   return (
     <details className="brief-details">
-      <summary className="small">from the brief</summary>
+      <summary><span className="disclose">from the brief</span></summary>
       <div className="stack-3">
-        {view.project.objective && <p className="small" style={{ margin: 0 }}><span className="secondary">objective:</span> {view.project.objective}</p>}
+        {view.project.objective && <p className="small" style={{ margin: 0 }}><span className="secondary">objective:</span> <span className="as-is">{view.project.objective}</span></p>}
         {shown.map(([label, xs]) => (
           <div key={label}>
-            <p className="caption secondary" style={{ margin: 0 }}>{label}</p>
-            <ul className="bullets small">{xs.map((x) => <li key={x}>{x}</li>)}</ul>
+            <p className="label">{label}</p>
+            <ul className="bullets small as-is">{xs.map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
         ))}
       </div>
@@ -288,16 +288,16 @@ function WorkingDocs({ view, saving, act }: { view: ProjectView; saving: boolean
   useEffect(() => setNote(null), [link]);
   return (
     <section className="stack-3" aria-labelledby="docs-title">
-      <h2 className="caption secondary section-title" id="docs-title">working docs</h2>
+      <h2 className="section-title" id="docs-title">working docs</h2>
       {view.docs.length ? (
         <ul className="doc-list">
           {view.docs.map((d) => (
             <li key={d.docId} className="doc-row">
               <span className="stack-1">
                 <a className="link small" href={`https://docs.google.com/document/d/${encodeURIComponent(d.docId)}/edit`} target="_blank" rel="noreferrer">
-                  {d.title ?? 'google doc'} <ExternalLink size={12} />
+                  <span className={d.title ? 'as-is' : undefined}>{d.title ?? 'google doc'}</span> <ExternalLink size={12} />
                 </a>
-                <span className="caption secondary">{d.currentRequirementId && titles.get(d.currentRequirementId) ? `last on: ${titles.get(d.currentRequirementId)}` : 'compound works out which requirement you are on as you write.'}</span>
+                <span className="caption tertiary">{d.currentRequirementId && titles.get(d.currentRequirementId) ? <>last on: <span className="as-is">{titles.get(d.currentRequirementId)}</span></> : 'compound works out which requirement you are on as you write.'}</span>
               </span>
               <button className="icon-btn" aria-label="detach this doc" disabled={saving} onClick={() => void act(`/projects/${view.project.id}/docs/${encodeURIComponent(d.docId)}`, { method: 'DELETE' })}>
                 <X size={14} />
@@ -335,10 +335,10 @@ function DangerZone({ onDelete }: { onDelete: () => Promise<void> }) {
         <div className="panel-row">
           <span className="small">delete this project, its requirements and your decisions? your past files are not touched.</span>
           <button className="btn btn-danger" onClick={() => void onDelete()}>delete project</button>
-          <button className="link small secondary" onClick={() => setConfirm(false)}>keep it</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setConfirm(false)}>keep it</button>
         </div>
       ) : (
-        <button className="link small secondary" onClick={() => setConfirm(true)}>delete project</button>
+        <button className="btn btn-ghost btn-sm" style={{ marginLeft: -12 }} onClick={() => setConfirm(true)}>delete project</button>
       )}
     </section>
   );

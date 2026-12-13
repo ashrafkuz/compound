@@ -43,13 +43,13 @@ export function ListPage({ go }: { go: (r: Route) => void }) {
             <li key={p.id}>
               <a className="project-card" href={`#/projects/${p.id}`}>
                 <div className="project-card-top">
-                  <p className="title" style={{ margin: 0 }}>{p.title}</p>
-                  <span className="caption secondary">{STATUS_WORD[p.status]}</span>
+                  <span className={p.status === 'ready' ? 'status-dot status-ready' : 'status-dot'}>{STATUS_WORD[p.status]}</span>
+                  <p className="title as-is clamp-2" style={{ margin: 0 }}>{p.title}</p>
                 </div>
-                {p.summary && <p className="small secondary clamp-2" style={{ margin: 0 }}>{p.summary}</p>}
+                {p.summary && <p className="small secondary clamp-2 as-is" style={{ margin: 0 }}>{p.summary}</p>}
                 {p.status === 'ready' && <p className="small" style={{ margin: 0 }}>{headline(p.totals)}</p>}
                 {p.status === 'ready' && <CountBar totals={p.totals} compact />}
-                <p className="caption secondary num" style={{ margin: 0 }}>
+                <p className="caption tertiary num project-card-foot" style={{ margin: 0 }}>
                   {p.deadline ? `due ${shortDate(p.deadline)} · ` : ''}started {shortDate(p.createdAt)}
                 </p>
               </a>

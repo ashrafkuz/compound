@@ -79,6 +79,7 @@ describe('workspace words and numbers', () => {
     expect(stepStates('understanding')).toEqual(['active', 'waiting', 'waiting', 'waiting', 'waiting']);
     expect(stepStates('evaluating')).toEqual(['done', 'done', 'done', 'active', 'waiting']);
     expect(stepStates('done')).toEqual(['done', 'done', 'done', 'done', 'done']);
+    expect(stepStates('searching', true)).toEqual(['done', 'done', 'yours', 'waiting', 'waiting']);
   });
 });
 
@@ -93,7 +94,23 @@ describe('the analysis driver (milestone 13)', () => {
     const seen: string[] = [];
     await runAnalysis(call, 'p', (p) => seen.push(`${p.stage}:${p.done}/${p.total}`));
     expect(calls).toEqual(['/projects/p/analyze', '/requirements/r1/classify', '/requirements/r2/classify', '/projects/p/finish']);
-    expect(seen).toEqual(['searching:0/0', 'evaluating:0/2', 'evaluating:1/2', 'preparing:2/2', 'done:2/2']);
+    expect(seen).toEqual(['searching:0/0', 'evaluating:0/2', 'evaluating:1/2', 'evaluating:2/2', 'preparing:2/2', 'done:2/2']);
+  });
+
+  it('classifies at most four requirements at once', async () => {
+    let running = 0;
+    let peak = 0;
+    const call = (async (path: string) => {
+      if (path.endsWith('/classify')) {
+        running++;
+        peak = Math.max(peak, running);
+        await new Promise((r) => setTimeout(r, 5));
+        running--;
+      }
+      return {};
+    }) as Parameters<typeof runAnalysis>[0];
+    await runAnalysis(call, 'p', () => undefined, { resume: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] });
+    expect(peak).toBe(4);
   });
 
   it('resumes with only what is left, and stops at the first failure', async () => {
@@ -103,8 +120,11 @@ describe('the analysis driver (milestone 13)', () => {
       if (path.includes('r2')) throw new Error('budget');
       return {};
     }) as Parameters<typeof runAnalysis>[0];
-    await expect(runAnalysis(call, 'p', () => undefined, { resume: ['r1', 'r2', 'r3'] })).rejects.toThrow('budget');
-    expect(calls).toEqual(['/requirements/r1/classify', '/requirements/r2/classify']);
+    await expect(runAnalysis(call, 'p', () => undefined, { resume: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'] })).rejects.toThrow('budget');
+    // r1 to r4 start together; once r2 has failed no new request starts and finish never runs.
+    expect(calls.slice(0, 4)).toEqual(['/requirements/r1/classify', '/requirements/r2/classify', '/requirements/r3/classify', '/requirements/r4/classify']);
+    expect(calls).not.toContain('/requirements/r6/classify');
+    expect(calls.some((c) => c.endsWith('/finish'))).toBe(false);
     expect(unanalysed({ requirements: [{ id: 'a' }, { id: 'b' }] as never, recommendations: [{ requirementId: 'a' }] as never })).toEqual(['b']);
   });
 });

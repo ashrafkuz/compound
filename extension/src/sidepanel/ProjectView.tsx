@@ -89,7 +89,11 @@ export function ProjectView({ auth }: { auth: AuthState }) {
     <div className="view">
       {isBrief ? (
         <>
-          <Note text={`this doc looks like a brief${data.brief?.title ? `: ${data.brief.title}` : ''}. compound can pull out its requirements and show which ones your past work already covers.`} />
+          <div className="state" role="status">
+            <p>
+              this doc looks like a brief{data.brief?.title ? <>: <span className="as-is">{data.brief.title}</span></> : null}. compound can pull out its requirements and show which ones your past work already covers.
+            </p>
+          </div>
           <button className="btn btn-primary btn-block" onClick={() => openProjectsPage(`/projects/new?doc=${encodeURIComponent(docId)}`)}>start a project from this brief</button>
         </>
       ) : projects && projects.length ? (
@@ -140,18 +144,18 @@ function Linked({ data, docId, busy, onDetach }: { data: DocProject & View; docI
   return (
     <div className="view">
       <section className="panel-section" aria-labelledby="proj-title">
-        <span className="caption secondary">this doc is part of</span>
-        <p className="title" id="proj-title" style={{ margin: 0 }}>{project.title}</p>
+        <span className="label">this doc is part of</span>
+        <p className="title as-is" id="proj-title" style={{ margin: 0 }}>{project.title}</p>
         <p className="small" style={{ margin: 0 }}>{headline(totals)}</p>
         <CountBar totals={totals} compact />
       </section>
 
       <section className="match" aria-labelledby="on-title">
-        <span className="caption secondary">you're on</span>
+        <span className="match-kicker">you're on</span>
         {current ? (
           <>
-            <div className="row-between">
-              <p className="strong" id="on-title" style={{ margin: 0 }}>{current.title}</p>
+            <div className="stack-2">
+              <p className="title as-is" id="on-title" style={{ margin: 0 }}>{current.title}</p>
               <span className="pill-row">
                 {cls && <ClassPill cls={cls} />}
                 {rec?.checkFirst && rec.approvalStatus !== 'rejected' && <CheckFirstPill />}
@@ -160,8 +164,8 @@ function Linked({ data, docId, busy, onDetach }: { data: DocProject & View; docI
             {rec?.source && rec.classification !== 'new' ? (
               <div className="stack-1">
                 <p className="small" style={{ margin: 0 }}>
-                  {rec.approvalStatus === 'accepted' ? 'using' : 'suggested'}: {rec.source.fileName}
-                  {rec.location ? `, ${rec.location}` : ''}
+                  <span className="secondary">{rec.approvalStatus === 'accepted' ? 'using' : 'suggested'}:</span>{' '}
+                  <span className="as-is">{rec.source.fileName}{rec.location ? `, ${rec.location}` : ''}</span>
                 </p>
                 <p className="caption secondary" style={{ margin: 0 }}>{APPROVAL_LABEL[rec.approvalStatus]}{left ? ` · ${left} ${left === 1 ? 'step' : 'steps'} left` : ''}</p>
                 <div className="panel-row">
@@ -172,7 +176,7 @@ function Linked({ data, docId, busy, onDetach }: { data: DocProject & View; docI
             ) : (
               <p className="small secondary" style={{ margin: 0 }}>{rec ? `${CLASS_LABEL.new}${left ? `: ${left} ${left === 1 ? 'step' : 'steps'} left` : ''}` : 'not analysed yet.'}</p>
             )}
-            <p className="caption secondary" style={{ margin: 0 }}>compound's guess, from what you wrote last.</p>
+            <p className="caption tertiary" style={{ margin: 0 }}>compound's guess, from what you wrote last.</p>
           </>
         ) : (
           <p className="small secondary" id="on-title" style={{ margin: 0 }}>compound works out which requirement you're on once you've written a bit more.</p>
@@ -185,11 +189,10 @@ function Linked({ data, docId, busy, onDetach }: { data: DocProject & View; docI
           {requirements.map((r) => {
             const c = shownClass(recFor(data, r.id));
             return (
-              <li key={r.id} className="side-req">
-                <button className="link small side-req-name" onClick={() => openProjectsPage(`/projects/${project.id}/r/${r.id}`)}>{r.title}</button>
+              <li key={r.id} className={r.id === currentId ? 'side-req side-req-on' : 'side-req'}>
+                <button className="link small side-req-name as-is" aria-current={r.id === currentId ? 'step' : undefined} title={r.id === currentId ? "you're here" : undefined} onClick={() => openProjectsPage(`/projects/${project.id}/r/${r.id}`)}>{r.title}</button>
                 <span className="pill-row">
-                  {r.id === currentId && <span className="caption secondary">you're here</span>}
-                  {c ? <ClassPill cls={c} /> : <span className="caption secondary">not analysed</span>}
+                  {c ? <ClassPill cls={c} /> : <span className="caption tertiary">not analysed</span>}
                 </span>
               </li>
             );
@@ -198,7 +201,7 @@ function Linked({ data, docId, busy, onDetach }: { data: DocProject & View; docI
       </section>
 
       <button className="btn btn-primary btn-block" onClick={() => openProjectsPage(`/projects/${project.id}${currentId ? `/r/${currentId}` : ''}`)}>open the project</button>
-      <button className="link small secondary" onClick={onDetach} disabled={busy} aria-label={`detach this doc (${docId}) from the project`}>detach this doc</button>
+      <button className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={onDetach} disabled={busy} aria-label={`detach this doc (${docId}) from the project`}>detach this doc</button>
     </div>
   );
 }

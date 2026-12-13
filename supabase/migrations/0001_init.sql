@@ -86,3 +86,14 @@ returns numeric language sql stable as $$
   where created_at >= date_trunc('month', now())
     and (p_owner is null or owner = p_owner);
 $$;
+
+-- Access. The project is created without automatic Data API grants, so the public (anon) and
+-- signed-in (authenticated) roles can reach none of these tables. Only the service role, used by the
+-- api Edge Function after it has checked the caller's Google token, gets access.
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+revoke execute on function ai_spend_cents(text) from public, anon, authenticated;
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on function ai_spend_cents(text) to service_role;

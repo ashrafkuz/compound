@@ -13,18 +13,23 @@ quietly points you to what would help. It never writes in your doc.
 
 ```
 extension/      Chrome extension (Manifest V3, React, TypeScript, Vite)
-  manifest.base.json   manifest template; the build fills in the OAuth client ID
-  src/background/      service worker: Google sign-in, scheduling, backend calls
+  manifest.base.json   manifest template (OAuth client ID of the trial project)
+  src/background/      service worker: Google sign-in, indexing schedule, backend calls
+  src/sources/         all Drive access (drive.ts), kept in one place for a later scope change
   src/content/         runs on docs.google.com/document/*; reads the doc ID from the URL only
   src/popup/           toolbar popup
   src/sidepanel/       side panel
   src/shared/          types and helpers used by all of the above
   src/ui/              tokens, bundled fonts, shared components
+supabase/       backend: Postgres + pgvector schema and the `api` Edge Function (Deno)
+  migrations/          SQL schema
+  functions/api/       entry point
+  functions/_shared/   routes, Google token check, Drive reading, extraction, chunking, embeddings
 brand-kit/      design source of truth
-docs/           setup guides
+docs/           setup guides: google-setup.md, backend-setup.md
 ```
 
-The web app (`web/`) and backend (`supabase/`) arrive with the milestones that need them.
+The web app (`web/`) arrives with the milestone that needs it.
 
 ## Develop
 
@@ -32,7 +37,7 @@ The web app (`web/`) and backend (`supabase/`) arrive with the milestones that n
 npm install
 cp extension/.env.example extension/.env   # optional: only to use your own Google Cloud project
 npm run build        # or: npm run dev  (rebuilds on save)
-npm test
+npm test             # extension and backend
 npm run typecheck
 ```
 
@@ -44,4 +49,5 @@ reload arrow on the Compound card.
 | Milestone | Status |
 |---|---|
 | 1. Skeleton, Google sign-in, popup with email | Done |
-| 2. Indexing | Next |
+| 2. Indexing | Built; needs the Supabase and Voyage setup to run |
+| 3. Reading the open doc | Next |

@@ -35,11 +35,17 @@ function writeStatic() {
 rmSync(dist, { recursive: true, force: true });
 writeStatic();
 
+// Where the backend lives, e.g. https://abcd.supabase.co/functions/v1/api. Not a secret.
+const apiUrl = (readEnv().COMPOUND_API_URL || '').replace(/\/+$/, '');
+if (!apiUrl) console.warn('[compound] COMPOUND_API_URL is not set. Sign-in works, indexing stays off.');
+const define = { __COMPOUND_API_URL__: JSON.stringify(apiUrl) };
+
 const watchOpt = watch ? {} : null;
-await build({ root, configFile: resolve(root, 'vite.config.ts'), build: { watch: watchOpt } });
+await build({ root, configFile: resolve(root, 'vite.config.ts'), define, build: { watch: watchOpt } });
 await build({
   root,
   configFile: false,
+  define,
   build: {
     outDir: 'dist',
     emptyOutDir: false,

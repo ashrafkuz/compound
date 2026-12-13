@@ -4,6 +4,7 @@ export type Message =
   | { type: 'auth/check' }
   | { type: 'auth/disconnect' }
   | { type: 'settings/setPaused'; paused: boolean }
+  | { type: 'settings/setExcludedFolders'; folderIds: string[] }
   | { type: 'doc/active'; docId: string };
 
 export interface Reply {

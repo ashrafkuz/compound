@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { send } from '../shared/messages';
+import type { IndexState } from '../shared/state';
 import { useCompoundState } from '../ui/useStorage';
 import { Wordmark } from '../ui/Wordmark';
 
 export function Popup() {
-  const { auth, settings, loaded } = useCompoundState();
+  const { auth, settings, index, loaded } = useCompoundState();
   const [busy, setBusy] = useState(false);
 
   // Quietly confirm the saved sign-in still works each time the popup opens.
@@ -79,6 +80,7 @@ export function Popup() {
                 : 'It works in the background while you write in Google Docs.'}
             </p>
           </div>
+          {!settings.paused && <IndexProgress index={index} />}
           <div className="popup-actions">
             <button className="btn btn-secondary btn-block" onClick={togglePause}>
               {settings.paused ? 'Resume' : 'Pause'}
@@ -97,5 +99,33 @@ function Account({ email }: { email?: string }) {
       <span className="caption secondary">Signed in as</span>
       <span className="small strong email">{email ?? 'Unknown account'}</span>
     </div>
+  );
+}
+
+/** One line about indexing. Plain words, numbers in tabular figures, no chart. */
+export function indexLine(index: IndexState): string | null {
+  const done = Math.max(0, index.total - index.queue.length);
+  switch (index.status) {
+    case 'idle':
+      return null;
+    case 'listing':
+      return 'Looking through your Drive';
+    case 'indexing':
+      return `Indexed ${done} of ${index.total} files`;
+    case 'done':
+      return `Indexed ${index.total} of ${index.total} files. Checks for changes daily.`;
+    case 'budget':
+    case 'error':
+      return index.message ?? 'Indexing stopped. It will try again.';
+  }
+}
+
+function IndexProgress({ index }: { index: IndexState }) {
+  const line = indexLine(index);
+  if (!line) return null;
+  return (
+    <p className="small secondary num" style={{ margin: 0 }} aria-live="polite">
+      {line}
+    </p>
   );
 }

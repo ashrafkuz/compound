@@ -20,15 +20,37 @@ export interface AuthState {
 
 export interface Settings {
   paused: boolean;
+  /** Drive folder IDs whose contents Compound must never read. */
+  excludedFolderIds: string[];
+}
+
+export type IndexStatus = 'idle' | 'listing' | 'indexing' | 'done' | 'budget' | 'error';
+
+export interface IndexState {
+  status: IndexStatus;
+  /** Indexable files after exclusions. */
+  total: number;
+  /** File IDs still to send, newest first. */
+  queue: string[];
+  /** fileId -> modifiedTime last processed (indexed, unchanged, empty, skipped or failed). */
+  indexed: Record<string, string>;
+  /** fileId -> modifiedTime seen in the latest listing, for files still in the queue. */
+  pendingModified: Record<string, string>;
+  failed: number;
+  lastListedAt: number;
+  /** Plain-language note for the popup. Never document text. */
+  message?: string;
 }
 
 export const STORAGE_KEYS = {
   auth: 'auth',
   settings: 'settings',
+  index: 'index',
 } as const;
 
 export const DEFAULT_AUTH: AuthState = { status: 'signed_out', updatedAt: 0 };
-export const DEFAULT_SETTINGS: Settings = { paused: false };
+export const DEFAULT_SETTINGS: Settings = { paused: false, excludedFolderIds: [] };
+export const DEFAULT_INDEX: IndexState = { status: 'idle', total: 0, queue: [], indexed: {}, pendingModified: {}, failed: 0, lastListedAt: 0 };
 
 export async function readAuth(): Promise<AuthState> {
   const got = await chrome.storage.local.get(STORAGE_KEYS.auth);
@@ -38,4 +60,13 @@ export async function readAuth(): Promise<AuthState> {
 export async function readSettings(): Promise<Settings> {
   const got = await chrome.storage.local.get(STORAGE_KEYS.settings);
   return { ...DEFAULT_SETTINGS, ...(got[STORAGE_KEYS.settings] as Partial<Settings> | undefined) };
+}
+
+export async function readIndex(): Promise<IndexState> {
+  const got = await chrome.storage.local.get(STORAGE_KEYS.index);
+  return { ...DEFAULT_INDEX, ...(got[STORAGE_KEYS.index] as Partial<IndexState> | undefined) };
+}
+
+export async function writeIndex(next: IndexState): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEYS.index]: next });
 }

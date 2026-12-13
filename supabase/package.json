@@ -1,0 +1,16 @@
+{
+  "name": "@compound/backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "jszip": "^3.10.2",
+    "typescript": "^7.0.2",
+    "unpdf": "^2.2.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "jszip": "npm:jszip@3.10.2",
+    "unpdf": "npm:unpdf@2.2.3",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0"
+  }
+}

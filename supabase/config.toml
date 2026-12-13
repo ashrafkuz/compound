@@ -1,0 +1,6 @@
+# Minimal Supabase config. The api function checks Google access tokens itself,
+# so Supabase's own JWT check is turned off for it.
+project_id = "compound"
+
+[functions.api]
+verify_jwt = false

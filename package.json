@@ -1,11 +1,14 @@
 {
   "name": "compound",
   "private": true,
-  "workspaces": ["extension"],
+  "workspaces": [
+    "extension",
+    "supabase"
+  ],
   "scripts": {
     "build": "npm run build -w extension",
     "dev": "npm run dev -w extension",
-    "test": "npm test -w extension",
-    "typecheck": "npm run typecheck -w extension"
+    "test": "npm test --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
   }
 }

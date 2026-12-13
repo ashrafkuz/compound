@@ -49,7 +49,7 @@ projects and analyses per student per day).
 ## 4. Database tables
 
 **SQL Editor** > **New query**. Run each file in `supabase/migrations/` in order (`0001_init.sql`,
-`0002_smaller_embeddings.sql`, `0003_accounts.sql`, `0004_doc_checks.sql`, `0005_notifications.sql`, `0006_projects.sql`): paste it, click **Run**, and expect "Success. No rows
+`0002_smaller_embeddings.sql`, `0003_accounts.sql`, `0004_doc_checks.sql`, `0005_notifications.sql`, `0006_projects.sql`, `0007_pages.sql`): paste it, click **Run**, and expect "Success. No rows
 returned". **Table Editor** should then list users, google_accounts, sessions, sources, documents,
 document_chunks, events, doc_snapshots and matches. `doc_snapshots` holds only paragraph hashes and word
 counts of the open doc, never its text.
@@ -66,6 +66,12 @@ checked for being a brief) and `project_docs` (which working doc belongs to whic
 cascades from `users`, so **delete all data** still removes everything. It also recreates
 `weekly_user_stats` with four more columns: briefs_detected, projects_created, recommendations_accepted and
 recommendations_rejected.
+
+`0007_pages.sql` lets Compound check pages on other sites (Canvas, Word on the web, Notion, Overleaf, sites
+the student adds). A page is named by `page_` and 40 hex characters of a hash of its address; the address
+isn't stored. Pages reuse `doc_snapshots`, `matches` and `brief_checks` under that key, so
+`doc_snapshots.account_sub` becomes nullable (a page isn't read through a Google account), and
+`projects.brief_kind` allows `'page'` (a project started from a Canvas assignment's text).
 
 ## 5. Deploy the function
 

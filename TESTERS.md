@@ -30,8 +30,12 @@ minutes. It checks for changes once a day after that.
 
 ## What to expect
 
-- Keep writing in Google Docs as usual. After a doc has been in front for two minutes, and every five
-  minutes after that, Compound checks what you've written since the last check.
+- Keep working as usual in Google Docs or Slides, Canvas, Word on the web, Notion or Overleaf. After a doc or
+  page has been in front for 30 seconds, and every two minutes after that, Compound checks what's new
+  (it stays quiet until about 75 new words). On a Canvas assignment it may offer to start a project.
+- On another site (a different Canvas address, say), open the side panel and choose **read this site
+  too**. Chrome asks you to allow it. Settings > **Sites** turns any site off.
+- The Word desktop app can't be read. Use Word on the web.
 - Most of the time it says nothing. That's on purpose.
 - When it's confident something you did before helps, a small dark card appears in the bottom-right
   corner: "you've done part of this before." with the file and one sentence on why.
@@ -42,7 +46,8 @@ minutes. It checks for changes once a day after that.
 - At most one card per doc per hour and three a day. Turn on **quiet mode** in settings for fewer, surer
   ones.
 - The side panel (popup > **Open side panel**) shows what Compound found for the doc in front, earlier
-  suggestions, and a **check this doc now** link if you don't want to wait.
+  suggestions, and a **check this page now** link if you don't want to wait (it checks the whole page,
+  not just what's new).
 - Compound never types anything into your docs.
 
 ## Projects

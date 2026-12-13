@@ -239,3 +239,12 @@ describe('cost guard', () => {
     expect(await checkBudget('u1', global.deps, now)).toMatch(/everyone/);
   });
 });
+
+import { normalizeName } from './check.ts';
+describe('same-name filter', () => {
+  it('treats exports and copies as the same file', () => {
+    expect(normalizeName('Econ 2 Problem Set 4 ANSWERS.pdf')).toBe(normalizeName('Econ 2  problem set 4 answers'));
+    expect(normalizeName('Copy of Essay.docx')).toBe(normalizeName('Essay'));
+    expect(normalizeName('Essay 2')).not.toBe(normalizeName('Essay'));
+  });
+});

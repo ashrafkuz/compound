@@ -36,8 +36,10 @@ rmSync(dist, { recursive: true, force: true });
 writeStatic();
 
 // Where the backend lives, e.g. https://abcd.supabase.co/functions/v1/api. Not a secret.
-const apiUrl = (readEnv().COMPOUND_API_URL || '').replace(/\/+$/, '');
-if (!apiUrl) console.warn('[compound] COMPOUND_API_URL is not set. Sign-in works, indexing stays off.');
+// The deployed API. Not a secret: the server checks every caller's Google token.
+const DEFAULT_API_URL = 'https://fwlxgryqeqgvawmbmwwt.supabase.co/functions/v1/api';
+const apiUrl = (readEnv().COMPOUND_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
+
 const define = { __COMPOUND_API_URL__: JSON.stringify(apiUrl) };
 
 const watchOpt = watch ? {} : null;

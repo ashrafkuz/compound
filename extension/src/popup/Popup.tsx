@@ -95,8 +95,8 @@ export function Popup() {
                 ? 'Nothing is being read. Resume when you want suggestions again.'
                 : 'It works in the background while you write in Google Docs.'}
             </p>
+            {!settings.paused && <IndexProgress index={index} />}
           </div>
-          {!settings.paused && <IndexProgress index={index} />}
           <div className="popup-actions">
             <button className="btn btn-secondary btn-block" onClick={togglePause}>
               {settings.paused ? 'Resume' : 'Pause'}
@@ -145,9 +145,17 @@ export function indexLine(index: IndexState): string | null {
 function IndexProgress({ index }: { index: IndexState }) {
   const line = indexLine(index);
   if (!line) return null;
+  const share = index.total ? Math.max(0, index.total - index.queue.length) / index.total : 0;
   return (
-    <p className="small secondary num" style={{ margin: 0 }} aria-live="polite">
-      {line}
-    </p>
+    <div className="stack-2" style={{ marginTop: 4 }}>
+      {index.status === 'indexing' && (
+        <div className="progress" aria-hidden="true">
+          <div className="progress-fill" style={{ width: `${Math.round(share * 100)}%` }} />
+        </div>
+      )}
+      <p className="caption secondary num" style={{ margin: 0 }} aria-live="polite">
+        {line}
+      </p>
+    </div>
   );
 }

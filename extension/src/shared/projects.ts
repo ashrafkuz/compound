@@ -142,12 +142,13 @@ export const STEPS: { stage: Exclude<Stage, 'done'>; label: string }[] = [
   { stage: 'preparing', label: 'preparing your starting point' },
 ];
 
-export type StepState = 'done' | 'active' | 'waiting';
+export type StepState = 'done' | 'active' | 'waiting' | 'yours';
 
 /** The state of each step, given the stage being worked on now (or 'done'). */
-export function stepStates(current: Stage): StepState[] {
+export function stepStates(current: Stage, paused = false): StepState[] {
   const i = current === 'done' ? STEPS.length : STEPS.findIndex((s) => s.stage === current);
-  return STEPS.map((_, k) => (k < i ? 'done' : k === i ? 'active' : 'waiting'));
+  // paused: nothing runs; the step at `current` waits on the student (e.g. checking the requirements).
+  return STEPS.map((_, k) => (k < i ? 'done' : k === i ? (paused ? 'yours' : 'active') : 'waiting'));
 }
 
 export const CLASS_LABEL: Record<Classification, string> = { reuse: 'reuse', adapt: 'adapt', new: 'new work' };
@@ -288,6 +289,9 @@ export interface Progress {
 }
 
 /** Steps 3 to 5. Classifies only what is still unanalysed when resuming. */
+/** How many requirements are classified at once. */
+export const CLASSIFY_CONCURRENCY = 4;
+
 export async function runAnalysis(call: Call, id: string, onProgress: (p: Progress) => void, opts: { resume?: string[] } = {}): Promise<ProjectView> {
   let ids = opts.resume;
   if (!ids) {
@@ -296,10 +300,27 @@ export async function runAnalysis(call: Call, id: string, onProgress: (p: Progre
     ids = started.toClassify;
   }
   const total = ids.length;
-  for (let i = 0; i < ids.length; i++) {
-    onProgress({ stage: 'evaluating', done: i, total });
-    await call(`/requirements/${ids[i]}/classify`, { method: 'POST' });
-  }
+  // A few requirements at a time: each is a separate model call on the server, so this is several
+  // times faster than one by one without flooding the daily limit or the server. After the first
+  // failure no new request starts; requests already running finish, and their work is kept.
+  let next = 0;
+  let done = 0;
+  let failure: unknown = null;
+  onProgress({ stage: 'evaluating', done: 0, total });
+  const worker = async () => {
+    while (failure === null && next < ids!.length) {
+      const rid = ids![next++];
+      try {
+        await call(`/requirements/${rid}/classify`, { method: 'POST' });
+        done++;
+        onProgress({ stage: 'evaluating', done, total });
+      } catch (e) {
+        if (failure === null) failure = e;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CLASSIFY_CONCURRENCY, ids.length) }, worker));
+  if (failure !== null) throw failure;
   onProgress({ stage: 'preparing', done: total, total });
   const view = await call<ProjectView>(`/projects/${id}/finish`, { method: 'POST' });
   onProgress({ stage: 'done', done: total, total });

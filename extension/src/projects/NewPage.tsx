@@ -82,7 +82,7 @@ export function NewPage({ go, docId }: { go: (r: Route) => void; docId: string |
 
   return (
     <div className="page-narrow">
-      <div>
+      <div className="stack-2">
         <h1 className="display-m">new project</h1>
         <p className="secondary" style={{ margin: 0 }}>add the brief. compound pulls out the requirements, then you check them before it looks through your past work.</p>
       </div>
@@ -103,7 +103,7 @@ export function NewPage({ go, docId }: { go: (r: Route) => void; docId: string |
               accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
-            <span className="strong">{file ? file.name : 'choose a pdf, word or text file'}</span>
+            <span className={file ? 'strong as-is' : 'strong'}>{file ? file.name : 'choose a pdf, word or text file'}</span>
             <span className="caption secondary">{file ? `${Math.max(1, Math.round(file.size / 1024))} kb` : 'up to 10 mb. compound keeps the text, not the file.'}</span>
           </label>
         )}
@@ -129,7 +129,7 @@ export function NewPage({ go, docId }: { go: (r: Route) => void; docId: string |
       </section>
 
       <section className="form-block">
-        <button className="link small" aria-expanded={showDetails} onClick={() => setShowDetails((s) => !s)}>
+        <button className="link disclose" style={{ textDecoration: 'none', alignSelf: 'flex-start' }} aria-expanded={showDetails} onClick={() => setShowDetails((s) => !s)}>
           {showDetails ? 'hide details' : 'add details (optional)'}
         </button>
         {showDetails && (
@@ -161,7 +161,7 @@ export function NewPage({ go, docId }: { go: (r: Route) => void; docId: string |
       {error && <p className="small error-text" role="alert" style={{ margin: 0 }}>{error}</p>}
       <div className="panel-row">
         <button className="btn btn-primary" disabled={!ready} onClick={() => void start()}>start</button>
-        <a className="link small secondary" href="#/projects">cancel</a>
+        <a className="btn btn-ghost" href="#/projects">cancel</a>
       </div>
     </div>
   );

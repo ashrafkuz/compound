@@ -29,7 +29,7 @@ brand-kit/      design source of truth
 docs/           setup guides: google-setup.md, backend-setup.md
 ```
 
-The web app (`web/`) arrives with the milestone that needs it.
+The projects page (`extension/projects.html`) is a full-page extension page; there is no separate web app.
 
 ## Develop
 
@@ -60,3 +60,18 @@ reload arrow on the Compound card.
 | 10. Logging, `weekly_user_stats`, [TESTERS.md](TESTERS.md) | Built; needs migration 0005 |
 
 Phase 1 is complete once migration 0005 is run and the function is redeployed.
+
+| Phase 2 milestone | Status |
+|---|---|
+| 11. Brief detection (card, upload, paste, doc link, description) | Built; needs migration 0006 and a deploy |
+| 12. Requirement extraction and editing | Built; needs migration 0006 and a deploy |
+| 13. Analysis sequence | Built |
+| 14. Classification (reuse, adapt, new) with verification | Built; needs migration 0006 and a deploy |
+| 15. Project workspace (projects page and side panel) | Built |
+| 16. Requirement inspector | Built |
+| 17. State rules (accept, reject, undo, totals) | Built; needs migration 0006 and a deploy |
+| 18. Linking docs to projects | Built; needs migration 0006 and a deploy |
+| 19. Side-by-side adaptation and checklist | Built |
+
+Not built in Phase 2: asset extraction (chunks stand in for assets), checkpoints, and free-form
+cross-requirement insights. See [docs/backend-setup.md](docs/backend-setup.md#phase-2-projects).

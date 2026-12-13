@@ -45,6 +45,22 @@ minutes. It checks for changes once a day after that.
   suggestions, and a **check this doc now** link if you don't want to wait.
 - Compound never types anything into your docs.
 
+## Projects
+
+- Open a brief in Google Docs (a course assignment, a competition brief) and Compound may ask **start a
+  project from this brief?** Click **start a project**, or **not a brief** and it won't ask about that doc again.
+- You can also start one from the side panel's **project** tab or the projects page: upload the brief
+  (PDF, Word or text), paste it, give a Google Doc link, or describe it.
+- Compound lists the requirements it found. Fix, add or remove any before it looks through your past work.
+  Requirements marked *inferred* weren't stated in the brief; check those.
+- For each requirement you get **reuse**, **adapt** or **new**, with the past file, what carries over, what
+  doesn't, the steps still yours to do and an estimate of the time it saves. Estimates are estimates.
+- **use this** or **not a fit** on each. You can undo. Only the ones you use count towards time saved.
+- **compare side by side** shows the past work next to the requirement.
+- When you're writing a working doc linked to the project, the side panel shows which requirement it
+  matches and your approved past work for it.
+- Deleting a project deletes its brief text, requirements and decisions.
+
 ## Pause, exclude, delete
 
 - **Pause**: popup > **Pause**, or side panel > **Settings** > **Pause Compound**. Nothing is read or

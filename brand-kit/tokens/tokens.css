@@ -1,0 +1,47 @@
+/* Compound design tokens. Source of truth: tokens.json */
+:root {
+  --c-bg: #141410;
+  --c-surface: #191A16;
+  --c-surface-raised: #20211C;
+  --c-text: #F4F2E9;
+  --c-text-secondary: #A6A69D;
+  --c-border: #30312B;
+  --c-border-strong: #6B6C63;
+  --c-accent: #D8F83D;
+  --c-on-accent: #141410;
+  --c-reuse: #D8F83D;
+  --c-adapt: #8584F6;
+  --c-new: #FF754C;
+  --c-insight: #F35AA4;
+  --c-review: #F4C85A;
+  --c-paper: #F4F2E9;
+  --c-ink: #141410;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+  --size-display-xl: 56px;
+  --size-display-l: 40px;
+  --size-display-m: 28px;
+  --size-title: 20px;
+  --size-body: 15px;
+  --size-small: 13px;
+  --size-caption: 12px;
+  --line-display: 1.05;
+  --line-title: 1.3;
+  --line-body: 1.5;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-pill: 999px;
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-float: 0 8px 32px rgba(0,0,0,0.35);
+}

@@ -56,3 +56,14 @@ describe('VoyageEmbedder', () => {
     expect(r.vectors).toHaveLength(25);
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { EMBED_DIMENSIONS } from './ai.ts';
+
+describe('embedding size', () => {
+  it('matches the database column', () => {
+    const sql = readFileSync(new URL('../../migrations/0002_smaller_embeddings.sql', import.meta.url), 'utf8');
+    expect(sql).toContain(`halfvec(${EMBED_DIMENSIONS})`);
+    expect(new VoyageEmbedder({ apiKey: 'k' }).dimensions).toBe(EMBED_DIMENSIONS);
+  });
+});

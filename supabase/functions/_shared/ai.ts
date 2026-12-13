@@ -27,6 +27,10 @@ export interface VoyageOptions {
 }
 
 /** Voyage AI embeddings over its REST API (POST /v1/embeddings). */
+/** 512 dimensions stored as half precision: about a quarter of the space of 1024 full-precision floats.
+ *  Must match `halfvec(512)` in the database (migration 0002). */
+export const EMBED_DIMENSIONS = 512;
+
 export class VoyageEmbedder implements Embedder {
   readonly model: string;
   readonly dimensions: number;
@@ -36,7 +40,7 @@ export class VoyageEmbedder implements Embedder {
 
   constructor(private readonly opts: VoyageOptions) {
     this.model = opts.model ?? 'voyage-4-lite';
-    this.dimensions = opts.dimensions ?? 1024;
+    this.dimensions = opts.dimensions ?? EMBED_DIMENSIONS;
     this.cents = opts.centsPerMillionTokens ?? 2;
     this.f = opts.fetch ?? fetch;
     this.batchSize = opts.batchSize ?? 128;

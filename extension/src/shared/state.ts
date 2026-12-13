@@ -28,7 +28,11 @@ export interface Settings {
 
 export type IndexStatus = 'idle' | 'listing' | 'indexing' | 'done' | 'budget' | 'error';
 
+/** Bump when the server's index format changes and every file must be sent again. */
+export const INDEX_VERSION = 2;
+
 export interface IndexState {
+  version?: number;
   status: IndexStatus;
   /** Indexable files after exclusions. */
   total: number;
@@ -52,7 +56,7 @@ export const STORAGE_KEYS = {
 
 export const DEFAULT_AUTH: AuthState = { status: 'signed_out', updatedAt: 0 };
 export const DEFAULT_SETTINGS: Settings = { paused: false, excludedFolderIds: [] };
-export const DEFAULT_INDEX: IndexState = { status: 'idle', total: 0, queue: [], indexed: {}, pendingModified: {}, failed: 0, lastListedAt: 0 };
+export const DEFAULT_INDEX: IndexState = { version: INDEX_VERSION, status: 'idle', total: 0, queue: [], indexed: {}, pendingModified: {}, failed: 0, lastListedAt: 0 };
 
 export async function readAuth(): Promise<AuthState> {
   const got = await chrome.storage.local.get(STORAGE_KEYS.auth);
@@ -66,7 +70,10 @@ export async function readSettings(): Promise<Settings> {
 
 export async function readIndex(): Promise<IndexState> {
   const got = await chrome.storage.local.get(STORAGE_KEYS.index);
-  return { ...DEFAULT_INDEX, ...(got[STORAGE_KEYS.index] as Partial<IndexState> | undefined) };
+  const saved = got[STORAGE_KEYS.index] as Partial<IndexState> | undefined;
+  // An index built for an older server format starts over.
+  if (!saved || saved.version !== INDEX_VERSION) return DEFAULT_INDEX;
+  return { ...DEFAULT_INDEX, ...saved };
 }
 
 export async function writeIndex(next: IndexState): Promise<void> {

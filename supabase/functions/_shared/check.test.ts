@@ -98,12 +98,14 @@ describe('candidate filtering', () => {
 const verdict = (id: string, useful: boolean, confidence: number) => ({ candidate_id: id, useful, confidence, why: 'It has the method.', what_transfers: 'The method.', what_must_change: 'The numbers.' });
 
 describe('validating AI answers', () => {
-  it('needs one valid result per candidate and no unknown IDs', () => {
+  it('keeps valid results and drops bad entries, so a bad entry is never shown', () => {
     expect(validateJudge({ results: [verdict('c1', true, 0.9), verdict('c2', false, 0.1)] }, 2)?.size).toBe(2);
-    expect(validateJudge({ results: [verdict('c1', true, 0.9)] }, 2)).toBeNull(); // missing one
-    expect(validateJudge({ results: [verdict('c1', true, 0.9), verdict('c3', true, 0.9)] }, 2)).toBeNull(); // unknown ID
-    expect(validateJudge({ results: [verdict('c1', true, 1.5), verdict('c2', true, 0.9)] }, 2)).toBeNull(); // out of range
-    expect(validateJudge({ results: [{ ...verdict('c1', true, 0.9), why: '' }, verdict('c2', true, 0.9)] }, 2)).toBeNull();
+    expect(validateJudge({ results: [verdict('c1', true, 0.9)] }, 2)?.size).toBe(1); // missing one: treated as not useful
+    expect([...validateJudge({ results: [verdict('c1', true, 0.9), verdict('c3', true, 0.9)] }, 2)!.keys()]).toEqual([0]); // unknown ID dropped
+    expect([...validateJudge({ results: [verdict('c1', true, 1.5), verdict('c2', true, 0.9)] }, 2)!.keys()]).toEqual([1]); // out of range dropped
+    expect([...validateJudge({ results: [{ ...verdict('c1', true, 0.9), why: '' }, verdict('c2', true, 0.9)] }, 2)!.keys()]).toEqual([1]); // incomplete useful entry dropped
+    expect(validateJudge({ results: [{ ...verdict('c1', false, 0.1), why: '' }] }, 1)?.size).toBe(1); // not-useful needs no sentences
+    expect(validateJudge({ results: [verdict('c9', true, 0.9)] }, 2)).toBeNull(); // nothing usable
     expect(validateJudge('nope', 2)).toBeNull();
   });
 

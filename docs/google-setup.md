@@ -55,18 +55,9 @@ bjaglgnbdhehinkophjalcihimeofann
 
 ## 5. Put the client ID into the build
 
-```bash
-cp extension/.env.example extension/.env
-```
-
-Open `extension/.env` and paste the ID after `COMPOUND_OAUTH_CLIENT_ID=`. Then build:
-
-```bash
-npm install
-npm run build
-```
-
-The extension is now in `extension/dist/`.
+The trial project's client ID is already in `extension/manifest.base.json`, so a normal
+`npm run build` uses it. To build against a different Cloud project, copy `extension/.env.example` to
+`extension/.env` and set `COMPOUND_OAUTH_CLIENT_ID`.
 
 ## What testers will see
 

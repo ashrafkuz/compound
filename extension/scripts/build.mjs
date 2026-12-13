@@ -21,15 +21,12 @@ function readEnv() {
 }
 
 function writeStatic() {
+  // The OAuth client ID in manifest.base.json is the trial project's. It is not a secret (it ships
+  // in every copy of the extension). Set COMPOUND_OAUTH_CLIENT_ID to build against your own project.
   const env = readEnv();
-  const clientId = env.COMPOUND_OAUTH_CLIENT_ID || '';
-  if (!clientId) {
-    console.warn('\n[compound] COMPOUND_OAUTH_CLIENT_ID is not set. Sign-in will fail until you add it to extension/.env\n');
-  }
-  const manifest = readFileSync(resolve(root, 'manifest.base.json'), 'utf8').replace(
-    '__COMPOUND_OAUTH_CLIENT_ID__',
-    clientId || 'MISSING_CLIENT_ID.apps.googleusercontent.com',
-  );
+  const parsed = JSON.parse(readFileSync(resolve(root, 'manifest.base.json'), 'utf8'));
+  if (env.COMPOUND_OAUTH_CLIENT_ID) parsed.oauth2.client_id = env.COMPOUND_OAUTH_CLIENT_ID;
+  const manifest = JSON.stringify(parsed, null, 2);
   mkdirSync(dist, { recursive: true });
   writeFileSync(resolve(dist, 'manifest.json'), manifest);
   cpSync(resolve(root, '../brand-kit/icons'), resolve(dist, 'icons'), { recursive: true });

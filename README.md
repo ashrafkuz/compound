@@ -30,7 +30,7 @@ The web app (`web/`) and backend (`supabase/`) arrive with the milestones that n
 
 ```bash
 npm install
-cp extension/.env.example extension/.env   # then paste your OAuth client ID
+cp extension/.env.example extension/.env   # optional: only to use your own Google Cloud project
 npm run build        # or: npm run dev  (rebuilds on save)
 npm test
 npm run typecheck

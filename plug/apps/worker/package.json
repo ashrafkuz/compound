@@ -6,7 +6,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
-  "scripts": { "typecheck": "tsc -p tsconfig.json" , "dev": "tsx watch src/main.ts", "start": "tsx src/main.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" , "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts", "start": "tsx --env-file-if-exists=../../.env src/main.ts" },
   "dependencies": {"@plug/core":"workspace:*","@plug/db":"workspace:*","@plug/humanizer":"workspace:*","@plug/ats":"workspace:*","@plug/sources":"workspace:*","@plug/email":"workspace:*","pg-boss":"^10.1.0","drizzle-orm":"^0.44.0","postgres":"^3.4.5","zod":"^3.25.0"},
   "devDependencies": {}
 }

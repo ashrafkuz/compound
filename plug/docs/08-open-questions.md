@@ -18,3 +18,17 @@ Each has a default so the build doesn't stall. Ashraf decides; update this file 
 | 12 | Sponsor price ($10/seat for 25+) | Test with 3 clubs and one first-gen program |
 | 13 | SMS cost ceiling | SMS off by default; opt-in only |
 | 14 | Founder time (QA queue each morning) | ~20 minutes a day; automation sends only high-confidence records if QA is skipped |
+
+## Decided by default during the build (Dec 14, 2026)
+
+These were settled in code so the build didn't stall. Each is easy to reverse.
+
+| topic | what the code does | why |
+|---|---|---|
+| Sign-in | Plug's own magic link (hashed single-use token, 15 minutes; signed session cookie) instead of Supabase Auth | Works the same locally, in CI and in production, and keeps the .edu allowlist and 18+ gate in one place. RLS still uses `auth.uid()`: the app sets the user per transaction (`withUser`) |
+| Encrypted fields | AES-256-GCM in the app with `ENCRYPTION_KEY` (eligibility, work authorization, phone) instead of pgsodium | pgsodium is deprecated on Supabase; app-level encryption means the database never sees plaintext. Losing the key loses those fields, so back it up |
+| GPA "only share if asked" | Filled whenever the form has a GPA field; never filled when set to "never" | A GPA field on the form is the firm asking |
+| Work authorization on forms | Only US citizens and permanent residents get an automatic "Yes" to "authorized to work"; visa holders always go to the queue for that question | Hard rule 2: no inference. Visa wording varies too much to answer automatically |
+| File storage | Postgres `blobs` table locally; Supabase Storage (private buckets) when its keys are set | No extra service needed to run locally |
+| "How did you hear about us?" | Answered only from the student's own saved answer | Plug shouldn't make that up |
+| Unsubscribe | Sets the digest channel to `none`; the worker skips digests for that student | CAN-SPAM |

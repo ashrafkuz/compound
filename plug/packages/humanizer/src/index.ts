@@ -8,8 +8,8 @@ export { buildVoiceProfile, voiceMatch, learnFromEdits, textFeatures, STRICT_RUL
 export { classifyQuestion, parseLimit, isAiUsageQuestion, isWorkAuthQuestion, isEeoQuestion } from "./classify";
 export { selectEvidence, factPool, backgroundMaterial, type EvidenceFact, type HistoryItem } from "./evidence";
 export { extractFirmFacts, type FirmFact } from "./firmfacts";
-export { draftAnswers, regenerateAnswer, answerShortFactual, questionSimilarity, findBankMatch, VOICE_MATCH_MIN } from "./draft";
-export type { QuestionInput, BankEntry } from "./draft";
+export { draftAnswers, regenerateAnswer, answerShortFactual, answerFromRecords, isPromptLike, normalizeQuestion, questionSimilarity, findBankMatch, VOICE_MATCH_MIN } from "./draft";
+export type { QuestionInput, BankEntry, DraftResult } from "./draft";
 export { factCheck, factCheckDetailed, checkClaim, splitClaims, removeClaims } from "./factcheck";
 export { parseResume, parseResumeText, pdfText, docxText, ResumeSchema, ResumeError } from "./resume";
 export { mechanicalFix, enforceLimit } from "./fixes";

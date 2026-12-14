@@ -17,5 +17,8 @@ describe("humanizer eval (40 questions x 5 synthetic students, fake LLM)", () =>
     for (const r of rows.filter((r) => r.student === "sam" && /^q2[78]$/.test(r.questionId))) expect(r.answer).toBe("");
     expect(summary.drafted).toBeGreaterThan(100);
     expect(summary.avgVoiceMatch).toBeGreaterThan(0.6);
+    // the template drafter varies wording enough that few answers queue for style
+    expect(summary.queued).toBeLessThan(45);
+    expect(summary.softByRule.sameness ?? 0).toBeLessThan(20);
   }, 180_000);
 });

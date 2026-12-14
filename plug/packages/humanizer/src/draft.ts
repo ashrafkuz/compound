@@ -12,7 +12,7 @@ import { factCheckDetailed, publicFactCheck, removeClaims, type DetailedFactChec
 import { enforceLimit, mechanicalFix } from "./fixes";
 import { KNOWN_FIRMS, lint, type LintOptions } from "./lint";
 import { ADAPT_SYSTEM, DRAFT_SYSTEM, REVISE_SYSTEM, adaptPrompt, draftPrompt, revisePrompt } from "./prompts";
-import { monthName, studentRecords } from "./records";
+import { cleanOrg, monthName, studentRecords } from "./records";
 import { buildVoiceProfile, voiceMatch } from "./voice";
 import type { DraftInput } from "./compose";
 import type { AdaptInput, ReviseInput } from "./fake";
@@ -20,6 +20,9 @@ import type { AdaptInput, ReviseInput } from "./fake";
 export const AnswerSchema = z.object({ answer: z.string() });
 export const VOICE_MATCH_MIN = 0.5;
 const ESSAY_TYPES: QuestionType[] = ["why_firm", "why_role", "about_you", "leadership", "teamwork", "challenge", "project", "diversity", "anything_else", "other"];
+
+/** A drafted answer; `skip` means an optional field Plug has nothing for, which the caller should leave blank. */
+export type DraftResult = DraftedAnswer & { skip?: boolean };
 
 export interface QuestionInput {
   fieldId: string;
@@ -181,15 +184,46 @@ export function questionSimilarity(a: string, b: string, program: Program): numb
   return dot / (na * nb);
 }
 
-export function findBankMatch(label: string, type: QuestionType, bank: BankEntry[], program: Program): BankEntry | null {
+/** Lowercased content words with names removed, for exact "same question" matches like "How did you hear about us?". */
+export function normalizeQuestion(s: string, program: Program): string {
+  return bankTokens(s.replace(/\([^)]*\)/g, " "), program).filter((w) => w !== "zzname").join(" ");
+}
+
+export function findBankMatch(label: string, type: QuestionType | QuestionType[], bank: BankEntry[], program: Program): BankEntry | null {
+  const types = Array.isArray(type) ? type : [type];
+  const norm = normalizeQuestion(label, program);
   let best: { e: BankEntry; s: number } | null = null;
   for (const e of bank) {
-    const t = e.questionType ?? classifyQuestion(e.questionText).type;
-    if (t !== type || !e.answerText.trim()) continue;
-    const s = questionSimilarity(label, e.questionText, program);
+    const t = (e.questionType ?? classifyQuestion(e.questionText).type) as QuestionType;
+    if (!types.includes(t) || !e.answerText.trim()) continue;
+    const s = norm && normalizeQuestion(e.questionText, program) === norm ? 1 : questionSimilarity(label, e.questionText, program);
     if (s >= LIMITS.answerBankSimilarity && (!best || s > best.s)) best = { e, s };
   }
   return best?.e ?? null;
+}
+
+/** Is this label a question or prompt (draft an answer), or a bare form field ("Current company", "Middle name")? */
+export function isPromptLike(label: string): boolean {
+  const l = label.trim();
+  if (classifyQuestion(l).limit) return true;
+  if (/\?\s*(?:\([^)]*\))?\s*\*?$/.test(l)) return true;
+  if (/^(?:why|what|how|describe|tell|explain|share|discuss|please|list|walk|give|briefly|provide|write|imagine|if you|which|who|when|where|do you|are you|have you|is there|would|could|can|in (?:\d+|a few|one|two|three))\b/i.test(l)) return true;
+  if (/\b(?:cover letter|essay|statement|additional information|anything else|comments?|summary|motivation|personal statement)\b/i.test(l)) return true;
+  return l.split(/\s+/).length > 10;
+}
+
+/** Field answers that come straight from the records (never inferred). */
+export function answerFromRecords(label: string, ctx: StudentContext): { answer: string; source: string } | null {
+  const q = label.toLowerCase();
+  const jobs = ctx.resume?.experience ?? [];
+  const idx = jobs.findIndex((j) => !j.end || /present|current|now/i.test(j.end));
+  if (/\b(?:current|present|most recent) (?:company|employer|organi[sz]ation)\b|^(?:company|employer)\s*\*?$/.test(q)) {
+    return idx >= 0 ? { answer: cleanOrg(jobs[idx]!.org), source: `resume.experience[${idx}].org` } : null;
+  }
+  if (/\b(?:current|present|most recent) (?:title|role|position|job title)\b|^(?:job )?title\s*\*?$/.test(q)) {
+    return idx >= 0 ? { answer: jobs[idx]!.title, source: `resume.experience[${idx}].title` } : null;
+  }
+  return null;
 }
 
 // ---------- LLM calls ----------
@@ -323,7 +357,7 @@ interface OneOptions {
   history: HistoryItem[];
 }
 
-async function draftOne(env: Env, q: QuestionInput, o: OneOptions): Promise<DraftedAnswer> {
+async function draftOne(env: Env, q: QuestionInput, o: OneOptions): Promise<DraftResult> {
   const { ctx, program, voice } = env;
   const cls = classifyQuestion(q.label);
   const type = o.forceType ?? cls.type;
@@ -333,15 +367,30 @@ async function draftOne(env: Env, q: QuestionInput, o: OneOptions): Promise<Draf
   if (type === "ai_usage") {
     return { ...out, queueReason: "This question asks about AI use. Plug never answers those, so it's yours to answer." };
   }
-  if (type === "short_factual") {
-    const r = answerShortFactual(q.label, ctx);
-    if ("queue" in r) return { ...out, queueReason: r.queue };
-    const rep = lint(r.answer, { limit: limit ?? undefined });
-    return {
-      ...out, answer: r.answer, evidence: [{ fact: r.answer, source: r.source }], lint: rep, voiceMatch: 1,
-      factCheck: { ok: true, unsupported: [], claims: [{ claim: r.answer, label: "supported", source: r.source }] },
-      queueReason: rep.hard.length ? `Needs your eyes: ${rep.hard[0]!.message}.` : null,
+  // Bare form fields and short factual questions: profile and records first, then the answer bank, never a draft.
+  const promptLike = isPromptLike(q.label);
+  if (type === "short_factual" || !promptLike) {
+    const short = (answer: string, source: string, fromBank = false): DraftResult => {
+      const rep = lint(answer, { limit: limit ?? undefined });
+      return {
+        ...out, answer, evidence: [{ fact: fromBank ? q.label : answer, source }], lint: rep, voiceMatch: 1, ...(fromBank ? { fromBank: true } : {}),
+        factCheck: { ok: true, unsupported: [], claims: [{ claim: answer, label: "supported", source }] },
+        queueReason: rep.hard.length ? `Needs your eyes: ${rep.hard[0]!.message}.` : null,
+      };
     };
+    const r = answerShortFactual(q.label, ctx);
+    if (!("queue" in r)) return short(r.answer, r.source);
+    const rec = answerFromRecords(q.label, ctx);
+    if (rec) return short(rec.answer, rec.source);
+    // Work authorization, EEO and GPA come only from settings, never from a banked answer.
+    const settingsOnly = isWorkAuthQuestion(q.label) || isEeoQuestion(q.label) || /\bgpa\b|grade point/i.test(q.label);
+    if (!settingsOnly && o.bank?.length) {
+      const hit = findBankMatch(q.label, promptLike ? ["short_factual"] : ["short_factual", type], o.bank, program);
+      if (hit) return short(hit.answerText.trim(), "answerBank", true);
+    }
+    if (!promptLike && !q.required) return { ...out, skip: true, queueReason: null };
+    if (!promptLike && type !== "short_factual") return { ...out, queueReason: `"${q.label}" is required and Plug doesn't have it in your records, so it's yours to fill in.` };
+    return { ...out, queueReason: r.queue };
   }
   if (type === "diversity" && backgroundMaterial(ctx).length === 0) {
     return { ...out, queueReason: "This asks about your background. Plug only uses what you've written about yourself, and there's nothing on file yet, so this one is yours to answer." };
@@ -406,10 +455,10 @@ export async function draftAnswers(args: {
   firmPage?: { url: string; text: string } | null;
   llm?: LlmClient;
   meter?: CostMeter;
-}): Promise<Array<DraftedAnswer & { fieldId: string }>> {
+}): Promise<Array<DraftResult & { fieldId: string }>> {
   const env = makeEnv(args.ctx, args.program, args.firmPage, args.llm, args.meter);
   const history = [...args.history];
-  const out: Array<DraftedAnswer & { fieldId: string }> = [];
+  const out: Array<DraftResult & { fieldId: string }> = [];
   for (const q of args.questions) {
     const a = await draftOne(env, q, { bank: args.bank, history });
     out.push({ ...a, fieldId: q.fieldId });
@@ -431,7 +480,7 @@ export async function regenerateAnswer(args: {
   meter?: CostMeter;
   firmPage?: { url: string; text: string } | null;
   history?: HistoryItem[];
-}): Promise<DraftedAnswer> {
+}): Promise<DraftResult> {
   const env = makeEnv(args.ctx, args.program, args.firmPage, args.llm, args.meter);
   return draftOne(env, { fieldId: "regenerate", label: args.question }, {
     forceType: args.questionType, forceLimit: args.limit, instruction: args.instruction, current: args.current, variantOffset: 1, history: args.history ?? [],

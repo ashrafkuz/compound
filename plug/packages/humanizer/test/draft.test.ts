@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { FakeLlm, makeProgram, wordCount, type StudentContext } from "@plug/core";
 import { student as makeStudent } from "./helpers";
-import { draftAnswers, regenerateAnswer, factCheck } from "../src/index";
+import { draftAnswers, regenerateAnswer, factCheck, type QuestionInput } from "../src/index";
 import { composeAnswer, type DraftInput } from "../src/compose";
 
 const program = makeProgram();
 const q = (label: string, extra: { maxLength?: number } = {}) => ({ fieldId: label.slice(0, 20), label, ...extra });
-const run = (ctx: StudentContext, questions: ReturnType<typeof q>[], more: Partial<Parameters<typeof draftAnswers>[0]> = {}) =>
+const run = (ctx: StudentContext, questions: QuestionInput[], more: Partial<Parameters<typeof draftAnswers>[0]> = {}) =>
   draftAnswers({ ctx, program, questions, bank: [], history: [], llm: new FakeLlm(), ...more });
 
 describe("draftAnswers", () => {
@@ -130,6 +130,66 @@ describe("draftAnswers", () => {
     const [g] = await run(never, [q("What is your GPA?")]);
     expect(g!.answer).toBe("");
     expect(g!.queueReason).toMatch(/never share/);
+  });
+
+  it("answers short factual questions from the answer bank when the profile has nothing", async () => {
+    const ctx = makeStudent();
+    const bank = [
+      { questionText: "How did you hear about Goldman Sachs?", questionType: "short_factual", answerText: "Berkeley career fair", firmId: "gs" },
+      { questionText: "Will you require sponsorship?", questionType: "short_factual", answerText: "Yes", firmId: "gs" },
+      { questionText: "What is your GPA?", questionType: "short_factual", answerText: "4.0", firmId: "gs" },
+    ];
+    const res = await run(ctx, [q("How did you hear about Example Capital?"), q("How did you hear about this opportunity?"), q("Will you now or in the future require sponsorship?"), q("What is your GPA?")], { bank });
+    expect(res[0]!).toMatchObject({ answer: "Berkeley career fair", fromBank: true, queueReason: null });
+    expect(res[0]!.evidence[0]!.source).toBe("answerBank");
+    // different question, no bank match: still queued
+    expect(res[1]!.answer).toBe("");
+    expect(res[1]!.queueReason).toBeTruthy();
+    // work authorization and GPA come only from settings, never the bank
+    expect(res[2]!.answer).toBe("No");
+    expect(res[3]!.answer).toBe("3.8");
+    const unknown = makeStudent({ workAuth: null });
+    const [wa] = await run(unknown, [q("Will you require sponsorship?")], { bank });
+    expect(wa!.answer).toBe("");
+    expect(wa!.queueReason).toMatch(/settings/);
+  });
+
+  it("skips optional form fields it has nothing for, and answers required ones only from records", async () => {
+    const ctx = makeStudent();
+    const llm = new FakeLlm();
+    const res = await draftAnswers({ ctx, program, bank: [], history: [], llm, questions: [
+      { fieldId: "company", label: "Current company" },
+      { fieldId: "middle", label: "Middle name" },
+      { fieldId: "company_req", label: "Current company", required: true },
+      { fieldId: "school", label: "School" },
+    ] });
+    expect(res[0]).toMatchObject({ fieldId: "company", answer: "", skip: true, queueReason: null });
+    expect(res[1]).toMatchObject({ fieldId: "middle", answer: "", skip: true, queueReason: null });
+    expect(res[2]!.skip).toBeFalsy();
+    expect(res[2]!.answer).toBe("");
+    expect(res[2]!.queueReason).toMatch(/required/);
+    expect(res[3]!.answer).toBe("UC Berkeley");
+    expect(llm.calls).toEqual([]);
+
+    const employed = makeStudent({ resume: { ...ctx.resume!, experience: [{ org: "Golden Bear Coffee", title: "Shift Lead", start: "2025-06", bullets: ["Ran weekend shifts for a team of 6"] }] } });
+    const [c, t] = await run(employed, [{ fieldId: "c", label: "Current company", required: true }, { fieldId: "t", label: "Current title" }]);
+    expect(c!.answer).toBe("Golden Bear Coffee");
+    expect(c!.evidence[0]!.source).toBe("resume.experience[0].org");
+    expect(t!.answer).toBe("Shift Lead");
+  });
+
+  it("varies structure across answers for the same student", async () => {
+    const ctx = makeStudent();
+    const res = await run(ctx, [
+      q("Describe a time you led a team. (150 words)"), q("Tell us about a time you worked under pressure. (150 words)"),
+      q("Describe a time you used data to make a decision. (150 words)"), q("Tell us about a project you are proud of. (150 words)"),
+    ]);
+    const openers = new Set(res.map((r) => r.answer.split(/\s+/).slice(0, 4).join(" ")));
+    expect(openers.size).toBeGreaterThanOrEqual(3);
+    for (const r of res) {
+      expect(r.lint.hard).toEqual([]);
+      expect(r.factCheck.ok).toBe(true);
+    }
   });
 
   it("rotates evidence across answers of the same type", async () => {

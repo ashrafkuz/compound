@@ -1,31 +1,30 @@
 {
-  "generatedAt": "2026-12-14T05:04:06.891Z",
+  "generatedAt": "2026-12-14T05:16:13.448Z",
   "summary": {
     "provider": "fake",
     "students": 5,
     "questions": 40,
     "answers": 200,
     "drafted": 136,
-    "queued": 77,
+    "queued": 25,
     "hardFlags": 0,
     "unsupportedClaims": 0,
-    "avgSoftFlags": 0.382,
-    "avgVoiceMatch": 0.779,
-    "avgLatencyMs": 130.2,
+    "avgSoftFlags": 0.044,
+    "avgVoiceMatch": 0.826,
+    "avgLatencyMs": 23.12,
     "totalCostCents": 0,
     "costPerAnswerCents": 0,
     "softByRule": {
-      "sameness": 52
+      "sameness": 6
     },
     "hardByRule": {},
     "queueReasons": {
-      "Plug fixed what it could, but … style flag remain ….": 52,
-      "Plug doesn't have your answer to this on file, so this one is yours to answer.": 10,
+      "Plug fixed what it could, but … style flag remain ….": 6,
+      "Plug doesn't have your answer to this on file, so this one is yours to answer.": 5,
       "This question asks about AI use. Plug never answers those, so it's yours to answer.": 5,
       "Whether you're authorized to work depends on your visa details, which Plug won't guess. Answer this yourself.": 1,
       "This asks about your background. Plug only uses what you've written about yourself, and there's nothing on file yet, so this one is yours to answer.": 4,
       "You set your GPA to never share. Answer this yourself if you want to include it.": 1,
-      "This doesn't sound enough like you yet ….": 1,
       "Work authorization questions are answered only from your settings, and they're empty. Add them, or answer this yourself.": 2,
       "Plug doesn't have your GPA on file, so this one is yours to answer.": 1
     },
@@ -37,54 +36,54 @@
       "program": "Example Capital",
       "questionId": "q01",
       "questionType": "why_firm",
-      "answer": "At Berkeley Investment Club, where I was an Analyst, I pitched a consumer staples stock to 40 members. I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". My uncle ran a small restaurant and I did his books in high school. I got curious about how bigger companies raise money, so I joined the investment club the first week. What I want from the program is to learn how a deal team builds its numbers and checks them. I'd like to see that up close.",
+      "answer": "One line in the Sophomore Insight Program posting stood out to me: \"A two-day program for first and second year students\". As an Analyst at Berkeley Investment Club, I pitched a consumer staples stock to 40 members. My uncle ran a small restaurant and I did his books in high school. I got curious about how bigger companies raise money, so I joined the investment club the first week. Most of all, I want to see how a deal team builds its numbers and checks them. That's why I applied.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.91,
+      "voiceMatch": 0.96,
       "queueReason": null,
-      "latencyMs": 104
+      "latencyMs": 79
     },
     {
       "student": "maya",
       "program": "Example Capital",
       "questionId": "q06",
       "questionType": "why_role",
-      "answer": "Since then I've tried to get closer to the actual work. At Golden Bear Coffee (I was a Shift Lead), I cut opening prep time from 50 to 35 minutes by reorganizing the stock room. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I'm most curious about.",
+      "answer": "I got here gradually. At Golden Bear Coffee (I was a Shift Lead), I cut opening prep time from 50 to 35 minutes by reorganizing the stock room. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I'm most curious about. What I want from the program is to learn how a deal team builds its numbers and checks them.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.84,
+      "voiceMatch": 0.91,
       "queueReason": null,
-      "latencyMs": 104
+      "latencyMs": 79
     },
     {
       "student": "maya",
       "program": "Example Capital",
       "questionId": "q11",
       "questionType": "leadership",
-      "answer": "At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35. As a Shift Lead at Golden Bear Coffee, I ran weekend shifts for a team of 6.",
+      "answer": "At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35. As a Shift Lead at Golden Bear Coffee, I ran weekend shifts for a team of 6. It's a small example, but it's an honest one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.77,
+      "voiceMatch": 0.93,
       "queueReason": null,
-      "latencyMs": 104
+      "latencyMs": 79
     },
     {
       "student": "maya",
       "program": "Example Capital",
       "questionId": "q16",
       "questionType": "challenge",
-      "answer": "At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35. I cut opening prep time from 50 to 35 minutes by reorganizing the stock room while I was a Shift Lead at Golden Bear Coffee.",
+      "answer": "I cut opening prep time from 50 to 35 minutes by reorganizing the stock room while I was a Shift Lead at Golden Bear Coffee. I'd handle it faster now, and I'd handle it the same way.",
       "hard": [],
       "soft": [
         "sameness"
       ],
       "unsupported": [],
-      "voiceMatch": 0.72,
+      "voiceMatch": 0.84,
       "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 104
+      "latencyMs": 79
     },
     {
       "student": "maya",
@@ -97,7 +96,7 @@
       "unsupported": [],
       "voiceMatch": 0.91,
       "queueReason": null,
-      "latencyMs": 104
+      "latencyMs": 79
     },
     {
       "student": "maya",
@@ -110,7 +109,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "Plug doesn't have your answer to this on file, so this one is yours to answer.",
-      "latencyMs": 104
+      "latencyMs": 79
     },
     {
       "student": "maya",
@@ -123,91 +122,87 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 104
+      "latencyMs": 79
     },
     {
       "student": "maya",
       "program": "Example Capital",
       "questionId": "q36",
       "questionType": "why_firm",
-      "answer": "I built a DCF model in Excel while I was an Analyst at Berkeley Investment Club. I taught myself enough Python over one summer to scrape box scores for my fantasy league.",
+      "answer": "I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". I built a DCF model in Excel while I was an Analyst at Berkeley Investment Club. I taught myself enough Python over one summer to scrape box scores for my fantasy league. The main thing I hope to learn there is how a deal team builds its numbers and checks them. I'd like to see that up close.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.66,
+      "voiceMatch": 0.82,
       "queueReason": null,
-      "latencyMs": 104
+      "latencyMs": 79
     },
     {
       "student": "maya",
       "program": "Harborview Partners",
       "questionId": "q02",
       "questionType": "why_firm",
-      "answer": "One line in the Sophomore Consulting Fellowship posting stood out to me: \"The fellowship ends with a presentation to a client team in our Chicago office\". What I want from the program is to learn how a case team turns a messy client question into a plan. The posting also says \"Fellows spend ten weeks on two client cases with a small team\", and I'd like to be in that room. I was also recognized for this: DECA State Finalist, Personal Finance Literacy (2025).",
+      "answer": "One thing I'm proud of: DECA State Finalist, Personal Finance Literacy (2025). The Sophomore Consulting Fellowship description says \"The fellowship ends with a presentation to a client team in our Chicago office\", and that's the reason I'm applying. I'd like to spend the program learning how a case team turns a messy client question into a plan. The posting also says \"Fellows spend ten weeks on two client cases with a small team\", and I'd like to be in that room.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.79,
+      "voiceMatch": 0.82,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 82
     },
     {
       "student": "maya",
       "program": "Harborview Partners",
       "questionId": "q07",
       "questionType": "about_you",
-      "answer": "I'm a freshman at UC Berkeley studying Economics. As an Analyst at Berkeley Investment Club, I pitched a consumer staples stock to 40 members. I taught myself enough Python over one summer to scrape box scores for my fantasy league.",
+      "answer": "I'm a freshman at UC Berkeley studying Economics. I pitched a consumer staples stock to 40 members while I was an Analyst at Berkeley Investment Club. Those are the two parts of my life I'd start with.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.88,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 195
+      "voiceMatch": 0.86,
+      "queueReason": null,
+      "latencyMs": 82
     },
     {
       "student": "maya",
       "program": "Harborview Partners",
       "questionId": "q12",
       "questionType": "teamwork",
-      "answer": "My best team experience so far was at Golden Bear Coffee. At Golden Bear Coffee (I was a Shift Lead), I ran weekend shifts for a team of 6.",
+      "answer": "At Golden Bear Coffee (I was a Shift Lead), I ran weekend shifts for a team of 6. Most of what I know about working in a group started there.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.76,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 195
+      "voiceMatch": 0.73,
+      "queueReason": null,
+      "latencyMs": 82
     },
     {
       "student": "maya",
       "program": "Harborview Partners",
       "questionId": "q17",
       "questionType": "project",
-      "answer": "Here's the project I'm proudest of so far. The tools I know best are Excel and Python.",
+      "answer": "For a project I'm proud of, here's what I'd point to. The tools I know best are Excel and Python. It started small and I kept going.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.79,
+      "voiceMatch": 0.8,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 82
     },
     {
       "student": "maya",
       "program": "Harborview Partners",
       "questionId": "q22",
       "questionType": "anything_else",
-      "answer": "I taught myself enough Python over one summer to scrape box scores for my fantasy league. My uncle ran a small restaurant and I did his books in high school. I got curious about how bigger companies raise money, so I joined the investment club the first week.",
+      "answer": "One more thing I'd add. I taught myself enough Python over one summer to scrape box scores for my fantasy league. Thanks for reading this far.",
       "hard": [],
       "soft": [
         "sameness"
       ],
       "unsupported": [],
-      "voiceMatch": 0.72,
+      "voiceMatch": 0.82,
       "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 195
+      "latencyMs": 82
     },
     {
       "student": "maya",
@@ -220,7 +215,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 82
     },
     {
       "student": "maya",
@@ -233,87 +228,85 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 82
     },
     {
       "student": "maya",
       "program": "Harborview Partners",
       "questionId": "q37",
       "questionType": "challenge",
-      "answer": "Here's one problem I had to fix at Berkeley Investment Club. At Berkeley Investment Club, where I was an Analyst, I built a DCF model in Excel.",
+      "answer": "For a time I worked under pressure, I'd pick Berkeley Investment Club. At Berkeley Investment Club, where I was an Analyst, I built a DCF model in Excel. I'd handle it faster now, and I'd handle it the same way.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.84,
+      "voiceMatch": 0.79,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 82
     },
     {
       "student": "maya",
       "program": "Northwind Labs",
       "questionId": "q03",
       "questionType": "why_firm",
-      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I'd like to be in that room. That's why I applied.",
+      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". My uncle ran a small restaurant and I did his books in high school. I got curious about how bigger companies raise money, so I joined the investment club the first week. I'd like to spend the program learning how engineers there ship code and test it. The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I'd like to be in that room. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.87,
+      "voiceMatch": 0.93,
       "queueReason": null,
-      "latencyMs": 151
+      "latencyMs": 6
     },
     {
       "student": "maya",
       "program": "Northwind Labs",
       "questionId": "q08",
       "questionType": "about_you",
-      "answer": "I'm a freshman at UC Berkeley studying Economics. At Golden Bear Coffee, where I was a Shift Lead, I cut opening prep time from 50 to 35 minutes by reorganizing the stock room. I was also recognized for this: DECA State Finalist, Personal Finance Literacy (2025). At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35.",
+      "answer": "Right now I'm a freshman at UC Berkeley (Economics). I was also recognized for this: DECA State Finalist, Personal Finance Literacy (2025). At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35. That's most of me, in short.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
       "voiceMatch": 0.9,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 151
+      "queueReason": null,
+      "latencyMs": 6
     },
     {
       "student": "maya",
       "program": "Northwind Labs",
       "questionId": "q13",
       "questionType": "teamwork",
-      "answer": "One example from Berkeley Investment Club comes to mind. At Berkeley Investment Club, where I was an Analyst, I pitched a consumer staples stock to 40 members. I'm studying Economics at UC Berkeley.",
+      "answer": "Asked for a time I collaborated with people who had different views, I'd point to my work at Berkeley Investment Club. At Berkeley Investment Club, where I was an Analyst, I pitched a consumer staples stock to 40 members. I'm studying Economics at UC Berkeley. I liked the work more because we did it together.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.84,
+      "voiceMatch": 0.86,
       "queueReason": null,
-      "latencyMs": 151
+      "latencyMs": 6
     },
     {
       "student": "maya",
       "program": "Northwind Labs",
       "questionId": "q18",
       "questionType": "about_you",
-      "answer": "I'm a freshman at UC Berkeley studying Economics. The tools I know best are Excel and Python. I built a DCF model in Excel while I was an Analyst at Berkeley Investment Club. I ran weekend shifts for a team of 6 while I was a Shift Lead at Golden Bear Coffee.",
+      "answer": "I'm a freshman at UC Berkeley studying Economics. I ran weekend shifts for a team of 6 while I was a Shift Lead at Golden Bear Coffee. I'm happy to say more about either one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0.88,
       "queueReason": null,
-      "latencyMs": 151
+      "latencyMs": 6
     },
     {
       "student": "maya",
       "program": "Northwind Labs",
       "questionId": "q23",
       "questionType": "anything_else",
-      "answer": "One thing I'm proud of: DECA State Finalist, Personal Finance Literacy (2025). I pitched a consumer staples stock to 40 members while I was an Analyst at Berkeley Investment Club.",
+      "answer": "There's one thing the rest of my application may not show. As an Analyst at Berkeley Investment Club, I pitched a consumer staples stock to 40 members. Thanks for reading this far.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.79,
+      "voiceMatch": 0.84,
       "queueReason": null,
-      "latencyMs": 151
+      "latencyMs": 6
     },
     {
       "student": "maya",
@@ -326,7 +319,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 151
+      "latencyMs": 6
     },
     {
       "student": "maya",
@@ -339,80 +332,72 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 151
+      "latencyMs": 6
     },
     {
       "student": "maya",
       "program": "Northwind Labs",
       "questionId": "q38",
       "questionType": "other",
-      "answer": "I taught myself enough Python over one summer to scrape box scores for my fantasy league. I ran weekend shifts for a team of 6 while I was a Shift Lead at Golden Bear Coffee.",
+      "answer": "For a time I used data to make a decision, I'd pick Golden Bear Coffee. At Golden Bear Coffee, where I was a Shift Lead, I ran weekend shifts for a team of 6. It's the example I'd pick if I could only give one.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.68,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 151
+      "voiceMatch": 0.84,
+      "queueReason": null,
+      "latencyMs": 6
     },
     {
       "student": "maya",
       "program": "Bluegate Asset Management",
       "questionId": "q04",
       "questionType": "why_role",
-      "answer": "I've kept at it since then (mostly through school). The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I'm most curious about. In the Early Insight Week I want to learn how a portfolio team decides what to own.",
+      "answer": "I pitched a consumer staples stock to 40 members while I was an Analyst at Berkeley Investment Club. The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I'm most curious about. The main thing I hope to learn there is how a portfolio team decides what to own.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.91,
+      "voiceMatch": 0.71,
       "queueReason": null,
-      "latencyMs": 256
+      "latencyMs": 4
     },
     {
       "student": "maya",
       "program": "Bluegate Asset Management",
       "questionId": "q09",
       "questionType": "leadership",
-      "answer": "At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35. At Golden Bear Coffee, where I was a Shift Lead, I cut opening prep time from 50 to 35 minutes by reorganizing the stock room.",
+      "answer": "At Golden Bear Coffee, where I was a Shift Lead, I cut opening prep time from 50 to 35 minutes by reorganizing the stock room. I'd want to lead something like that again, with more time to plan.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.69,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 256
+      "voiceMatch": 0.8,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "maya",
       "program": "Bluegate Asset Management",
       "questionId": "q14",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at Golden Bear Coffee. At Golden Bear Coffee (I was a Shift Lead), I cut opening prep time from 50 to 35 minutes by reorganizing the stock room. At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35.",
+      "answer": "A problem I overcame? My answer comes from Golden Bear Coffee. As a Shift Lead at Golden Bear Coffee, I cut opening prep time from 50 to 35 minutes by reorganizing the stock room. I still use what I figured out that week.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.76,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 256
+      "voiceMatch": 0.73,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "maya",
       "program": "Bluegate Asset Management",
       "questionId": "q19",
       "questionType": "project",
-      "answer": "The project I'd point to first is one I did on my own time. I built a DCF model in Excel while I was an Analyst at Berkeley Investment Club.",
+      "answer": "An analysis or research project I completed? My answer comes from Berkeley Investment Club. I built a DCF model in Excel while I was an Analyst at Berkeley Investment Club. It started small and I kept going.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.84,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 256
+      "voiceMatch": 0.68,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "maya",
@@ -425,7 +410,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 256
+      "latencyMs": 4
     },
     {
       "student": "maya",
@@ -438,7 +423,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "This question asks about AI use. Plug never answers those, so it's yours to answer.",
-      "latencyMs": 256
+      "latencyMs": 4
     },
     {
       "student": "maya",
@@ -450,64 +435,60 @@
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0,
-      "queueReason": "Plug doesn't have your answer to this on file, so this one is yours to answer.",
-      "latencyMs": 256
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "maya",
       "program": "Bluegate Asset Management",
       "questionId": "q39",
       "questionType": "other",
-      "answer": "I was also recognized for this: DECA State Finalist, Personal Finance Literacy (2025). The tools I know best are Excel and Python.",
+      "answer": "For an accomplishment I'm proud of, here's what I'd point to. The tools I know best are Excel and Python. It's the example I'd pick if I could only give one.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.62,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 256
+      "voiceMatch": 0.81,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "maya",
       "program": "Meridian Data Co",
       "questionId": "q05",
       "questionType": "why_role",
-      "answer": "Since then I've tried to get closer to the actual work. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I'm most curious about. In the Data Science Summer Internship I want to learn how analysts there turn raw data into decisions.",
+      "answer": "I got here gradually. I taught myself enough Python over one summer to scrape box scores for my fantasy league. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I'm most curious about. I'd like to spend the program learning how analysts there turn raw data into decisions.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.86,
+      "voiceMatch": 0.89,
       "queueReason": null,
-      "latencyMs": 126
+      "latencyMs": 3
     },
     {
       "student": "maya",
       "program": "Meridian Data Co",
       "questionId": "q10",
       "questionType": "leadership",
-      "answer": "My uncle ran a small restaurant and I did his books in high school. I got curious about how bigger companies raise money, so I joined the investment club the first week.",
+      "answer": "My uncle ran a small restaurant and I did his books in high school. I got curious about how bigger companies raise money, so I joined the investment club the first week. I'd want to lead something like that again, with more time to plan.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.71,
+      "voiceMatch": 0.9,
       "queueReason": null,
-      "latencyMs": 126
+      "latencyMs": 3
     },
     {
       "student": "maya",
       "program": "Meridian Data Co",
       "questionId": "q15",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at Golden Bear Coffee. At Golden Bear Coffee (I was a Shift Lead), I ran weekend shifts for a team of 6. At Berkeley Investment Club (I was an Analyst), I pitched a consumer staples stock to 40 members.",
+      "answer": "Asked for a time I failed, I'd point to my work at Berkeley Investment Club. At Berkeley Investment Club (I was an Analyst), I pitched a consumer staples stock to 40 members. Looking back, the fix was simple once I saw it.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.68,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 126
+      "voiceMatch": 0.85,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "maya",
@@ -520,7 +501,7 @@
       "unsupported": [],
       "voiceMatch": 0.91,
       "queueReason": null,
-      "latencyMs": 126
+      "latencyMs": 3
     },
     {
       "student": "maya",
@@ -533,7 +514,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 126
+      "latencyMs": 3
     },
     {
       "student": "maya",
@@ -546,22 +527,20 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 126
+      "latencyMs": 3
     },
     {
       "student": "maya",
       "program": "Meridian Data Co",
       "questionId": "q35",
       "questionType": "other",
-      "answer": "As a Shift Lead at Golden Bear Coffee, I cut opening prep time from 50 to 35 minutes by reorganizing the stock room. At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35.",
+      "answer": "At the coffee shop I ran weekend shifts. We kept running out of cups during the rush, so I redid how we stocked the back room and opening prep went from 50 minutes to 35. That's the honest answer.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.73,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 126
+      "voiceMatch": 0.9,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "maya",
@@ -574,18 +553,18 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 126
+      "latencyMs": 3
     },
     {
       "student": "priya",
       "program": "Example Capital",
       "questionId": "q01",
       "questionType": "why_firm",
-      "answer": "At Hackers at Berkeley, where I was a Workshop Lead, I taught an intro Git workshop to 45 freshmen. I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". I broke our family computer when I was twelve and fixed it with a forum post and a screwdriver. After that I kept taking things apart to see how they worked, and code was the cheapest thing to take apart. What I want from the program is to learn how a deal team builds its numbers and checks them. I'd like to see that up close.",
+      "answer": "At Hackers at Berkeley, where I was a Workshop Lead, I taught an intro Git workshop to 45 freshmen. The Sophomore Insight Program description says \"A two-day program for first and second year students\", and that's the reason I'm applying. I broke our family computer when I was twelve and fixed it with a forum post and a screwdriver. After that I kept taking things apart to see how they worked, and code was the cheapest thing to take apart. I'd like to spend the program learning how a deal team builds its numbers and checks them. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.82,
+      "voiceMatch": 0.81,
       "queueReason": null,
       "latencyMs": 4
     },
@@ -594,20 +573,7 @@
       "program": "Example Capital",
       "questionId": "q06",
       "questionType": "why_role",
-      "answer": "Since then I've tried to get closer to the actual work. At Hackers at Berkeley (I was a Workshop Lead), I wrote the starter repo used in 3 workshops. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I'm most curious about.",
-      "hard": [],
-      "soft": [],
-      "unsupported": [],
-      "voiceMatch": 0.78,
-      "queueReason": null,
-      "latencyMs": 4
-    },
-    {
-      "student": "priya",
-      "program": "Example Capital",
-      "questionId": "q11",
-      "questionType": "leadership",
-      "answer": "I ran the Git workshop for freshmen. The first time, half the room couldn't install Git, so I rewrote the setup guide and the next session started on time. As a Tech Help Desk Assistant at Bayside Library, I answered about 30 laptop and printer questions a week.",
+      "answer": "I got here gradually. At Hackers at Berkeley (I was a Workshop Lead), I wrote the starter repo used in 3 workshops. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I'm most curious about. What I want from the program is to learn how a deal team builds its numbers and checks them.",
       "hard": [],
       "soft": [],
       "unsupported": [],
@@ -618,13 +584,26 @@
     {
       "student": "priya",
       "program": "Example Capital",
-      "questionId": "q16",
-      "questionType": "challenge",
-      "answer": "Here's one problem I had to fix at Bayside Library. I wrote a one-page printer guide that cut repeat questions in half while I was a Tech Help Desk Assistant at Bayside Library. I wrote Python scripts to clean sensor logs from 12 test runs while I was an Undergraduate Researcher at Professor Lin's Robotics Lab.",
+      "questionId": "q11",
+      "questionType": "leadership",
+      "answer": "I ran the Git workshop for freshmen. The first time, half the room couldn't install Git, so I rewrote the setup guide and the next session started on time. As a Tech Help Desk Assistant at Bayside Library, I answered about 30 laptop and printer questions a week. It's a small example, but it's an honest one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.73,
+      "voiceMatch": 0.86,
+      "queueReason": null,
+      "latencyMs": 4
+    },
+    {
+      "student": "priya",
+      "program": "Example Capital",
+      "questionId": "q16",
+      "questionType": "challenge",
+      "answer": "For a setback, I'd point to my time at Professor Lin's Robotics Lab. I wrote Python scripts to clean sensor logs from 12 test runs while I was an Undergraduate Researcher at Professor Lin's Robotics Lab. I wrote a one-page printer guide that cut repeat questions in half while I was a Tech Help Desk Assistant at Bayside Library. I'd handle it faster now, and I'd handle it the same way.",
+      "hard": [],
+      "soft": [],
+      "unsupported": [],
+      "voiceMatch": 0.78,
       "queueReason": null,
       "latencyMs": 4
     },
@@ -672,11 +651,11 @@
       "program": "Example Capital",
       "questionId": "q36",
       "questionType": "why_firm",
-      "answer": "I wrote a small app that tells my roommates when the laundry machines in our building are free. Eleven people use it.",
+      "answer": "I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". I wrote a small app that tells my roommates when the laundry machines in our building are free. Eleven people use it. The main thing I hope to learn there is how a deal team builds its numbers and checks them. I'd like to see that up close.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.73,
+      "voiceMatch": 0.87,
       "queueReason": null,
       "latencyMs": 4
     },
@@ -685,71 +664,67 @@
       "program": "Harborview Partners",
       "questionId": "q02",
       "questionType": "why_firm",
-      "answer": "One thing I'm proud of: Cal Hacks 2025 Best Beginner Hack. One line in the Sophomore Consulting Fellowship posting stood out to me: \"The fellowship ends with a presentation to a client team in our Chicago office\". What I want from the program is to learn how a case team turns a messy client question into a plan. The posting also says \"Fellows spend ten weeks on two client cases with a small team\", and I'd like to be in that room. That's why I applied.",
+      "answer": "One thing I'm proud of: Cal Hacks 2025 Best Beginner Hack. The Sophomore Consulting Fellowship description says \"The fellowship ends with a presentation to a client team in our Chicago office\", and that's the reason I'm applying. I'd like to spend the program learning how a case team turns a messy client question into a plan. The posting also says \"Fellows spend ten weeks on two client cases with a small team\", and I'd like to be in that room.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.82,
+      "voiceMatch": 0.79,
       "queueReason": null,
-      "latencyMs": 219
+      "latencyMs": 94
     },
     {
       "student": "priya",
       "program": "Harborview Partners",
       "questionId": "q07",
       "questionType": "about_you",
-      "answer": "I'm a sophomore at UC Berkeley studying Electrical Engineering and Computer Sciences. As a Workshop Lead at Hackers at Berkeley, I taught an intro Git workshop to 45 freshmen. I broke our family computer when I was twelve and fixed it with a forum post and a screwdriver. After that I kept taking things apart to see how they worked, and code was the cheapest thing to take apart.",
+      "answer": "Right now I'm a sophomore at UC Berkeley (Electrical Engineering and Computer Sciences). As a Workshop Lead at Hackers at Berkeley, I taught an intro Git workshop to 45 freshmen. That's most of me, in short.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.8,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 219
+      "voiceMatch": 0.82,
+      "queueReason": null,
+      "latencyMs": 94
     },
     {
       "student": "priya",
       "program": "Harborview Partners",
       "questionId": "q12",
       "questionType": "teamwork",
-      "answer": "My best team experience so far was at Bayside Library. At Bayside Library (I was a Tech Help Desk Assistant), I answered about 30 laptop and printer questions a week.",
+      "answer": "For a time I worked on a team to accomplish a goal, I'd pick Bayside Library. At Bayside Library, where I was a Tech Help Desk Assistant, I answered about 30 laptop and printer questions a week. I'd take the same approach on a new team.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.73,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 219
+      "voiceMatch": 0.81,
+      "queueReason": null,
+      "latencyMs": 94
     },
     {
       "student": "priya",
       "program": "Harborview Partners",
       "questionId": "q17",
       "questionType": "project",
-      "answer": "Here's the project I'm proudest of so far. At Professor Lin's Robotics Lab (I was an Undergraduate Researcher), I wrote Python scripts to clean sensor logs from 12 test runs. I wrote a small app that tells my roommates when the laundry machines in our building are free. Eleven people use it.",
+      "answer": "A project I'm proud of? My answer comes from Professor Lin's Robotics Lab. At Professor Lin's Robotics Lab, where I was an Undergraduate Researcher, I wrote Python scripts to clean sensor logs from 12 test runs. It started small and I kept going.",
       "hard": [],
-      "soft": [],
+      "soft": [
+        "sameness"
+      ],
       "unsupported": [],
-      "voiceMatch": 0.88,
-      "queueReason": null,
-      "latencyMs": 219
+      "voiceMatch": 0.86,
+      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
+      "latencyMs": 94
     },
     {
       "student": "priya",
       "program": "Harborview Partners",
       "questionId": "q22",
       "questionType": "anything_else",
-      "answer": "At Hackers at Berkeley, where I was a Workshop Lead, I wrote the starter repo used in 3 workshops. I wrote a small app that tells my roommates when the laundry machines in our building are free. Eleven people use it.",
+      "answer": "There's one thing the rest of my application may not show. As a Workshop Lead at Hackers at Berkeley, I wrote the starter repo used in 3 workshops. I wanted that to be somewhere in my application.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.8,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 219
+      "voiceMatch": 0.83,
+      "queueReason": null,
+      "latencyMs": 94
     },
     {
       "student": "priya",
@@ -762,7 +737,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "Whether you're authorized to work depends on your visa details, which Plug won't guess. Answer this yourself.",
-      "latencyMs": 219
+      "latencyMs": 94
     },
     {
       "student": "priya",
@@ -775,87 +750,85 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 219
+      "latencyMs": 94
     },
     {
       "student": "priya",
       "program": "Harborview Partners",
       "questionId": "q37",
       "questionType": "challenge",
-      "answer": "As an Undergraduate Researcher at Professor Lin's Robotics Lab, I presented results at the lab's weekly meeting.",
+      "answer": "For a time I worked under pressure, I'd pick Professor Lin's Robotics Lab. At Professor Lin's Robotics Lab, where I was an Undergraduate Researcher, I presented results at the lab's weekly meeting. I'd handle it faster now, and I'd handle it the same way.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.69,
+      "voiceMatch": 0.73,
       "queueReason": null,
-      "latencyMs": 219
+      "latencyMs": 94
     },
     {
       "student": "priya",
       "program": "Northwind Labs",
       "questionId": "q03",
       "questionType": "why_firm",
-      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I'd like to be in that room.",
+      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". I broke our family computer when I was twelve and fixed it with a forum post and a screwdriver. After that I kept taking things apart to see how they worked, and code was the cheapest thing to take apart. I'd like to spend the program learning how engineers there ship code and test it. The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I'd like to be in that room. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.63,
+      "voiceMatch": 0.83,
       "queueReason": null,
-      "latencyMs": 56
+      "latencyMs": 5
     },
     {
       "student": "priya",
       "program": "Northwind Labs",
       "questionId": "q08",
       "questionType": "about_you",
-      "answer": "I was also recognized for this: Cal Hacks 2025 Best Beginner Hack. The tools I know best are Python and Java.",
+      "answer": "Right now I'm a sophomore at UC Berkeley (Electrical Engineering and Computer Sciences). The tools I know best are Python and Java. I was also recognized for this: Cal Hacks 2025 Best Beginner Hack. That's most of me, in short.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.7,
+      "voiceMatch": 0.78,
       "queueReason": null,
-      "latencyMs": 56
+      "latencyMs": 5
     },
     {
       "student": "priya",
       "program": "Northwind Labs",
       "questionId": "q13",
       "questionType": "teamwork",
-      "answer": "One example from Hackers at Berkeley comes to mind. At Hackers at Berkeley, where I was a Workshop Lead, I taught an intro Git workshop to 45 freshmen.",
+      "answer": "Asked for a time I collaborated with people who had different views, I'd point to my work at Hackers at Berkeley. At Hackers at Berkeley, where I was a Workshop Lead, I taught an intro Git workshop to 45 freshmen. I'm studying Electrical Engineering and Computer Sciences at UC Berkeley. I liked the work more because we did it together.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.75,
+      "voiceMatch": 0.82,
       "queueReason": null,
-      "latencyMs": 56
+      "latencyMs": 5
     },
     {
       "student": "priya",
       "program": "Northwind Labs",
       "questionId": "q18",
       "questionType": "about_you",
-      "answer": "I'm a sophomore at UC Berkeley studying Electrical Engineering and Computer Sciences. I answered about 30 laptop and printer questions a week while I was a Tech Help Desk Assistant at Bayside Library. I wrote Python scripts to clean sensor logs from 12 test runs while I was an Undergraduate Researcher at Professor Lin's Robotics Lab. I wrote the starter repo used in 3 workshops while I was a Workshop Lead at Hackers at Berkeley.",
+      "answer": "I'm a sophomore at UC Berkeley studying Electrical Engineering and Computer Sciences. I wrote the starter repo used in 3 workshops while I was a Workshop Lead at Hackers at Berkeley. I'm happy to say more about either one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.69,
+      "voiceMatch": 0.8,
       "queueReason": null,
-      "latencyMs": 56
+      "latencyMs": 5
     },
     {
       "student": "priya",
       "program": "Northwind Labs",
       "questionId": "q23",
       "questionType": "anything_else",
-      "answer": "I was also recognized for this: Cal Hacks 2025 Best Beginner Hack. At Hackers at Berkeley (I was a Workshop Lead), I taught an intro Git workshop to 45 freshmen.",
+      "answer": "There's one thing the rest of my application may not show. One thing I'm proud of: Cal Hacks 2025 Best Beginner Hack. Thanks for reading this far.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.67,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 56
+      "voiceMatch": 0.74,
+      "queueReason": null,
+      "latencyMs": 5
     },
     {
       "student": "priya",
@@ -868,7 +841,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 56
+      "latencyMs": 5
     },
     {
       "student": "priya",
@@ -881,76 +854,72 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 56
+      "latencyMs": 5
     },
     {
       "student": "priya",
       "program": "Northwind Labs",
       "questionId": "q38",
       "questionType": "other",
-      "answer": "I ran the Git workshop for freshmen. The first time, half the room couldn't install Git, so I rewrote the setup guide and the next session started on time.",
+      "answer": "When I think of a time I used data to make a decision, I think of Professor Lin's Robotics Lab. I presented results at the lab's weekly meeting while I was an Undergraduate Researcher at Professor Lin's Robotics Lab. I ran the Git workshop for freshmen. The first time, half the room couldn't install Git, so I rewrote the setup guide and the next session started on time. I'd say the same thing in an interview.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.89,
+      "voiceMatch": 0.84,
       "queueReason": null,
-      "latencyMs": 56
+      "latencyMs": 5
     },
     {
       "student": "priya",
       "program": "Bluegate Asset Management",
       "questionId": "q04",
       "questionType": "why_role",
-      "answer": "I broke our family computer when I was twelve and fixed it with a forum post and a screwdriver. After that I kept taking things apart to see how they worked, and code was the cheapest thing to take apart. I've kept at it since then (mostly through school). I wrote a one-page printer guide that cut repeat questions in half while I was a Tech Help Desk Assistant at Bayside Library. The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I'm most curious about. In the Early Insight Week I want to learn how a portfolio team decides what to own.",
+      "answer": "I wrote a one-page printer guide that cut repeat questions in half while I was a Tech Help Desk Assistant at Bayside Library. The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I'm most curious about. The main thing I hope to learn there is how a portfolio team decides what to own.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.8,
+      "voiceMatch": 0.72,
       "queueReason": null,
-      "latencyMs": 189
+      "latencyMs": 4
     },
     {
       "student": "priya",
       "program": "Bluegate Asset Management",
       "questionId": "q09",
       "questionType": "leadership",
-      "answer": "I ran the Git workshop for freshmen. The first time, half the room couldn't install Git, so I rewrote the setup guide and the next session started on time.",
+      "answer": "I wrote a small app that tells my roommates when the laundry machines in our building are free. Eleven people use it. I'd want to lead something like that again, with more time to plan.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.89,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 189
+      "voiceMatch": 0.86,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "priya",
       "program": "Bluegate Asset Management",
       "questionId": "q14",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at Bayside Library. At Bayside Library (I was a Tech Help Desk Assistant), I wrote a one-page printer guide that cut repeat questions in half. The tools I know best are Python and Java.",
+      "answer": "For a problem I overcame, I'd point to my time at Bayside Library. At Bayside Library, where I was a Tech Help Desk Assistant, I wrote a one-page printer guide that cut repeat questions in half. It was a real problem, and I'm glad I was the one who fixed it.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.76,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 189
+      "voiceMatch": 0.74,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "priya",
       "program": "Bluegate Asset Management",
       "questionId": "q19",
       "questionType": "project",
-      "answer": "The project I'd point to first is one I did on my own time. At Hackers at Berkeley, where I was a Workshop Lead, I wrote the starter repo used in 3 workshops.",
+      "answer": "An analysis or research project I completed? My answer comes from Bayside Library. I answered about 30 laptop and printer questions a week while I was a Tech Help Desk Assistant at Bayside Library. It started small and I kept going.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.76,
+      "voiceMatch": 0.72,
       "queueReason": null,
-      "latencyMs": 189
+      "latencyMs": 4
     },
     {
       "student": "priya",
@@ -963,7 +932,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 189
+      "latencyMs": 4
     },
     {
       "student": "priya",
@@ -976,7 +945,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "This question asks about AI use. Plug never answers those, so it's yours to answer.",
-      "latencyMs": 189
+      "latencyMs": 4
     },
     {
       "student": "priya",
@@ -988,64 +957,62 @@
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0,
-      "queueReason": "Plug doesn't have your answer to this on file, so this one is yours to answer.",
-      "latencyMs": 189
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "priya",
       "program": "Bluegate Asset Management",
       "questionId": "q39",
       "questionType": "other",
-      "answer": "I wrote Python scripts to clean sensor logs from 12 test runs while I was an Undergraduate Researcher at Professor Lin's Robotics Lab. I taught an intro Git workshop to 45 freshmen while I was a Workshop Lead at Hackers at Berkeley.",
+      "answer": "For an accomplishment I'm proud of, I'd point to my time at Professor Lin's Robotics Lab. I wrote Python scripts to clean sensor logs from 12 test runs while I was an Undergraduate Researcher at Professor Lin's Robotics Lab. It's the example I'd pick if I could only give one.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.66,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 189
+      "voiceMatch": 0.77,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "priya",
       "program": "Meridian Data Co",
       "questionId": "q05",
       "questionType": "why_role",
-      "answer": "At Professor Lin's Robotics Lab (I was an Undergraduate Researcher), I presented results at the lab's weekly meeting. One thing I'm proud of: Cal Hacks 2025 Best Beginner Hack. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I'm most curious about. In the Data Science Summer Internship I want to learn how analysts there turn raw data into decisions.",
+      "answer": "I got here gradually. At Professor Lin's Robotics Lab (I was an Undergraduate Researcher), I presented results at the lab's weekly meeting. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I'm most curious about. I'd like to spend the program learning how analysts there turn raw data into decisions.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.74,
+      "voiceMatch": 0.79,
       "queueReason": null,
-      "latencyMs": 75
+      "latencyMs": 83
     },
     {
       "student": "priya",
       "program": "Meridian Data Co",
       "questionId": "q10",
       "questionType": "leadership",
-      "answer": "I broke our family computer when I was twelve and fixed it with a forum post and a screwdriver. After that I kept taking things apart to see how they worked, and code was the cheapest thing to take apart. As a Workshop Lead at Hackers at Berkeley, I taught an intro Git workshop to 45 freshmen.",
+      "answer": "My answer here starts at Hackers at Berkeley. As a Workshop Lead at Hackers at Berkeley, I taught an intro Git workshop to 45 freshmen. I broke our family computer when I was twelve and fixed it with a forum post and a screwdriver. After that I kept taking things apart to see how they worked, and code was the cheapest thing to take apart. I'd want to lead something like that again, with more time to plan.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.68,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 75
+      "voiceMatch": 0.87,
+      "queueReason": null,
+      "latencyMs": 83
     },
     {
       "student": "priya",
       "program": "Meridian Data Co",
       "questionId": "q15",
       "questionType": "challenge",
-      "answer": "I wrote a small app that tells my roommates when the laundry machines in our building are free. Eleven people use it.",
+      "answer": "I wrote a small app that tells my roommates when the laundry machines in our building are free. Eleven people use it. Looking back, the fix was simple once I saw it.",
       "hard": [],
-      "soft": [],
+      "soft": [
+        "sameness"
+      ],
       "unsupported": [],
-      "voiceMatch": 0.73,
-      "queueReason": null,
-      "latencyMs": 75
+      "voiceMatch": 0.74,
+      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
+      "latencyMs": 83
     },
     {
       "student": "priya",
@@ -1058,7 +1025,7 @@
       "unsupported": [],
       "voiceMatch": 0.79,
       "queueReason": null,
-      "latencyMs": 75
+      "latencyMs": 83
     },
     {
       "student": "priya",
@@ -1071,7 +1038,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 75
+      "latencyMs": 83
     },
     {
       "student": "priya",
@@ -1084,20 +1051,20 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 75
+      "latencyMs": 83
     },
     {
       "student": "priya",
       "program": "Meridian Data Co",
       "questionId": "q35",
       "questionType": "other",
-      "answer": "As a Tech Help Desk Assistant at Bayside Library, I answered about 30 laptop and printer questions a week.",
+      "answer": "When I think of a time I had to learn something new quickly, I think of Hackers at Berkeley. As a Workshop Lead at Hackers at Berkeley, I wrote the starter repo used in 3 workshops. That's the honest answer.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.61,
+      "voiceMatch": 0.88,
       "queueReason": null,
-      "latencyMs": 75
+      "latencyMs": 83
     },
     {
       "student": "priya",
@@ -1110,59 +1077,59 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 75
+      "latencyMs": 83
     },
     {
       "student": "marcus",
       "program": "Example Capital",
       "questionId": "q01",
       "questionType": "why_firm",
-      "answer": "At Berkeley Consulting Group, where I was a Project Associate, I sized the market for a campus food startup with a team of 4. I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". In the youth council I watched a good idea die because nobody could explain the numbers behind it. I want to be the person who can. What I want from the program is to learn how a deal team builds its numbers and checks them. I would like to see that up close.",
+      "answer": "At Berkeley Consulting Group, where I was a Project Associate, I sized the market for a campus food startup with a team of 4. The Sophomore Insight Program description says \"A two-day program for first and second year students\", and that is the reason I am applying. In the youth council I watched a good idea die because nobody could explain the numbers behind it. I want to be the person who can. I would like to spend the program learning how a deal team builds its numbers and checks them. That is the part I cannot get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.78,
+      "voiceMatch": 0.83,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "marcus",
       "program": "Example Capital",
       "questionId": "q06",
       "questionType": "why_role",
-      "answer": "Since then I have tried to get closer to the actual work. At Debate Society (I was a Novice Coach), I coached 8 new debaters through their first tournament. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I am most curious about.",
+      "answer": "I got here gradually. At Debate Society (I was a Novice Coach), I coached 8 new debaters through their first tournament. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I am most curious about. What I want from the program is to learn how a deal team builds its numbers and checks them.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.75,
+      "voiceMatch": 0.8,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "marcus",
       "program": "Example Capital",
       "questionId": "q11",
       "questionType": "leadership",
-      "answer": "I coached eight new debaters for their first tournament. Two of them broke to elimination rounds, which nobody expected, including them. As a Project Associate at Berkeley Consulting Group, I presented a pricing recommendation to the founders.",
+      "answer": "I coached eight new debaters for their first tournament. Two of them broke to elimination rounds, which nobody expected, including them. As a Project Associate at Berkeley Consulting Group, I presented a pricing recommendation to the founders. It is a small example, but it is an honest one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.84,
+      "voiceMatch": 0.87,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "marcus",
       "program": "Example Capital",
       "questionId": "q16",
       "questionType": "challenge",
-      "answer": "I surveyed 120 residents about bus routes while I was a Policy Intern at City of Oakland Youth Council.",
+      "answer": "I surveyed 120 residents about bus routes while I was a Policy Intern at City of Oakland Youth Council. I would handle it faster now, and I would handle it the same way.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.66,
+      "voiceMatch": 0.74,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "marcus",
@@ -1175,7 +1142,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "This asks about your background. Plug only uses what you've written about yourself, and there's nothing on file yet, so this one is yours to answer.",
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "marcus",
@@ -1188,7 +1155,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "Plug doesn't have your answer to this on file, so this one is yours to answer.",
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "marcus",
@@ -1201,91 +1168,87 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "marcus",
       "program": "Example Capital",
       "questionId": "q36",
       "questionType": "why_firm",
-      "answer": "I was also recognized for this: Model UN Outstanding Delegate (2024). At City of Oakland Youth Council (I was a Policy Intern), I drafted a two-page memo the council used in a June hearing.",
+      "answer": "I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". I drafted a two-page memo the council used in a June hearing while I was a Policy Intern at City of Oakland Youth Council. The main thing I hope to learn there is how a deal team builds its numbers and checks them. One thing I am proud of: Model UN Outstanding Delegate (2024). I would like to see that up close.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.71,
+      "voiceMatch": 0.73,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "marcus",
       "program": "Harborview Partners",
       "questionId": "q02",
       "questionType": "why_firm",
-      "answer": "The tools I know best are Excel and PowerPoint. One line in the Sophomore Consulting Fellowship posting stood out to me: \"The fellowship ends with a presentation to a client team in our Chicago office\". The bus route memo. It was two pages, and the council quoted one of my charts in the hearing. What I want from the program is to learn how a case team turns a messy client question into a plan. That is why I applied.",
+      "answer": "The tools I know best are Excel and PowerPoint. The Sophomore Consulting Fellowship description says \"The fellowship ends with a presentation to a client team in our Chicago office\", and that is the reason I am applying. The bus route memo. It was two pages, and the council quoted one of my charts in the hearing. I would like to spend the program learning how a case team turns a messy client question into a plan. That is the part I cannot get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0.88,
       "queueReason": null,
-      "latencyMs": 233
+      "latencyMs": 83
     },
     {
       "student": "marcus",
       "program": "Harborview Partners",
       "questionId": "q07",
       "questionType": "about_you",
-      "answer": "I am a sophomore at UC Berkeley studying Political Economy. As a Project Associate at Berkeley Consulting Group, I sized the market for a campus food startup with a team of 4. The bus route memo. It was two pages, and the council quoted one of my charts in the hearing.",
+      "answer": "Right now I am a sophomore at UC Berkeley (Political Economy). As a Project Associate at Berkeley Consulting Group, I sized the market for a campus food startup with a team of 4. That is most of me, in short.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.91,
+      "voiceMatch": 0.85,
       "queueReason": null,
-      "latencyMs": 233
+      "latencyMs": 83
     },
     {
       "student": "marcus",
       "program": "Harborview Partners",
       "questionId": "q12",
       "questionType": "teamwork",
-      "answer": "My best team experience so far was at Debate Society. At Debate Society (I was a Novice Coach), I coached 8 new debaters through their first tournament. At Berkeley Consulting Group (I was a Project Associate), I sized the market for a campus food startup with a team of 4.",
+      "answer": "Asked for a time I worked on a team to accomplish a goal, I would point to my work at Berkeley Consulting Group. At Berkeley Consulting Group (I was a Project Associate), I sized the market for a campus food startup with a team of 4. Most of what I know about working in a group started there.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.74,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 233
+      "voiceMatch": 0.7,
+      "queueReason": null,
+      "latencyMs": 83
     },
     {
       "student": "marcus",
       "program": "Harborview Partners",
       "questionId": "q17",
       "questionType": "project",
-      "answer": "The bus route memo. It was two pages, and the council quoted one of my charts in the hearing. At Berkeley Consulting Group, where I was a Project Associate, I presented a pricing recommendation to the founders.",
+      "answer": "A project I am proud of? My answer comes from Berkeley Consulting Group. At Berkeley Consulting Group, where I was a Project Associate, I presented a pricing recommendation to the founders. It started small and I kept going.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.91,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 233
+      "voiceMatch": 0.9,
+      "queueReason": null,
+      "latencyMs": 83
     },
     {
       "student": "marcus",
       "program": "Harborview Partners",
       "questionId": "q22",
       "questionType": "anything_else",
-      "answer": "The bus route memo. It was two pages, and the council quoted one of my charts in the hearing. In the youth council I watched a good idea die because nobody could explain the numbers behind it. I want to be the person who can.",
+      "answer": "One more thing I would add. The bus route memo. It was two pages, and the council quoted one of my charts in the hearing. Thanks for reading this far.",
       "hard": [],
       "soft": [
         "sameness"
       ],
       "unsupported": [],
-      "voiceMatch": 0.95,
+      "voiceMatch": 0.85,
       "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 233
+      "latencyMs": 83
     },
     {
       "student": "marcus",
@@ -1298,7 +1261,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 233
+      "latencyMs": 83
     },
     {
       "student": "marcus",
@@ -1311,89 +1274,85 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 233
+      "latencyMs": 83
     },
     {
       "student": "marcus",
       "program": "Harborview Partners",
       "questionId": "q37",
       "questionType": "challenge",
-      "answer": "Here's one problem I had to fix at City of Oakland Youth Council. At City of Oakland Youth Council, where I was a Policy Intern, I drafted a two-page memo the council used in a June hearing. I was also recognized for this: Model UN Outstanding Delegate (2024).",
+      "answer": "When I think of a time I worked under pressure, I think of City of Oakland Youth Council. As a Policy Intern at City of Oakland Youth Council, I drafted a two-page memo the council used in a June hearing. It was a real problem, and I am glad I was the one who fixed it.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.6,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 233
+      "voiceMatch": 0.68,
+      "queueReason": null,
+      "latencyMs": 83
     },
     {
       "student": "marcus",
       "program": "Northwind Labs",
       "questionId": "q03",
       "questionType": "why_firm",
-      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I would like to be in that room.",
+      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". In the youth council I watched a good idea die because nobody could explain the numbers behind it. I want to be the person who can. I would like to spend the program learning how engineers there ship code and test it. The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I would like to be in that room. That is the part I cannot get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.66,
+      "voiceMatch": 0.82,
       "queueReason": null,
-      "latencyMs": 108
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Northwind Labs",
       "questionId": "q08",
       "questionType": "about_you",
-      "answer": "I am a sophomore at UC Berkeley studying Political Economy; the tools I know best are Excel and PowerPoint. At City of Oakland Youth Council, where I was a Policy Intern, I surveyed 120 residents about bus routes. I coached eight new debaters for their first tournament. Two of them broke to elimination rounds, which nobody expected, including them.",
+      "answer": "Right now I am a sophomore at UC Berkeley (Political Economy). At City of Oakland Youth Council, where I was a Policy Intern, I surveyed 120 residents about bus routes. That is most of me, in short.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.78,
+      "voiceMatch": 0.84,
       "queueReason": null,
-      "latencyMs": 108
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Northwind Labs",
       "questionId": "q13",
       "questionType": "teamwork",
-      "answer": "My best team experience so far was at UC Berkeley. I am studying Political Economy at UC Berkeley.",
+      "answer": "I coached eight new debaters for their first tournament. Two of them broke to elimination rounds, which nobody expected, including them. I am studying Political Economy at UC Berkeley. I liked the work more because we did it together.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.85,
+      "voiceMatch": 0.89,
       "queueReason": null,
-      "latencyMs": 108
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Northwind Labs",
       "questionId": "q18",
       "questionType": "about_you",
-      "answer": "I am a sophomore at UC Berkeley studying Political Economy. I coached 8 new debaters through their first tournament while I was a Novice Coach at Debate Society. I presented a pricing recommendation to the founders while I was a Project Associate at Berkeley Consulting Group. I was also recognized for this: Model UN Outstanding Delegate (2024).",
+      "answer": "I am a sophomore at UC Berkeley studying Political Economy. I coached 8 new debaters through their first tournament while I was a Novice Coach at Debate Society. I was also recognized for this: Model UN Outstanding Delegate (2024). I am happy to say more about either one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.73,
+      "voiceMatch": 0.81,
       "queueReason": null,
-      "latencyMs": 108
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Northwind Labs",
       "questionId": "q23",
       "questionType": "anything_else",
-      "answer": "I sized the market for a campus food startup with a team of 4 while I was a Project Associate at Berkeley Consulting Group. One thing I am proud of: Model UN Outstanding Delegate (2024).",
+      "answer": "Here's something I did not get to say elsewhere. One thing I am proud of: Model UN Outstanding Delegate (2024). I wanted that to be somewhere in my application.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.67,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 108
+      "voiceMatch": 0.73,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "marcus",
@@ -1406,7 +1365,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 108
+      "latencyMs": 4
     },
     {
       "student": "marcus",
@@ -1419,76 +1378,72 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 108
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Northwind Labs",
       "questionId": "q38",
       "questionType": "other",
-      "answer": "I drafted a two-page memo the council used in a June hearing while I was a Policy Intern at City of Oakland Youth Council. The bus route memo. It was two pages, and the council quoted one of my charts in the hearing.",
+      "answer": "For a time I used data to make a decision, I would pick City of Oakland Youth Council. At City of Oakland Youth Council, where I was a Policy Intern, I drafted a two-page memo the council used in a June hearing. It is the example I would pick if I could only give one.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.88,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 108
+      "voiceMatch": 0.71,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Bluegate Asset Management",
       "questionId": "q04",
       "questionType": "why_role",
-      "answer": "I have kept at it since then (mostly through school). The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I am most curious about. In the Early Insight Week I want to learn how a portfolio team decides what to own.",
+      "answer": "In the youth council I watched a good idea die because nobody could explain the numbers behind it. I want to be the person who can. Since then I have tried to get closer to the actual work. The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I am most curious about. The main thing I hope to learn there is how a portfolio team decides what to own.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.79,
+      "voiceMatch": 0.85,
       "queueReason": null,
-      "latencyMs": 111
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Bluegate Asset Management",
       "questionId": "q09",
       "questionType": "leadership",
-      "answer": "Most of what I know about leading people comes from Berkeley Consulting Group. At Berkeley Consulting Group (I was a Project Associate), I sized the market for a campus food startup with a team of 4. I coached eight new debaters for their first tournament. Two of them broke to elimination rounds, which nobody expected, including them.",
+      "answer": "At Berkeley Consulting Group, where I was a Project Associate, I sized the market for a campus food startup with a team of 4. I would want to lead something like that again, with more time to plan.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.84,
+      "voiceMatch": 0.69,
       "queueReason": null,
-      "latencyMs": 111
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Bluegate Asset Management",
       "questionId": "q14",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at City of Oakland Youth Council. At City of Oakland Youth Council (I was a Policy Intern), I surveyed 120 residents about bus routes. I coached eight new debaters for their first tournament. Two of them broke to elimination rounds, which nobody expected, including them.",
+      "answer": "A problem I overcame? My answer comes from City of Oakland Youth Council. As a Policy Intern at City of Oakland Youth Council, I surveyed 120 residents about bus routes. I still use what I figured out that week.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.84,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 111
+      "voiceMatch": 0.92,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Bluegate Asset Management",
       "questionId": "q19",
       "questionType": "project",
-      "answer": "The project I would point to first is one I did on my own time. The tools I know best are Excel and PowerPoint.",
+      "answer": "The tools I know best are Excel and PowerPoint. It started small and I kept going.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.82,
+      "voiceMatch": 0.8,
       "queueReason": null,
-      "latencyMs": 111
+      "latencyMs": 4
     },
     {
       "student": "marcus",
@@ -1501,7 +1456,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 111
+      "latencyMs": 4
     },
     {
       "student": "marcus",
@@ -1514,7 +1469,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "This question asks about AI use. Plug never answers those, so it's yours to answer.",
-      "latencyMs": 111
+      "latencyMs": 4
     },
     {
       "student": "marcus",
@@ -1526,64 +1481,60 @@
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0,
-      "queueReason": "Plug doesn't have your answer to this on file, so this one is yours to answer.",
-      "latencyMs": 111
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Bluegate Asset Management",
       "questionId": "q39",
       "questionType": "other",
-      "answer": "I presented a pricing recommendation to the founders while I was a Project Associate at Berkeley Consulting Group. I was also recognized for this: Model UN Outstanding Delegate (2024).",
+      "answer": "For an accomplishment I am proud of, I would point to my time at Berkeley Consulting Group. I presented a pricing recommendation to the founders while I was a Project Associate at Berkeley Consulting Group. It is the example I would pick if I could only give one.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.67,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 111
+      "voiceMatch": 0.75,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "marcus",
       "program": "Meridian Data Co",
       "questionId": "q05",
       "questionType": "why_role",
-      "answer": "Since then I have tried to get closer to the actual work. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I am most curious about. In the Data Science Summer Internship I want to learn how analysts there turn raw data into decisions.",
+      "answer": "I got here gradually; the bus route memo. It was two pages, and the council quoted one of my charts in the hearing. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I am most curious about. I would like to spend the program learning how analysts there turn raw data into decisions.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.76,
+      "voiceMatch": 0.81,
       "queueReason": null,
-      "latencyMs": 115
+      "latencyMs": 2
     },
     {
       "student": "marcus",
       "program": "Meridian Data Co",
       "questionId": "q10",
       "questionType": "leadership",
-      "answer": "In the youth council I watched a good idea die because nobody could explain the numbers behind it. I want to be the person who can.",
+      "answer": "My answer here starts at Debate Society. As a Novice Coach at Debate Society, I coached 8 new debaters through their first tournament. I would want to lead something like that again, with more time to plan.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.89,
+      "voiceMatch": 0.91,
       "queueReason": null,
-      "latencyMs": 115
+      "latencyMs": 2
     },
     {
       "student": "marcus",
       "program": "Meridian Data Co",
       "questionId": "q15",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at Berkeley Consulting Group. At Berkeley Consulting Group (I was a Project Associate), I sized the market for a campus food startup with a team of 4. I am studying Political Economy at UC Berkeley.",
+      "answer": "I am studying Political Economy at UC Berkeley. Looking back, the fix was simple once I saw it.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.81,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 115
+      "voiceMatch": 0.84,
+      "queueReason": null,
+      "latencyMs": 2
     },
     {
       "student": "marcus",
@@ -1596,7 +1547,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "This asks about your background. Plug only uses what you've written about yourself, and there's nothing on file yet, so this one is yours to answer.",
-      "latencyMs": 115
+      "latencyMs": 2
     },
     {
       "student": "marcus",
@@ -1609,7 +1560,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 115
+      "latencyMs": 2
     },
     {
       "student": "marcus",
@@ -1622,22 +1573,20 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 115
+      "latencyMs": 2
     },
     {
       "student": "marcus",
       "program": "Meridian Data Co",
       "questionId": "q35",
       "questionType": "other",
-      "answer": "I coached eight new debaters for their first tournament. Two of them broke to elimination rounds, which nobody expected, including them. As a Policy Intern at City of Oakland Youth Council, I surveyed 120 residents about bus routes.",
+      "answer": "I coached eight new debaters for their first tournament. Two of them broke to elimination rounds, which nobody expected, including them. That is the honest answer.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.86,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 115
+      "voiceMatch": 0.88,
+      "queueReason": null,
+      "latencyMs": 2
     },
     {
       "student": "marcus",
@@ -1650,59 +1599,59 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 115
+      "latencyMs": 2
     },
     {
       "student": "elena",
       "program": "Example Capital",
       "questionId": "q01",
       "questionType": "why_firm",
-      "answer": "At Women in Finance at Berkeley, where I was a First-Year Representative, I organised a resume night for 25 first-years. I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". My mum kept our family savings in a tin until I was fifteen. When I showed her an index fund she didn't trust it, so I spent a summer learning enough to explain it properly. What I want from the program is to learn how a deal team builds its numbers and checks them. I'd like to see that up close.",
+      "answer": "At Women in Finance at Berkeley, where I was a First-Year Representative, I organised a resume night for 25 first-years. The Sophomore Insight Program description says \"A two-day program for first and second year students\", and that's the reason I'm applying. My mum kept our family savings in a tin until I was fifteen. When I showed her an index fund she didn't trust it, so I spent a summer learning enough to explain it properly. I'd like to spend the program learning how a deal team builds its numbers and checks them. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0.91,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Example Capital",
       "questionId": "q06",
       "questionType": "why_role",
-      "answer": "I organised the first-year resume night for the women in finance club. We had 25 people and ran out of pizza by seven, which I now plan for. Since then I've tried to get closer to the actual work. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I'm most curious about.",
+      "answer": "I got here gradually. I organised the first-year resume night for the women in finance club. We had 25 people and ran out of pizza by seven, which I now plan for. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I'm most curious about. What I want from the program is to learn how a deal team builds its numbers and checks them.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.95,
+      "voiceMatch": 0.97,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Example Capital",
       "questionId": "q11",
       "questionType": "leadership",
-      "answer": "As a Counter Staff at Rosa's Bakery, I opened the shop on Saturdays for two years.",
+      "answer": "As a Counter Staff at Rosa's Bakery, I opened the shop on Saturdays for two years. It's a small example, but it's an honest one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.87,
+      "voiceMatch": 0.88,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Example Capital",
       "questionId": "q16",
       "questionType": "challenge",
-      "answer": "I tracked flour and sugar orders in a shared spreadsheet while I was a Counter Staff at Rosa's Bakery.",
+      "answer": "I tracked flour and sugar orders in a shared spreadsheet while I was a Counter Staff at Rosa's Bakery. I'd handle it faster now, and I'd handle it the same way.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.77,
+      "voiceMatch": 0.89,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "elena",
@@ -1715,7 +1664,7 @@
       "unsupported": [],
       "voiceMatch": 0.71,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "elena",
@@ -1728,7 +1677,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "Plug doesn't have your answer to this on file, so this one is yours to answer.",
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "elena",
@@ -1741,89 +1690,85 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Example Capital",
       "questionId": "q36",
       "questionType": "why_firm",
-      "answer": "I was also recognized for this: School Maths Prize (2025). Convincing my mum to open a brokerage account. She checks it more than I do.",
+      "answer": "I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". I was also recognized for this: School Maths Prize (2025). Convincing my mum to open a brokerage account. She checks it more than I do. The main thing I hope to learn there is how a deal team builds its numbers and checks them. I'd like to see that up close.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.58,
+      "voiceMatch": 0.79,
       "queueReason": null,
-      "latencyMs": 2
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Harborview Partners",
       "questionId": "q02",
       "questionType": "why_firm",
-      "answer": "The tools I know best are Excel and Spanish. One line in the Sophomore Consulting Fellowship posting stood out to me: \"The fellowship ends with a presentation to a client team in our Chicago office\". What I want from the program is to learn how a case team turns a messy client question into a plan. The posting also says \"Fellows spend ten weeks on two client cases with a small team\", and I'd like to be in that room. I'm studying Business Administration at UC Berkeley.",
+      "answer": "The tools I know best are Excel and Spanish. The Sophomore Consulting Fellowship description says \"The fellowship ends with a presentation to a client team in our Chicago office\", and that's the reason I'm applying. I'd like to spend the program learning how a case team turns a messy client question into a plan. The posting also says \"Fellows spend ten weeks on two client cases with a small team\", and I'd like to be in that room. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.87,
+      "voiceMatch": 0.91,
       "queueReason": null,
-      "latencyMs": 133
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Harborview Partners",
       "questionId": "q07",
       "questionType": "about_you",
-      "answer": "I'm a freshman at UC Berkeley studying Business Administration. As a First-Year Representative at Women in Finance at Berkeley, I organised a resume night for 25 first-years. My mum kept our family savings in a tin until I was fifteen. When I showed her an index fund she didn't trust it, so I spent a summer learning enough to explain it properly.",
+      "answer": "Right now I'm a freshman at UC Berkeley (Business Administration). As a First-Year Representative at Women in Finance at Berkeley, I organised a resume night for 25 first-years. That's most of me, in short.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.92,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 133
+      "voiceMatch": 0.85,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Harborview Partners",
       "questionId": "q12",
       "questionType": "teamwork",
-      "answer": "My best team experience so far was at Rosa's Bakery. At Rosa's Bakery (I was a Counter Staff), I opened the shop on Saturdays for two years.",
+      "answer": "At Rosa's Bakery (I was a Counter Staff), I opened the shop on Saturdays for two years. Most of what I know about working in a group started there.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.92,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 133
+      "voiceMatch": 0.89,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Harborview Partners",
       "questionId": "q17",
       "questionType": "project",
-      "answer": "Convincing my mum to open a brokerage account. She checks it more than I do. At Women in Finance at Berkeley, where I was a First-Year Representative, I wrote the club's weekly markets email.",
+      "answer": "A project I'm proud of? My answer comes from Women in Finance at Berkeley. At Women in Finance at Berkeley, where I was a First-Year Representative, I wrote the club's weekly markets email. It started small and I kept going.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.92,
+      "voiceMatch": 0.91,
       "queueReason": null,
-      "latencyMs": 133
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Harborview Partners",
       "questionId": "q22",
       "questionType": "anything_else",
-      "answer": "One more thing I'd add: as a Counter Staff at Rosa's Bakery, I tracked flour and sugar orders in a shared spreadsheet. Convincing my mum to open a brokerage account. She checks it more than I do.",
+      "answer": "There's one thing the rest of my application may not show. As a Counter Staff at Rosa's Bakery, I tracked flour and sugar orders in a shared spreadsheet. I wanted that to be somewhere in my application.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.92,
+      "voiceMatch": 0.89,
       "queueReason": null,
-      "latencyMs": 133
+      "latencyMs": 3
     },
     {
       "student": "elena",
@@ -1836,7 +1781,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 133
+      "latencyMs": 3
     },
     {
       "student": "elena",
@@ -1849,87 +1794,85 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 133
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Harborview Partners",
       "questionId": "q37",
       "questionType": "challenge",
-      "answer": "Here's one problem I had to fix. One thing I'm proud of: School Maths Prize (2025).",
+      "answer": "My mum kept our family savings in a tin until I was fifteen. When I showed her an index fund she didn't trust it, so I spent a summer learning enough to explain it properly. I'd handle it faster now, and I'd handle it the same way.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.7,
+      "voiceMatch": 0.92,
       "queueReason": null,
-      "latencyMs": 133
+      "latencyMs": 3
     },
     {
       "student": "elena",
       "program": "Northwind Labs",
       "questionId": "q03",
       "questionType": "why_firm",
-      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I'd like to be in that room. That's why I applied.",
+      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". As a First-Year Representative at Women in Finance at Berkeley, I organised a resume night for 25 first-years. I'd like to spend the program learning how engineers there ship code and test it. The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I'd like to be in that room. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.82,
+      "voiceMatch": 0.88,
       "queueReason": null,
-      "latencyMs": 97
+      "latencyMs": 4
     },
     {
       "student": "elena",
       "program": "Northwind Labs",
       "questionId": "q08",
       "questionType": "about_you",
-      "answer": "I'm a freshman at UC Berkeley studying Business Administration. The tools I know best are Excel and Spanish. I was also recognized for this: School Maths Prize (2025).",
+      "answer": "I'm a freshman at UC Berkeley studying Business Administration. One thing I'm proud of: School Maths Prize (2025). Those are the two parts of my life I'd start with.",
       "hard": [],
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0.77,
       "queueReason": null,
-      "latencyMs": 97
+      "latencyMs": 4
     },
     {
       "student": "elena",
       "program": "Northwind Labs",
       "questionId": "q13",
       "questionType": "teamwork",
-      "answer": "One example from Rosa's Bakery comes to mind. At Rosa's Bakery, where I was a Counter Staff, I tracked flour and sugar orders in a shared spreadsheet.",
+      "answer": "Asked for a time I collaborated with people who had different views, I'd point to my work at Rosa's Bakery. At Rosa's Bakery, where I was a Counter Staff, I tracked flour and sugar orders in a shared spreadsheet. I liked the work more because we did it together.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.94,
+      "voiceMatch": 0.89,
       "queueReason": null,
-      "latencyMs": 97
+      "latencyMs": 4
     },
     {
       "student": "elena",
       "program": "Northwind Labs",
       "questionId": "q18",
       "questionType": "about_you",
-      "answer": "I organised the first-year resume night for the women in finance club. We had 25 people and ran out of pizza by seven, which I now plan for.",
+      "answer": "I'm a freshman at UC Berkeley studying Business Administration. I organised the first-year resume night for the women in finance club. We had 25 people and ran out of pizza by seven, which I now plan for. I'm happy to say more about either one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.77,
+      "voiceMatch": 0.89,
       "queueReason": null,
-      "latencyMs": 97
+      "latencyMs": 4
     },
     {
       "student": "elena",
       "program": "Northwind Labs",
       "questionId": "q23",
       "questionType": "anything_else",
-      "answer": "I was also recognized for this: School Maths Prize (2025). At Women in Finance at Berkeley (I was a First-Year Representative), I organised a resume night for 25 first-years.",
+      "answer": "There's one thing the rest of my application may not show. I was also recognized for this: School Maths Prize (2025). Thanks for reading this far.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.65,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 97
+      "voiceMatch": 0.72,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "elena",
@@ -1942,7 +1885,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 97
+      "latencyMs": 4
     },
     {
       "student": "elena",
@@ -1955,78 +1898,72 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 97
+      "latencyMs": 4
     },
     {
       "student": "elena",
       "program": "Northwind Labs",
       "questionId": "q38",
       "questionType": "other",
-      "answer": "Convincing my mum to open a brokerage account. She checks it more than I do. I organised a resume night for 25 first-years while I was a First-Year Representative at Women in Finance at Berkeley.",
+      "answer": "When I think of a time I used data to make a decision, I think of Women in Finance at Berkeley. I organised a resume night for 25 first-years while I was a First-Year Representative at Women in Finance at Berkeley. Convincing my mum to open a brokerage account. She checks it more than I do. I'd say the same thing in an interview.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.73,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 97
+      "voiceMatch": 0.93,
+      "queueReason": null,
+      "latencyMs": 4
     },
     {
       "student": "elena",
       "program": "Bluegate Asset Management",
       "questionId": "q04",
       "questionType": "why_role",
-      "answer": "My mum kept our family savings in a tin until I was fifteen. When I showed her an index fund she didn't trust it, so I spent a summer learning enough to explain it properly. I've kept at it since then (mostly through school). The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I'm most curious about. In the Early Insight Week I want to learn how a portfolio team decides what to own.",
+      "answer": "I wrote the club's weekly markets email while I was a First-Year Representative at Women in Finance at Berkeley. The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I'm most curious about. The main thing I hope to learn there is how a portfolio team decides what to own.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.93,
+      "voiceMatch": 0.75,
       "queueReason": null,
-      "latencyMs": 134
+      "latencyMs": 8
     },
     {
       "student": "elena",
       "program": "Bluegate Asset Management",
       "questionId": "q09",
       "questionType": "leadership",
-      "answer": "I organised the first-year resume night for the women in finance club. We had 25 people and ran out of pizza by seven, which I now plan for. At Women in Finance at Berkeley, where I was a First-Year Representative, I organised a resume night for 25 first-years.",
+      "answer": "For a time I led a team, I'd pick Women in Finance at Berkeley. At Women in Finance at Berkeley, where I was a First-Year Representative, I organised a resume night for 25 first-years. I'd want to lead something like that again, with more time to plan.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.72,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 134
+      "voiceMatch": 0.86,
+      "queueReason": null,
+      "latencyMs": 8
     },
     {
       "student": "elena",
       "program": "Bluegate Asset Management",
       "questionId": "q14",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at Rosa's Bakery. At Rosa's Bakery (I was a Counter Staff), I tracked flour and sugar orders in a shared spreadsheet. I organised the first-year resume night for the women in finance club. We had 25 people and ran out of pizza by seven, which I now plan for.",
+      "answer": "A problem I overcame? My answer comes from Rosa's Bakery. I tracked flour and sugar orders in a shared spreadsheet while I was a Counter Staff at Rosa's Bakery. Looking back, the fix was simple once I saw it.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.94,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 134
+      "voiceMatch": 0.9,
+      "queueReason": null,
+      "latencyMs": 8
     },
     {
       "student": "elena",
       "program": "Bluegate Asset Management",
       "questionId": "q19",
       "questionType": "project",
-      "answer": "The project I'd point to first is one I did on my own time. The tools I know best are Excel and Spanish. I opened the shop on Saturdays for two years while I was a Counter Staff at Rosa's Bakery.",
+      "answer": "An analysis or research project I completed? My answer comes from Rosa's Bakery. I opened the shop on Saturdays for two years while I was a Counter Staff at Rosa's Bakery. The tools I know best are Excel and Spanish. It started small and I kept going.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.88,
+      "voiceMatch": 0.87,
       "queueReason": null,
-      "latencyMs": 134
+      "latencyMs": 8
     },
     {
       "student": "elena",
@@ -2039,7 +1976,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "You set your GPA to never share. Answer this yourself if you want to include it.",
-      "latencyMs": 134
+      "latencyMs": 8
     },
     {
       "student": "elena",
@@ -2052,7 +1989,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "This question asks about AI use. Plug never answers those, so it's yours to answer.",
-      "latencyMs": 134
+      "latencyMs": 8
     },
     {
       "student": "elena",
@@ -2064,62 +2001,62 @@
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0,
-      "queueReason": "Plug doesn't have your answer to this on file, so this one is yours to answer.",
-      "latencyMs": 134
+      "queueReason": null,
+      "latencyMs": 8
     },
     {
       "student": "elena",
       "program": "Bluegate Asset Management",
       "questionId": "q39",
       "questionType": "other",
-      "answer": "One thing I'm proud of: School Maths Prize (2025). I'm studying Business Administration at UC Berkeley.",
+      "answer": "For an accomplishment I'm proud of, here's what I'd point to. I'm studying Business Administration at UC Berkeley. It's the example I'd pick if I could only give one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.71,
+      "voiceMatch": 0.82,
       "queueReason": null,
-      "latencyMs": 134
+      "latencyMs": 8
     },
     {
       "student": "elena",
       "program": "Meridian Data Co",
       "questionId": "q05",
       "questionType": "why_role",
-      "answer": "Since then I've tried to get closer to the actual work. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I'm most curious about. In the Data Science Summer Internship I want to learn how analysts there turn raw data into decisions.",
+      "answer": "I got here gradually. I organised the first-year resume night for the women in finance club. We had 25 people and ran out of pizza by seven, which I now plan for. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I'm most curious about. I'd like to spend the program learning how analysts there turn raw data into decisions.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.85,
+      "voiceMatch": 0.92,
       "queueReason": null,
-      "latencyMs": 118
+      "latencyMs": 80
     },
     {
       "student": "elena",
       "program": "Meridian Data Co",
       "questionId": "q10",
       "questionType": "leadership",
-      "answer": "Most of what I know about leading people comes from Women in Finance at Berkeley. At Women in Finance at Berkeley (I was a First-Year Representative), I wrote the club's weekly markets email.",
+      "answer": "My mum kept our family savings in a tin until I was fifteen. When I showed her an index fund she didn't trust it, so I spent a summer learning enough to explain it properly. I'd want to lead something like that again, with more time to plan.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.83,
+      "voiceMatch": 0.94,
       "queueReason": null,
-      "latencyMs": 118
+      "latencyMs": 80
     },
     {
       "student": "elena",
       "program": "Meridian Data Co",
       "questionId": "q15",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at Women in Finance at Berkeley. At Women in Finance at Berkeley (I was a First-Year Representative), I organised a resume night for 25 first-years. My mum kept our family savings in a tin until I was fifteen. When I showed her an index fund she didn't trust it, so I spent a summer learning enough to explain it properly.",
+      "answer": "At Women in Finance at Berkeley (I was a First-Year Representative), I organised a resume night for 25 first-years. Looking back, the fix was simple once I saw it.",
       "hard": [],
       "soft": [
         "sameness"
       ],
       "unsupported": [],
-      "voiceMatch": 0.89,
+      "voiceMatch": 0.69,
       "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 118
+      "latencyMs": 80
     },
     {
       "student": "elena",
@@ -2132,7 +2069,7 @@
       "unsupported": [],
       "voiceMatch": 0.71,
       "queueReason": null,
-      "latencyMs": 118
+      "latencyMs": 80
     },
     {
       "student": "elena",
@@ -2145,7 +2082,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 118
+      "latencyMs": 80
     },
     {
       "student": "elena",
@@ -2158,22 +2095,20 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 118
+      "latencyMs": 80
     },
     {
       "student": "elena",
       "program": "Meridian Data Co",
       "questionId": "q35",
       "questionType": "other",
-      "answer": "As a Counter Staff at Rosa's Bakery, I opened the shop on Saturdays for two years. The tools I know best are Excel and Spanish.",
+      "answer": "When I think of a time I had to learn something new quickly, I think of Rosa's Bakery. As a Counter Staff at Rosa's Bakery, I opened the shop on Saturdays for two years. That's the honest answer.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.92,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 118
+      "voiceMatch": 0.95,
+      "queueReason": null,
+      "latencyMs": 80
     },
     {
       "student": "elena",
@@ -2186,18 +2121,18 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 118
+      "latencyMs": 80
     },
     {
       "student": "sam",
       "program": "Example Capital",
       "questionId": "q01",
       "questionType": "why_firm",
-      "answer": "At Campus Recreation, where I was a Data Assistant, I built a weekly gym attendance dashboard in Tableau. I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week. What I want from the program is to learn how a deal team builds its numbers and checks them. I'd like to see that up close.",
+      "answer": "At Campus Recreation, where I was a Data Assistant, I built a weekly gym attendance dashboard in Tableau. The Sophomore Insight Program description says \"A two-day program for first and second year students\", and that's the reason I'm applying. I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week. I'd like to spend the program learning how a deal team builds its numbers and checks them. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.82,
+      "voiceMatch": 0.86,
       "queueReason": null,
       "latencyMs": 2
     },
@@ -2206,11 +2141,11 @@
       "program": "Example Capital",
       "questionId": "q06",
       "questionType": "why_role",
-      "answer": "Since then I've tried to get closer to the actual work. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I'm most curious about.",
+      "answer": "I got here gradually. I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code. The Sophomore Insight Program posting mentions \"A two-day program for first and second year students\", which is the part I'm most curious about. What I want from the program is to learn how a deal team builds its numbers and checks them.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.82,
+      "voiceMatch": 0.87,
       "queueReason": null,
       "latencyMs": 2
     },
@@ -2219,11 +2154,11 @@
       "program": "Example Capital",
       "questionId": "q11",
       "questionType": "leadership",
-      "answer": "I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code. As an Events Chair at Statistics Undergraduate Association, I ran 6 R workshops with about 20 students each.",
+      "answer": "As an Events Chair at Statistics Undergraduate Association, I ran 6 R workshops with about 20 students each. It's a small example, but it's an honest one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.67,
+      "voiceMatch": 0.83,
       "queueReason": null,
       "latencyMs": 2
     },
@@ -2232,12 +2167,12 @@
       "program": "Example Capital",
       "questionId": "q16",
       "questionType": "challenge",
-      "answer": "At Campus Recreation, where I was a Data Assistant, one thing I worked on: found that Tuesday classes were half empty, so the schedule moved two of them.",
+      "answer": "At Campus Recreation, where I was a Data Assistant, one thing I worked on: found that Tuesday classes were half empty, so the schedule moved two of them. I'd handle it faster now, and I'd handle it the same way.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.29,
-      "queueReason": "This doesn't sound enough like you yet (voice match 0.29).",
+      "voiceMatch": 0.61,
+      "queueReason": null,
       "latencyMs": 2
     },
     {
@@ -2284,11 +2219,11 @@
       "program": "Example Capital",
       "questionId": "q36",
       "questionType": "why_firm",
-      "answer": "The tools I know best are R and Python. The gym dashboard. Two classes moved because of it.",
+      "answer": "I read the posting for the Sophomore Insight Program at Example Capital twice, and this line is what got me: \"A two-day program for first and second year students\". The tools I know best are R and Python. The gym dashboard. Two classes moved because of it. The main thing I hope to learn there is how a deal team builds its numbers and checks them. I'd like to see that up close.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.67,
+      "voiceMatch": 0.84,
       "queueReason": null,
       "latencyMs": 2
     },
@@ -2297,71 +2232,65 @@
       "program": "Harborview Partners",
       "questionId": "q02",
       "questionType": "why_firm",
-      "answer": "I'm studying Statistics at UC Berkeley. One line in the Sophomore Consulting Fellowship posting stood out to me: \"The fellowship ends with a presentation to a client team in our Chicago office\". What I want from the program is to learn how a case team turns a messy client question into a plan. The posting also says \"Fellows spend ten weeks on two client cases with a small team\", and I'd like to be in that room. That's why I applied.",
+      "answer": "I'm studying Statistics at UC Berkeley. The Sophomore Consulting Fellowship description says \"The fellowship ends with a presentation to a client team in our Chicago office\", and that's the reason I'm applying. I'd like to spend the program learning how a case team turns a messy client question into a plan. The posting also says \"Fellows spend ten weeks on two client cases with a small team\", and I'd like to be in that room. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0.82,
       "queueReason": null,
-      "latencyMs": 193
+      "latencyMs": 5
     },
     {
       "student": "sam",
       "program": "Harborview Partners",
       "questionId": "q07",
       "questionType": "about_you",
-      "answer": "I'm a junior at UC Berkeley studying Statistics. As a Data Assistant at Campus Recreation, I built a weekly gym attendance dashboard in Tableau. The gym dashboard. Two classes moved because of it.",
+      "answer": "Right now I'm a junior at UC Berkeley (Statistics). As a Data Assistant at Campus Recreation, I built a weekly gym attendance dashboard in Tableau. That's most of me, in short.",
       "hard": [],
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0.89,
       "queueReason": null,
-      "latencyMs": 193
+      "latencyMs": 5
     },
     {
       "student": "sam",
       "program": "Harborview Partners",
       "questionId": "q12",
       "questionType": "teamwork",
-      "answer": "My best team experience so far was at Statistics Undergraduate Association. At Statistics Undergraduate Association (I was an Events Chair), I ran 6 R workshops with about 20 students each.",
+      "answer": "For a time I worked on a team to accomplish a goal, I'd pick Statistics Undergraduate Association. At Statistics Undergraduate Association, where I was an Events Chair, I ran 6 R workshops with about 20 students each. I'd take the same approach on a new team.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.57,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 193
+      "voiceMatch": 0.77,
+      "queueReason": null,
+      "latencyMs": 5
     },
     {
       "student": "sam",
       "program": "Harborview Partners",
       "questionId": "q17",
       "questionType": "project",
-      "answer": "The gym dashboard. Two classes moved because of it. At Campus Recreation, where I was a Data Assistant, I built a weekly gym attendance dashboard in Tableau.",
+      "answer": "A project I'm proud of? My answer comes from Campus Recreation. At Campus Recreation (I was a Data Assistant), I built a weekly gym attendance dashboard in Tableau. I'm still adding to it when I have a free weekend.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.74,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 193
+      "voiceMatch": 0.82,
+      "queueReason": null,
+      "latencyMs": 5
     },
     {
       "student": "sam",
       "program": "Harborview Partners",
       "questionId": "q22",
       "questionType": "anything_else",
-      "answer": "The gym dashboard. Two classes moved because of it. I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code.",
+      "answer": "There's one thing the rest of my application may not show. The gym dashboard. Two classes moved because of it. I wanted that to be somewhere in my application.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.79,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 193
+      "voiceMatch": 0.86,
+      "queueReason": null,
+      "latencyMs": 5
     },
     {
       "student": "sam",
@@ -2374,7 +2303,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "Work authorization questions are answered only from your settings, and they're empty. Add them, or answer this yourself.",
-      "latencyMs": 193
+      "latencyMs": 5
     },
     {
       "student": "sam",
@@ -2387,93 +2316,85 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 193
+      "latencyMs": 5
     },
     {
       "student": "sam",
       "program": "Harborview Partners",
       "questionId": "q37",
       "questionType": "challenge",
-      "answer": "Here's one problem I had to fix. The tools I know best are R and Python.",
+      "answer": "When I think of a time I worked under pressure, I think of Campus Recreation. As a Data Assistant at Campus Recreation, I built a weekly gym attendance dashboard in Tableau. It was a real problem, and I'm glad I was the one who fixed it.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.83,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 193
+      "voiceMatch": 0.75,
+      "queueReason": null,
+      "latencyMs": 5
     },
     {
       "student": "sam",
       "program": "Northwind Labs",
       "questionId": "q03",
       "questionType": "why_firm",
-      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week. The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I'd like to be in that room.",
+      "answer": "One line in the Explore Software Engineering Internship posting stood out to me: \"Explore interns join a product team for twelve weeks and ship code to production\". I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week. I'd like to spend the program learning how engineers there ship code and test it. The posting also says \"Every intern has a dedicated mentor and a weekly code review\", and I'd like to be in that room. That's the part I can't get from a class.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.78,
+      "voiceMatch": 0.86,
       "queueReason": null,
-      "latencyMs": 241
+      "latencyMs": 7
     },
     {
       "student": "sam",
       "program": "Northwind Labs",
       "questionId": "q08",
       "questionType": "about_you",
-      "answer": "I'm a junior at UC Berkeley studying Statistics. At Statistics Undergraduate Association, where I was an Events Chair, I ran 6 R workshops with about 20 students each. At Campus Recreation, where I was a Data Assistant, one thing I worked on: found that Tuesday classes were half empty, so the schedule moved two of them. I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week.",
+      "answer": "I study Statistics at UC Berkeley, where I'm a junior. I ran 6 R workshops with about 20 students each while I was an Events Chair at Statistics Undergraduate Association. I'm happy to say more about either one.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.76,
+      "voiceMatch": 0.85,
       "queueReason": null,
-      "latencyMs": 241
+      "latencyMs": 7
     },
     {
       "student": "sam",
       "program": "Northwind Labs",
       "questionId": "q13",
       "questionType": "teamwork",
-      "answer": "I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code. I'm studying Statistics at UC Berkeley.",
+      "answer": "I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code. I liked the work more because we did it together.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.93,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 241
+      "voiceMatch": 0.77,
+      "queueReason": null,
+      "latencyMs": 7
     },
     {
       "student": "sam",
       "program": "Northwind Labs",
       "questionId": "q18",
       "questionType": "about_you",
-      "answer": "I'm a junior at UC Berkeley studying Statistics. The tools I know best are R and Python. I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code.",
+      "answer": "I'm a junior at UC Berkeley studying Statistics. The tools I know best are R and Python. I'm happy to say more about either one.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.95,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 241
+      "voiceMatch": 0.85,
+      "queueReason": null,
+      "latencyMs": 7
     },
     {
       "student": "sam",
       "program": "Northwind Labs",
       "questionId": "q23",
       "questionType": "anything_else",
-      "answer": "I ran 6 R workshops with about 20 students each while I was an Events Chair at Statistics Undergraduate Association. I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week.",
+      "answer": "Here's something I didn't get to say elsewhere. As an Events Chair at Statistics Undergraduate Association, I ran 6 R workshops with about 20 students each. I wanted that to be somewhere in my application.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.7,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 241
+      "voiceMatch": 0.88,
+      "queueReason": null,
+      "latencyMs": 7
     },
     {
       "student": "sam",
@@ -2486,7 +2407,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "Work authorization questions are answered only from your settings, and they're empty. Add them, or answer this yourself.",
-      "latencyMs": 241
+      "latencyMs": 7
     },
     {
       "student": "sam",
@@ -2499,78 +2420,72 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 241
+      "latencyMs": 7
     },
     {
       "student": "sam",
       "program": "Northwind Labs",
       "questionId": "q38",
       "questionType": "other",
-      "answer": "I built a weekly gym attendance dashboard in Tableau while I was a Data Assistant at Campus Recreation. I ran 6 R workshops with about 20 students each while I was an Events Chair at Statistics Undergraduate Association.",
+      "answer": "For a time I used data to make a decision, I'd pick Campus Recreation. At Campus Recreation, where I was a Data Assistant, I built a weekly gym attendance dashboard in Tableau. It's the example I'd pick if I could only give one.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.49,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 241
+      "voiceMatch": 0.78,
+      "queueReason": null,
+      "latencyMs": 7
     },
     {
       "student": "sam",
       "program": "Bluegate Asset Management",
       "questionId": "q04",
       "questionType": "why_role",
-      "answer": "I've kept at it since then (mostly through school). The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I'm most curious about. In the Early Insight Week I want to learn how a portfolio team decides what to own.",
+      "answer": "I built a weekly gym attendance dashboard in Tableau while I was a Data Assistant at Campus Recreation. The Early Insight Week posting mentions \"Early Insight Week is a five-day program for first-year students\", which is the part I'm most curious about. The main thing I hope to learn there is how a portfolio team decides what to own.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.81,
+      "voiceMatch": 0.65,
       "queueReason": null,
-      "latencyMs": 196
+      "latencyMs": 3
     },
     {
       "student": "sam",
       "program": "Bluegate Asset Management",
       "questionId": "q09",
       "questionType": "leadership",
-      "answer": "I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code. At Statistics Undergraduate Association, where I was an Events Chair, I ran 6 R workshops with about 20 students each.",
+      "answer": "For a time I led a team, I'd pick Statistics Undergraduate Association. As an Events Chair at Statistics Undergraduate Association, I ran 6 R workshops with about 20 students each. That's still the example I go back to when I think about running a group.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.62,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 196
+      "voiceMatch": 0.77,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "sam",
       "program": "Bluegate Asset Management",
       "questionId": "q14",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at Campus Recreation. At Campus Recreation, where I was a Data Assistant, one thing I worked on: found that Tuesday classes were half empty, so the schedule moved two of them. I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code.",
+      "answer": "My answer here starts at Campus Recreation. At Campus Recreation, where I was a Data Assistant, one thing I worked on: found that Tuesday classes were half empty, so the schedule moved two of them. I'd handle it faster now, and I'd handle it the same way.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.59,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 196
+      "voiceMatch": 0.75,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "sam",
       "program": "Bluegate Asset Management",
       "questionId": "q19",
       "questionType": "project",
-      "answer": "The project I'd point to first is one I did on my own time. The tools I know best are R and Python.",
+      "answer": "For an analysis or research project I completed, here's what I'd point to. I'm studying Statistics at UC Berkeley. It started small and I kept going.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.88,
+      "voiceMatch": 0.86,
       "queueReason": null,
-      "latencyMs": 196
+      "latencyMs": 3
     },
     {
       "student": "sam",
@@ -2583,7 +2498,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "Plug doesn't have your GPA on file, so this one is yours to answer.",
-      "latencyMs": 196
+      "latencyMs": 3
     },
     {
       "student": "sam",
@@ -2596,7 +2511,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "This question asks about AI use. Plug never answers those, so it's yours to answer.",
-      "latencyMs": 196
+      "latencyMs": 3
     },
     {
       "student": "sam",
@@ -2608,66 +2523,60 @@
       "soft": [],
       "unsupported": [],
       "voiceMatch": 0,
-      "queueReason": "Plug doesn't have your answer to this on file, so this one is yours to answer.",
-      "latencyMs": 196
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "sam",
       "program": "Bluegate Asset Management",
       "questionId": "q39",
       "questionType": "other",
-      "answer": "The gym dashboard. Two classes moved because of it. At Campus Recreation, where I was a Data Assistant, one thing I worked on: found that Tuesday classes were half empty, so the schedule moved two of them.",
+      "answer": "The gym dashboard. Two classes moved because of it. I'd say the same thing in an interview.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.68,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 196
+      "voiceMatch": 0.82,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "sam",
       "program": "Meridian Data Co",
       "questionId": "q05",
       "questionType": "why_role",
-      "answer": "Since then I've tried to get closer to the actual work. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I'm most curious about. In the Data Science Summer Internship I want to learn how analysts there turn raw data into decisions.",
+      "answer": "I got here gradually. At Statistics Undergraduate Association (I was an Events Chair), I ran 6 R workshops with about 20 students each. The Data Science Summer Internship posting mentions \"Interns work on one forecasting project with real customer data for eleven weeks\", which is the part I'm most curious about. I'd like to spend the program learning how analysts there turn raw data into decisions.",
       "hard": [],
       "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.77,
+      "voiceMatch": 0.73,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 3
     },
     {
       "student": "sam",
       "program": "Meridian Data Co",
       "questionId": "q10",
       "questionType": "leadership",
-      "answer": "I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week. As a Data Assistant at Campus Recreation, I built a weekly gym attendance dashboard in Tableau.",
+      "answer": "I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week. I'd want to lead something like that again, with more time to plan.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.72,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 195
+      "voiceMatch": 0.93,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "sam",
       "program": "Meridian Data Co",
       "questionId": "q15",
       "questionType": "challenge",
-      "answer": "The problem I think about most happened at Campus Recreation. At Campus Recreation (I was a Data Assistant), I built a weekly gym attendance dashboard in Tableau. At Statistics Undergraduate Association (I was an Events Chair), I ran 6 R workshops with about 20 students each.",
+      "answer": "When I think of a time I failed, I think of Campus Recreation. As a Data Assistant at Campus Recreation, I built a weekly gym attendance dashboard in Tableau. It was a real problem, and I'm glad I was the one who fixed it.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.55,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 195
+      "voiceMatch": 0.77,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "sam",
@@ -2680,7 +2589,7 @@
       "unsupported": [],
       "voiceMatch": 0,
       "queueReason": "This asks about your background. Plug only uses what you've written about yourself, and there's nothing on file yet, so this one is yours to answer.",
-      "latencyMs": 195
+      "latencyMs": 3
     },
     {
       "student": "sam",
@@ -2693,7 +2602,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 3
     },
     {
       "student": "sam",
@@ -2706,22 +2615,20 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 3
     },
     {
       "student": "sam",
       "program": "Meridian Data Co",
       "questionId": "q35",
       "questionType": "other",
-      "answer": "I like when a chart settles an argument. At the gym job people argued about which classes were popular, and the dashboard ended it in a week. I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code.",
+      "answer": "For a time I had to learn something new quickly, here's what I'd pick. I ran the R workshops for the stats club. The first one went badly because I talked for forty minutes, so I cut the talking to ten and let people code. That's the honest answer.",
       "hard": [],
-      "soft": [
-        "sameness"
-      ],
+      "soft": [],
       "unsupported": [],
-      "voiceMatch": 0.75,
-      "queueReason": "Plug fixed what it could, but 1 style flag remain (sameness).",
-      "latencyMs": 195
+      "voiceMatch": 0.93,
+      "queueReason": null,
+      "latencyMs": 3
     },
     {
       "student": "sam",
@@ -2734,7 +2641,7 @@
       "unsupported": [],
       "voiceMatch": 1,
       "queueReason": null,
-      "latencyMs": 195
+      "latencyMs": 3
     }
   ]
 }

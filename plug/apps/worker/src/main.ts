@@ -15,7 +15,8 @@ import "./fake";
 const TZ = "America/Los_Angeles";
 
 async function main() {
-  const boss = new PgBoss(databaseUrl());
+  // Small pool: Supabase's session pooler allows ~15 clients in total (DB_POOL_MAX covers the app's own pool).
+  const boss = new PgBoss({ connectionString: databaseUrl(), max: Number(process.env.BOSS_POOL_MAX ?? 4) });
   boss.on("error", (e) => log.error("pg-boss error", { error: e.message }));
   await boss.start();
   for (const name of Object.values(JOBS)) await boss.createQueue(name);

@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { RobotsDisallowedError } from "../src/fetcher";
+import { RobotsDisallowedError, defaultUserAgent } from "../src/fetcher";
 import { testFetcher } from "./helpers";
 
 describe("PoliteFetcher", () => {
-  it("identifies itself with a contact email", async () => {
+  it("identifies itself with the site URL, plus a contact email only when one is configured", async () => {
+    const prev = process.env.CRAWLER_CONTACT_EMAIL;
+    try {
+      delete process.env.CRAWLER_CONTACT_EMAIL;
+      expect(defaultUserAgent()).toMatch(/^PlugBot\/0\.1 \(\+http[^;]+\)$/);
+      process.env.CRAWLER_CONTACT_EMAIL = "ops@example.edu";
+      expect(defaultUserAgent()).toMatch(/^PlugBot\/0\.1 \(\+http.+; ops@example\.edu\)$/);
+    } finally {
+      if (prev === undefined) delete process.env.CRAWLER_CONTACT_EMAIL; else process.env.CRAWLER_CONTACT_EMAIL = prev;
+    }
     const { f, fetch } = testFetcher({ "https://a.example/x": { body: "ok" } });
     await f.text("https://a.example/x");
-    expect(f.userAgent).toMatch(/^PlugBot\/0\.1 \(\+http.+; .+@.+\)$/);
+    expect(f.userAgent).toMatch(/^PlugBot\/0\.1 \(\+http/);
     expect(fetch.calls.every((c) => c.headers["User-Agent"] === f.userAgent)).toBe(true);
   });
 

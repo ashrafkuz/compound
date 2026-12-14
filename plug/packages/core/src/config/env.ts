@@ -9,7 +9,7 @@ export const env = {
     return (process.env.ADMIN_EMAILS ?? "").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
   },
   get autoSubmitGlobalEnabled() { return process.env.AUTO_SUBMIT_GLOBAL_ENABLED === "true"; },
-  get crawlerContactEmail() { return process.env.CRAWLER_CONTACT_EMAIL ?? "crawler@plug.example"; },
+  get crawlerContactEmail() { return process.env.CRAWLER_CONTACT_EMAIL ?? ""; },
   get inboundDomain() { return process.env.INBOUND_EMAIL_DOMAIN ?? "in.plug.example"; },
   get environment(): "local" | "staging" | "production" {
     const v = process.env.PLUG_ENV;

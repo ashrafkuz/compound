@@ -42,7 +42,8 @@ export class FetchError extends Error {
 interface CacheEntry { etag: string | null; lastModified: string | null; text: string; status: number }
 
 export function defaultUserAgent() {
-  return `PlugBot/0.1 (+${env.appUrl}; ${env.crawlerContactEmail})`;
+  const contact = env.crawlerContactEmail;
+  return `PlugBot/0.1 (+${env.appUrl}${contact ? `; ${contact}` : ""})`;
 }
 
 /**

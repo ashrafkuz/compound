@@ -14,7 +14,7 @@ function Toggle({ scope, k, enabled, label }: { scope: string; k: string; enable
       <input type="hidden" name="enabled" value={enabled ? "false" : "true"} />
       <span className="flex-1">{label}</span>
       <span data-testid={`switch-state-${scope}-${k}`} className={enabled ? "font-bold text-bad" : "text-ok"}>{enabled ? "KILLED" : "on"}</span>
-      <button className="min-h-[36px] rounded border border-ink px-3" data-testid={`switch-${scope}-${k}`}>{enabled ? "Restore auto-submit" : "Kill auto-submit"}</button>
+      <button className="min-h-[44px] rounded-[12px] border border-ink px-3" data-testid={`switch-${scope}-${k}`}>{enabled ? "Restore auto-submit" : "Kill auto-submit"}</button>
     </form>
   );
 }

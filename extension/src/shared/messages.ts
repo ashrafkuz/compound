@@ -5,6 +5,8 @@ import type { BuiltInSiteId } from './sites';
 export type Message =
   | { type: 'auth/connect' }
   | { type: 'auth/addAccount'; loginHint?: string }
+  // From the projects page: ask one account for drive.file so Compound can create the starting draft.
+  | { type: 'auth/grantDraftAccess'; account: string; email?: string }
   | { type: 'auth/removeAccount'; sub: string }
   | { type: 'auth/signOut' }
   | { type: 'auth/check' }

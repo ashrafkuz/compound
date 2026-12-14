@@ -1,12 +1,16 @@
 // Milestones 12, 13, 15, 17 and 18: review requirements, run the analysis, and the project workspace.
 import { useEffect, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
-import { api } from '../background/api';
+import { ApiError, api } from '../background/api';
+import { send } from '../shared/messages';
 import {
+  type DraftReply,
   type Progress,
   type ProjectView,
   type Route,
   APPROVAL_LABEL,
+  buildDraft,
+  canBuildDraft,
   docIdFromLink,
   formatMinutes,
   headline,
@@ -151,6 +155,8 @@ export function ProjectPage({ id, requirementId, go }: { id: string; requirement
             <p className="small as-is" style={{ margin: 0 }}>{project.insight.text}</p>
           </aside>
         )}
+
+        {canBuildDraft(view) && <StartingDraft id={id} onBuilt={setView} />}
 
         <section className="stack-3" aria-labelledby="reqs-title">
           <div className="row-between">
@@ -323,6 +329,65 @@ function WorkingDocs({ view, saving, act }: { view: ProjectView; saving: boolean
         </button>
       </div>
       {note && <p className="caption secondary" style={{ margin: 0 }}>{note}</p>}
+    </section>
+  );
+}
+
+/** Build my starting draft: a new Google Doc made by Compound, from the suggestions the student accepted. */
+function StartingDraft({ id, onBuilt }: { id: string; onBuilt: (v: ProjectView) => void }) {
+  const [state, setState] = useState<'idle' | 'building' | 'asking'>('idle');
+  const [error, setError] = useState<string | null>(null);
+  const [made, setMade] = useState<DraftReply['draft'] | null>(null);
+
+  async function build() {
+    setError(null);
+    setState('building');
+    try {
+      const reply = await buildDraft(
+        (p, init) => api<DraftReply>(p, init),
+        async (account) => {
+          setState('asking');
+          const r = await send({ type: 'auth/grantDraftAccess', account });
+          if (!r.ok) throw new Error(r.error ?? 'google permission did not finish, so no draft was made.');
+          setState('building');
+        },
+        id,
+      );
+      const { draft, ...view } = reply;
+      onBuilt(view);
+      setMade(draft);
+      if (isSafeLink(draft.link)) await chrome.tabs.create({ url: draft.link });
+    } catch (e) {
+      setError(e instanceof ApiError || !(e instanceof Error) ? messageOf(e) : e.message);
+    } finally {
+      setState('idle');
+    }
+  }
+
+  const busy = state !== 'idle';
+  return (
+    <section className="draft-box stack-3" aria-labelledby="draft-title">
+      <h2 className="section-title" id="draft-title">starting draft</h2>
+      <p className="small secondary" style={{ margin: 0 }}>
+        compound makes a new google doc with a section for each requirement: drafts adapted from the past work you accepted, and steps for the new parts.
+      </p>
+      <p className="caption tertiary" style={{ margin: 0 }}>
+        ai drafts these from your own files. rewrite them in your own words, check every [check] mark, and follow your course's ai policy. each build makes a new doc.
+      </p>
+      <div className="panel-row">
+        <button className="btn btn-primary" onClick={() => void build()} disabled={busy}>
+          {busy && <span className="spinner spinner-sm" aria-hidden="true" />}
+          {state === 'asking' ? 'waiting for google' : state === 'building' ? 'building your draft' : made ? 'build a new draft' : 'build my starting draft'}
+        </button>
+        {made && isSafeLink(made.link) && (
+          <a className="link small" href={made.link} target="_blank" rel="noreferrer">
+            open <span className="as-is">{made.title}</span> <ExternalLink size={12} />
+          </a>
+        )}
+      </div>
+      {state === 'building' && <p className="caption secondary" role="status" style={{ margin: 0 }}>this takes up to a minute. you can keep working.</p>}
+      {state === 'asking' && <p className="caption secondary" role="status" style={{ margin: 0 }}>google asks once to let compound create docs. compound can only edit the docs it creates.</p>}
+      {error && <p className="small error-text" role="alert" style={{ margin: 0 }}>{error}</p>}
     </section>
   );
 }

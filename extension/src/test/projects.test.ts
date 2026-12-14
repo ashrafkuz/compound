@@ -3,6 +3,8 @@ import { briefCardText, parseBriefCard, parseCard } from '../shared/card';
 import {
   type Totals,
   barSegments,
+  buildDraft,
+  canBuildDraft,
   bytesToBase64,
   docIdFromLink,
   formatMinutes,
@@ -161,5 +163,47 @@ describe('brief card (milestone 11)', () => {
     expect(panelState({ ...base, result: { checkedAt: 1, status: 'brief' } })).toBe('brief');
     expect(panelState({ ...base, result: { checkedAt: 1, status: 'approved' } })).toBe('approved');
     expect(STATE_COPY.brief).toMatch(/brief/);
+  });
+});
+
+describe('starting draft', () => {
+  const reply = { draft: { docId: 'd', link: 'https://docs.google.com/document/d/d/edit', title: 't' } } as never;
+
+  it('asks for the google permission once, then retries', async () => {
+    const calls: string[] = [];
+    const granted: string[] = [];
+    let first = true;
+    const out = await buildDraft(
+      async (p) => {
+        calls.push(p);
+        if (first) {
+          first = false;
+          throw Object.assign(new Error('needs permission'), { code: 'draft_access', account: 'acct-1' });
+        }
+        return reply;
+      },
+      async (a) => { granted.push(a); },
+      'proj 1',
+    );
+    expect(out).toBe(reply);
+    expect(calls).toEqual(['/projects/proj%201/draft', '/projects/proj%201/draft']);
+    expect(granted).toEqual(['acct-1']);
+  });
+
+  it('passes other errors through, and a cancelled permission stops it', async () => {
+    await expect(buildDraft(async () => { throw Object.assign(new Error('budget'), { code: 'budget' }); }, async () => undefined, 'p')).rejects.toThrow('budget');
+    let calls = 0;
+    await expect(
+      buildDraft(async () => { calls++; throw Object.assign(new Error('x'), { code: 'draft_access', account: 'a' }); }, async () => { throw new Error('cancelled'); }, 'p'),
+    ).rejects.toThrow('cancelled');
+    expect(calls).toBe(1);
+  });
+
+  it('is offered only after a reuse or adapt suggestion is accepted', () => {
+    const view = (recs: object[]) => ({ recommendations: recs }) as never;
+    expect(canBuildDraft(view([]))).toBe(false);
+    expect(canBuildDraft(view([{ approvalStatus: 'pending', classification: 'adapt', source: {} }]))).toBe(false);
+    expect(canBuildDraft(view([{ approvalStatus: 'accepted', classification: 'new', source: null }]))).toBe(false);
+    expect(canBuildDraft(view([{ approvalStatus: 'accepted', classification: 'reuse', source: {} }]))).toBe(true);
   });
 });

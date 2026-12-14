@@ -1,7 +1,7 @@
 import { isMatchId } from '../shared/card';
 import type { Message, Reply } from '../shared/messages';
 import { SESSION_KEYS, STORAGE_KEYS, readAuth, readSettings } from '../shared/state';
-import { addAccount, check, connect, removeAccount, signOut } from './auth';
+import { addAccount, check, connect, grantDraftAccess, removeAccount, signOut } from './auth';
 import { api, logEvent } from './api';
 import { hideCards, openFromCard, setBriefStatus, setMatchStatus, startFromBrief } from './cards';
 import { setToolbarIcon } from './icon';
@@ -82,6 +82,16 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
         await requestRelist();
       }
       return { ok: true };
+    }
+    case 'auth/grantDraftAccess': {
+      // Only Compound's own pages (the projects page) may open this permission window.
+      if (!sender.url?.startsWith(chrome.runtime.getURL(''))) return { ok: false, error: 'Unknown message' };
+      try {
+        await grantDraftAccess(message.account, message.email);
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : String(e) };
+      }
     }
     case 'auth/addAccount': {
       const before = (await readAuth()).accounts.length;

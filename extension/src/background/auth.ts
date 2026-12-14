@@ -15,6 +15,8 @@ export const WEB_CLIENT_ID: string = typeof __COMPOUND_WEB_CLIENT_ID__ === 'stri
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
 export const SCOPES = ['openid', 'email', DRIVE_SCOPE];
+/** Asked for only when the student first builds a starting draft: create files, and edit only those Compound created. */
+export const DRIVE_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 
 export class AuthError extends Error {
@@ -39,15 +41,16 @@ export async function codeChallenge(verifier: string): Promise<string> {
   return base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
 }
 
-export function buildAuthUrl(p: { clientId: string; redirectUri: string; challenge: string; state: string; loginHint?: string }): string {
+export function buildAuthUrl(p: { clientId: string; redirectUri: string; challenge: string; state: string; loginHint?: string; extraScopes?: string[] }): string {
   const params = new URLSearchParams({
     client_id: p.clientId,
     redirect_uri: p.redirectUri,
     response_type: 'code',
-    scope: SCOPES.join(' '),
+    scope: [...SCOPES, ...(p.extraScopes ?? [])].join(' '),
     access_type: 'offline',
-    // consent: Google returns a refresh token every time. select_account: the account chooser always shows.
-    prompt: 'consent select_account',
+    // consent: Google returns a refresh token every time. select_account: the account chooser always shows,
+    // except when adding a permission to one known account, where the hint picks it.
+    prompt: p.extraScopes?.length && p.loginHint ? 'consent' : 'consent select_account',
     include_granted_scopes: 'true',
     code_challenge: p.challenge,
     code_challenge_method: 'S256',
@@ -77,12 +80,12 @@ interface SignInReply {
 }
 
 /** Opens Google's window and sends the code to the server. `session` adds the account to that user. */
-async function googleSignIn(session: string | null, loginHint?: string): Promise<SignInReply> {
+async function googleSignIn(session: string | null, loginHint?: string, extraScopes?: string[]): Promise<SignInReply> {
   if (!WEB_CLIENT_ID || WEB_CLIENT_ID === 'SET_ME') throw new AuthError('Compound is missing its Google sign-in setup (web client ID).');
   const verifier = randomString(48);
   const state = randomString(16);
   const redirectUri = chrome.identity.getRedirectURL();
-  const url = buildAuthUrl({ clientId: WEB_CLIENT_ID, redirectUri, challenge: await codeChallenge(verifier), state, loginHint });
+  const url = buildAuthUrl({ clientId: WEB_CLIENT_ID, redirectUri, challenge: await codeChallenge(verifier), state, loginHint, extraScopes });
   let redirect: string | undefined;
   try {
     redirect = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
@@ -122,6 +125,27 @@ export async function addAccount(loginHint?: string): Promise<AuthState> {
   } catch (e) {
     const now = await readAuth();
     return writeAuth({ ...now, message: cancelled(e) ? undefined : errorText(e) });
+  }
+}
+
+/**
+ * Incremental consent for the starting draft: asks `account` for drive.file on top of what it granted
+ * (include_granted_scopes). The server stores the new grant. Throws a readable AuthError on failure.
+ */
+export async function grantDraftAccess(account: string, email?: string): Promise<void> {
+  const auth = await readAuth();
+  if (auth.status !== 'connected' || !auth.session) throw new AuthError('connect google first.');
+  const hint = email ?? auth.accounts.find((a) => a.sub === account)?.email;
+  let reply: SignInReply;
+  try {
+    reply = await googleSignIn(auth.session, hint, [DRIVE_FILE_SCOPE]);
+  } catch (e) {
+    if (cancelled(e)) throw new AuthError('google permission was cancelled, so no draft was made.');
+    throw e instanceof Error ? new AuthError(e.message) : new AuthError(String(e));
+  }
+  await writeAuth({ ...(await readAuth()), accounts: reply.accounts });
+  if (reply.account.sub !== account) {
+    throw new AuthError(`that was ${reply.account.email}. choose ${hint ?? 'the same account'} to make the draft there.`);
   }
 }
 

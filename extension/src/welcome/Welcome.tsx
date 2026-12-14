@@ -29,7 +29,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: 'What it never does',
     body: [
-      'Compound never writes in your docs. It suggests; you decide what to use.',
+      'Compound never writes in your docs. It suggests; you decide what to use. The one exception you ask for: a project can build a new starting-draft doc, and Compound can only edit docs it created.',
       'You can pause it, exclude folders, or delete everything it stored at any time, from the side panel settings.',
     ],
   },

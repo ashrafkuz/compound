@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRIVE_SCOPE, buildAuthUrl, codeChallenge, parseRedirect } from '../background/auth';
+import { DRIVE_FILE_SCOPE, DRIVE_SCOPE, buildAuthUrl, codeChallenge, parseRedirect } from '../background/auth';
 import { docIdFromUrl } from '../shared/googleDoc';
 // @ts-expect-error plain JS build helper
 import { extensionIdFromKey } from '../../scripts/extension-id.mjs';
@@ -57,5 +57,20 @@ describe('manifest', () => {
     }
     // Other sites only when the student adds one and allows it in Chrome's prompt.
     expect(manifest.optional_host_permissions).toEqual(['https://*/*']);
+  });
+});
+
+describe('starting draft permission', () => {
+  it('adds drive.file to the existing scopes and goes straight to the hinted account', () => {
+    const url = new URL(buildAuthUrl({ clientId: 'c', redirectUri: 'https://x.chromiumapp.org/', challenge: 'ch', state: 's', loginHint: 'me@berkeley.edu', extraScopes: [DRIVE_FILE_SCOPE] }));
+    expect(url.searchParams.get('scope')!.split(' ')).toEqual(['openid', 'email', 'https://www.googleapis.com/auth/drive.readonly', DRIVE_FILE_SCOPE]);
+    expect(url.searchParams.get('include_granted_scopes')).toBe('true');
+    expect(url.searchParams.get('prompt')).toBe('consent');
+    expect(url.searchParams.get('login_hint')).toBe('me@berkeley.edu');
+  });
+  it('does not ask for drive.file at sign-in', () => {
+    const url = new URL(buildAuthUrl({ clientId: 'c', redirectUri: 'https://x.chromiumapp.org/', challenge: 'ch', state: 's' }));
+    expect(url.searchParams.get('scope')).not.toContain('drive.file');
+    expect(url.searchParams.get('prompt')).toBe('consent select_account');
   });
 });

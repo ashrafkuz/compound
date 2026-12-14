@@ -348,3 +348,32 @@ export function bytesToBase64(bytes: Uint8Array): string {
   for (let i = 0; i < bytes.length; i += step) bin += String.fromCharCode(...bytes.subarray(i, i + step));
   return btoa(bin);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Build my starting draft
+
+/** A starting draft can be built once at least one Reuse or Adapt suggestion is accepted. */
+export const canBuildDraft = (v: ProjectView) =>
+  v.recommendations.some((r) => r.approvalStatus === 'accepted' && r.classification !== 'new' && r.source !== null);
+
+export type DraftReply = ProjectView & { draft: { docId: string; link: string; title: string } };
+
+/**
+ * Asks the server for the draft. When the account has not granted drive.file yet (draft_access), runs
+ * Google's permission window for that account through `grant`, then tries once more.
+ */
+export async function buildDraft(
+  call: (path: string, init: { body: unknown }) => Promise<DraftReply>,
+  grant: (account: string) => Promise<void>,
+  id: string,
+): Promise<DraftReply> {
+  const path = `/projects/${encodeURIComponent(id)}/draft`;
+  try {
+    return await call(path, { body: {} });
+  } catch (e) {
+    const err = e as { code?: string; account?: string };
+    if (err?.code !== 'draft_access' || !err.account) throw e;
+    await grant(err.account);
+    return call(path, { body: {} });
+  }
+}

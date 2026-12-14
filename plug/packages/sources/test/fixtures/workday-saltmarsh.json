@@ -1,0 +1,23 @@
+{
+ "total": 2,
+ "jobPostings": [
+  {
+   "title": "2027 Early Careers Summer Analyst - Investment Management",
+   "externalPath": "/job/New-York-NY/2027-Summer-Analyst---Investment-Management_R250001",
+   "locationsText": "New York, NY",
+   "postedOn": "Posted 3 Days Ago",
+   "bulletFields": [
+    "R250001"
+   ]
+  },
+  {
+   "title": "Freshman Discovery Day",
+   "externalPath": "/job/San-Francisco-CA/Freshman-Discovery-Day_R250002",
+   "locationsText": "San Francisco, CA",
+   "postedOn": "Posted Today",
+   "bulletFields": [
+    "R250002"
+   ]
+  }
+ ]
+}

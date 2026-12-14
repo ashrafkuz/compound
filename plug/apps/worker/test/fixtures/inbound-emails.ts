@@ -1,0 +1,48 @@
+// 20 synthetic recruiting emails a student might forward to their Plug inbox address. Firms are the seed's
+// fictional firms; nothing here is a real person or a real email.
+import type { InboundKind } from "../../src/inbound";
+
+export interface InboundFixture { from: string; subject: string; body: string; kind: InboundKind; firm: string | null }
+
+export const INBOUND_FIXTURES: InboundFixture[] = [
+  { kind: "confirmation", firm: "Example Capital", from: "no-reply@greenhouse.io", subject: "Thank you for applying to Example Capital",
+    body: "Hi Rosa,\n\nThanks for applying to the Sophomore Summer Analyst Program at Example Capital. Our team will review your application and reach out if there is a fit.\n\nBest,\nExample Capital Recruiting" },
+  { kind: "confirmation", firm: "Northgate Partners", from: "careers@northgatepartners.example", subject: "Application received",
+    body: "Dear candidate,\nWe have received your application for the Early Insights program at Northgate Partners. You can check your status in the candidate portal." },
+  { kind: "confirmation", firm: "Tidepool Labs", from: "jobs@ashbyhq.com", subject: "Your application to Tidepool Labs",
+    body: "Hi there! Your application has been submitted successfully. We'll be in touch soon. The Tidepool Labs team" },
+  { kind: "confirmation", firm: "Copperline Tech", from: "no-reply@hire.lever.co", subject: "Copperline Tech: we got your application",
+    body: "Thank you for your interest in Copperline Tech. This note confirms we have received your application for the Software Engineering Intern role." },
+  { kind: "assessment", firm: "Ironbark Trading", from: "recruiting@ironbark.example", subject: "Next step: online assessment",
+    body: "Hi Rosa,\nThank you for applying to Ironbark Trading. As a next step, please complete our online assessment on CodeSignal within 7 days." },
+  { kind: "assessment", firm: "Harborview Securities", from: "noreply@hirevue.com", subject: "Harborview Securities invites you to a HireVue",
+    body: "Harborview Securities has invited you to complete a recorded video interview through HireVue. Please complete it by Friday." },
+  { kind: "assessment", firm: "Kestrel Data", from: "talent@kesteldata.example", subject: "Kestrel Data coding challenge",
+    body: "Congrats on moving forward! Please complete the HackerRank coding challenge for the Data Science Intern position at Kestrel Data. You will have 90 minutes." },
+  { kind: "assessment", firm: "Quarry Hill Bank", from: "campus@quarryhill.example", subject: "Complete your Pymetrics games",
+    body: "Thanks for your interest in Quarry Hill Bank. The next step is a set of game-based assessments through Pymetrics." },
+  { kind: "interview", firm: "Meridian Strategy Group", from: "recruiting@meridian.example", subject: "Interview invitation: Meridian Strategy Group",
+    body: "Dear Rosa,\nWe were impressed by your application and would like to invite you to a first round interview with Meridian Strategy Group. Please use the link below to pick a time." },
+  { kind: "interview", firm: "Granite Peak Capital", from: "events@granitepeak.example", subject: "Superday invitation",
+    body: "Congratulations! Granite Peak Capital would like to invite you to our Superday on February 12 in San Francisco." },
+  { kind: "interview", firm: "Foxglove Software", from: "people@foxglove.example", subject: "Let's chat! Foxglove Software",
+    body: "Hi Rosa, I'm a recruiter at Foxglove Software. I'd love to schedule a call to learn more about you. Do you have 30 minutes this week for a phone screen?" },
+  { kind: "interview", firm: "Juniper Lane Consulting", from: "recruiting@juniperlane.example", subject: "Next round at Juniper Lane Consulting",
+    body: "You have been selected for the next round. Please schedule your case interview using the calendar link." },
+  { kind: "rejection", firm: "Bluefin Advisory", from: "noreply@bluefin.example", subject: "Update on your application",
+    body: "Dear Rosa,\nThank you for your interest in Bluefin Advisory. Unfortunately, we will not be moving forward with your application at this time. We wish you the best." },
+  { kind: "rejection", firm: "Saltmarsh Asset Management", from: "careers@saltmarsh.example", subject: "Saltmarsh Asset Management application status",
+    body: "After careful review, we regret to inform you that we have decided to pursue other candidates for the Summer Analyst role." },
+  { kind: "rejection", firm: "Lantern Street Partners", from: "talent@lanternstreet.example", subject: "Your Lantern Street Partners application",
+    body: "We appreciate the time you took to interview with Lantern Street Partners. The position has been filled, and we are unable to offer you a spot this year." },
+  { kind: "rejection", firm: "Brightwater Analytics", from: "jobs@brightwater.example", subject: "Brightwater Analytics internship",
+    body: "Thank you for applying. Unfortunately you were not selected for the Brightwater Analytics Summer Internship." },
+  { kind: "offer", firm: "Redwood Ridge Ventures", from: "hr@redwoodridge.example", subject: "Offer: Summer Fellow at Redwood Ridge Ventures",
+    body: "Dear Rosa,\nWe are pleased to extend you an offer to join Redwood Ridge Ventures as a Summer Fellow. Your offer letter is attached." },
+  { kind: "offer", firm: "Larkspur Consulting", from: "recruiting@larkspur.example", subject: "Congratulations from Larkspur Consulting",
+    body: "Congratulations! Following your final round, we would like to offer you a position in our Summer Associate program. A formal offer will follow." },
+  { kind: "other", firm: "Mosswood Fellowship Fund", from: "news@mosswood.example", subject: "Mosswood Fellowship Fund newsletter",
+    body: "Read our latest stories from fellows and upcoming events. Mosswood Fellowship Fund" },
+  { kind: "other", firm: null, from: "deals@shopping.example", subject: "Flash sale: 40% off sneakers",
+    body: "Our biggest sale of the season is here. Shop now before it ends." },
+];

@@ -1,0 +1,47 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "id": "9f2a1c44-2222-4b8f-8d0e-000000000001",
+   "title": "Product Management Intern, Summer 2027",
+   "department": "Product",
+   "team": "Growth",
+   "employmentType": "Intern",
+   "location": "San Francisco, CA",
+   "secondaryLocations": [
+    {
+     "location": "New York, NY"
+    }
+   ],
+   "isRemote": false,
+   "isListed": true,
+   "publishedAt": "2026-11-30T17:00:00.000+00:00",
+   "jobUrl": "https://jobs.ashbyhq.com/tidepool/9f2a1c44-2222-4b8f-8d0e-000000000001",
+   "applyUrl": "https://jobs.ashbyhq.com/tidepool/9f2a1c44-2222-4b8f-8d0e-000000000001/application",
+   "descriptionPlain": "For students graduating in 2028. International students are welcome.",
+   "compensation": {
+    "compensationTierSummary": "$50 per hour",
+    "scrapeableCompensationSalarySummary": "$50/hr"
+   }
+  },
+  {
+   "id": "9f2a1c44-2222-4b8f-8d0e-000000000002",
+   "title": "Staff Engineer",
+   "department": "Engineering",
+   "employmentType": "FullTime",
+   "location": "Remote",
+   "isRemote": true,
+   "isListed": true,
+   "publishedAt": "2026-11-30T17:00:00.000+00:00",
+   "jobUrl": "https://jobs.ashbyhq.com/tidepool/9f2a1c44-2222-4b8f-8d0e-000000000002",
+   "descriptionPlain": "Senior role."
+  },
+  {
+   "id": "9f2a1c44-2222-4b8f-8d0e-000000000003",
+   "title": "Unlisted Intern",
+   "isListed": false,
+   "location": "Remote",
+   "jobUrl": "https://jobs.ashbyhq.com/tidepool/x"
+  }
+ ]
+}

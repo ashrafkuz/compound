@@ -5,8 +5,21 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
-  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
-  "scripts": { "typecheck": "tsc -p tsconfig.json"  },
-  "dependencies": {"@plug/core":"workspace:*","zod":"^3.25.0","linkedom":"^0.18.0","@mozilla/readability":"^0.6.0","robots-parser":"^3.0.1"},
-  "devDependencies": {}
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "refresh": "tsx --env-file-if-exists=../../.env scripts/refresh.ts"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "@plug/core": "workspace:*",
+    "@plug/db": "workspace:*",
+    "drizzle-orm": "^0.44.7",
+    "linkedom": "^0.18.0",
+    "robots-parser": "^3.0.1",
+    "zod": "^3.25.0"
+  }
 }

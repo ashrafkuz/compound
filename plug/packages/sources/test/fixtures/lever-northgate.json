@@ -1,0 +1,58 @@
+[
+ {
+  "id": "6b1f0c1e-1111-4a6e-9a51-000000000001",
+  "text": "Sales & Trading Summer Analyst Intern (Sophomore)",
+  "hostedUrl": "https://jobs.lever.co/northgate/6b1f0c1e-1111-4a6e-9a51-000000000001",
+  "applyUrl": "https://jobs.lever.co/northgate/6b1f0c1e-1111-4a6e-9a51-000000000001/apply",
+  "createdAt": 1764000000000,
+  "categories": {
+   "location": "New York, NY",
+   "allLocations": [
+    "New York, NY",
+    "Chicago, IL"
+   ],
+   "commitment": "Internship",
+   "team": "Markets",
+   "department": "Sales & Trading"
+  },
+  "descriptionPlain": "A ten-week program for sophomores.",
+  "lists": [
+   {
+    "text": "Requirements",
+    "content": "<li>Rising junior</li><li>We are unable to sponsor visas for this role</li>"
+   }
+  ],
+  "additionalPlain": "Northgate Partners is an equal opportunity employer.",
+  "workplaceType": "onsite"
+ },
+ {
+  "id": "6b1f0c1e-1111-4a6e-9a51-000000000002",
+  "text": "Vice President, Credit Risk",
+  "hostedUrl": "https://jobs.lever.co/northgate/6b1f0c1e-1111-4a6e-9a51-000000000002",
+  "createdAt": 1764000000000,
+  "categories": {
+   "location": "New York, NY",
+   "commitment": "Full-time"
+  },
+  "descriptionPlain": "Lead the credit risk team."
+ },
+ {
+  "id": "6b1f0c1e-1111-4a6e-9a51-000000000003",
+  "text": "Data Science Intern",
+  "hostedUrl": "https://jobs.lever.co/northgate/6b1f0c1e-1111-4a6e-9a51-000000000003",
+  "createdAt": 1764100000000,
+  "categories": {
+   "location": "Remote",
+   "commitment": "Internship",
+   "team": "Data"
+  },
+  "descriptionPlain": "Open to all undergraduate students.",
+  "workplaceType": "remote",
+  "salaryRange": {
+   "min": 45,
+   "max": 55,
+   "currency": "USD",
+   "interval": "per-hour-wage"
+  }
+ }
+]

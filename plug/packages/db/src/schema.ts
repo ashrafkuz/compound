@@ -222,3 +222,14 @@ export const blobs = pgTable("blobs", {
   bucket: text("bucket").notNull(), path: text("path").notNull(), contentType: text("content_type"), data: bytea("data").notNull(),
   createdAt: ts("created_at").notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.bucket, t.path] })]);
+
+// ---------- 0002_worker.sql (worker rate limiting). applications.approved_by and preferences.instant_alerts
+// are read and written with SQL in apps/worker so the definitions above stay untouched. ----------
+export const atsRateLimits = pgTable("ats_rate_limits", {
+  boardKey: text("board_key").primaryKey(), lastSubmitAt: ts("last_submit_at").notNull(),
+});
+
+export const atsSessionLeases = pgTable("ats_session_leases", {
+  id: id(), domain: text("domain").notNull(), holder: text("holder").notNull(), acquiredAt: ts("acquired_at").notNull().defaultNow(),
+  expiresAt: ts("expires_at").notNull(),
+});

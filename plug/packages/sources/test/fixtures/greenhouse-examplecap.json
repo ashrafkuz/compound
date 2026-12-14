@@ -1,0 +1,71 @@
+{
+ "jobs": [
+  {
+   "id": 4810001,
+   "internal_job_id": 991,
+   "title": "2027 Sophomore Summer Analyst - Investment Banking",
+   "absolute_url": "https://job-boards.greenhouse.io/examplecap/jobs/4810001",
+   "updated_at": "2026-12-01T10:00:00-05:00",
+   "first_published": "2026-11-20T09:00:00-05:00",
+   "requisition_id": "REQ-1001",
+   "company_name": "Example Capital",
+   "location": {
+    "name": "New York, NY"
+   },
+   "departments": [
+    {
+     "name": "Investment Banking"
+    }
+   ],
+   "content": "&lt;p&gt;Our Sophomore Summer Analyst program is open to rising juniors graduating between December 2028 and June 2029.&lt;/p&gt;&lt;p&gt;Candidates must be authorized to work in the U.S. without the need for current or future visa sponsorship.&lt;/p&gt;&lt;p&gt;Example Capital is an equal opportunity employer and does not discriminate on the basis of race, gender, veteran status or disability.&lt;/p&gt;"
+  },
+  {
+   "id": 4810002,
+   "title": "Senior Software Engineer, Payments",
+   "absolute_url": "https://job-boards.greenhouse.io/examplecap/jobs/4810002",
+   "updated_at": "2026-12-02T10:00:00-05:00",
+   "location": {
+    "name": "New York, NY"
+   },
+   "content": "&lt;p&gt;8+ years of experience.&lt;/p&gt;"
+  },
+  {
+   "id": 4810003,
+   "title": "Summer 2027 Software Engineering Intern",
+   "absolute_url": "https://job-boards.greenhouse.io/examplecap/jobs/4810003",
+   "updated_at": "2026-12-03T10:00:00-05:00",
+   "location": {
+    "name": "San Francisco, CA"
+   },
+   "departments": [
+    {
+     "name": "Engineering"
+    }
+   ],
+   "content": "&lt;p&gt;Open to undergraduate students graduating in 2028.&lt;/p&gt;&lt;p&gt;This role requires U.S. citizenship due to export control rules.&lt;/p&gt;"
+  },
+  {
+   "id": 4810004,
+   "title": "Women in Finance Insight Day",
+   "absolute_url": "https://job-boards.greenhouse.io/examplecap/jobs/4810004",
+   "updated_at": "2026-12-04T10:00:00-05:00",
+   "location": {
+    "name": "Virtual"
+   },
+   "content": "&lt;p&gt;This one-day program is designed for first-year and sophomore students who identify as women.&lt;/p&gt;&lt;p&gt;We welcome all applicants regardless of veteran status or disability.&lt;/p&gt;"
+  },
+  {
+   "id": 4810005,
+   "title": "Program Analyst",
+   "absolute_url": "https://job-boards.greenhouse.io/examplecap/jobs/4810005",
+   "updated_at": "2026-12-05T10:00:00-05:00",
+   "location": {
+    "name": "Chicago, IL"
+   },
+   "content": "&lt;p&gt;This summer internship program is for undergraduate students interested in operations. Sponsorship is available.&lt;/p&gt;"
+  }
+ ],
+ "meta": {
+  "total": 5
+ }
+}

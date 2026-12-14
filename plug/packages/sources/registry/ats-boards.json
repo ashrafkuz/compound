@@ -1,0 +1,753 @@
+{
+ "_about": "Curated public ATS listing boards for the nightly catalog refresh. Read-only listing APIs only. 'verified: true' means the board token was seen in a live apply link on 2026-12-14; it still needs a terms check per docs/07 before any adapter submits there. Unverified entries are skipped by scripts/refresh.ts unless --all is passed.",
+ "boards": [
+  {
+   "firm": "Point72",
+   "ats": "greenhouse",
+   "board": "point72",
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Schonfeld",
+   "ats": "greenhouse",
+   "board": "schonfeld",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Robinhood",
+   "ats": "greenhouse",
+   "board": "robinhood",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Nasdaq",
+   "ats": "greenhouse",
+   "board": "nasdaq",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "iCapital Network",
+   "ats": "greenhouse",
+   "board": "icapitalnetwork",
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "ICONIQ Capital",
+   "ats": "greenhouse",
+   "board": "iconiqhandshake",
+   "industry": "finance_pe_vc",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Galaxy",
+   "ats": "greenhouse",
+   "board": "galaxydigitalservices",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Kroll Bond Rating Agency",
+   "ats": "greenhouse",
+   "board": "krollbondratingagency",
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "MerQube",
+   "ats": "greenhouse",
+   "board": "merqube",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Garda Capital Partners",
+   "ats": "greenhouse",
+   "board": "gardacp",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Engelhart",
+   "ats": "greenhouse",
+   "board": "engelhart",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Qube Research & Technologies",
+   "ats": "greenhouse",
+   "board": "quberesearchandtechnologies",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Graviton",
+   "ats": "greenhouse",
+   "board": "gravitonresearchcapital",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Octaura",
+   "ats": "greenhouse",
+   "board": "octaura",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Enova",
+   "ats": "greenhouse",
+   "board": "enova",
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Mercury",
+   "ats": "greenhouse",
+   "board": "mercury",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Addepar",
+   "ats": "greenhouse",
+   "board": "addepar1",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Figma",
+   "ats": "greenhouse",
+   "board": "figma",
+   "industry": "tech_pm",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Cloudflare",
+   "ats": "greenhouse",
+   "board": "cloudflare",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "DoorDash",
+   "ats": "greenhouse",
+   "board": "doordashusa",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Scale AI",
+   "ats": "greenhouse",
+   "board": "scaleai",
+   "industry": "tech_data",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Anduril",
+   "ats": "greenhouse",
+   "board": "andurilindustries",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Duolingo",
+   "ats": "greenhouse",
+   "board": "duolingounirecruitment",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "GoFundMe",
+   "ats": "greenhouse",
+   "board": "gofundme",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Moloco",
+   "ats": "greenhouse",
+   "board": "moloco",
+   "industry": "tech_data",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Tanium",
+   "ats": "greenhouse",
+   "board": "tanium",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Astranis",
+   "ats": "greenhouse",
+   "board": "astranis",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Lightmatter",
+   "ats": "greenhouse",
+   "board": "lightmatter",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Winklevoss Capital",
+   "ats": "ashby",
+   "board": "winklevosscapital",
+   "industry": "finance_pe_vc",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Teza Technologies",
+   "ats": "ashby",
+   "board": "teza-technologies",
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Notion",
+   "ats": "ashby",
+   "board": "notion",
+   "industry": "tech_pm",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Snowflake",
+   "ats": "ashby",
+   "board": "snowflake",
+   "industry": "tech_data",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Benchling",
+   "ats": "ashby",
+   "board": "benchling",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Cerebras",
+   "ats": "ashby",
+   "board": "cerebras",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Etched",
+   "ats": "ashby",
+   "board": "etched",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Crusoe",
+   "ats": "ashby",
+   "board": "crusoe",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Skydio",
+   "ats": "ashby",
+   "board": "skydio",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Georgian Partners Growth",
+   "ats": "ashby",
+   "board": "georgian",
+   "industry": "finance_pe_vc",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Veeva Systems",
+   "ats": "lever",
+   "board": "veeva",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Zoox",
+   "ats": "lever",
+   "board": "zoox",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "EP Wealth Advisors",
+   "ats": "lever",
+   "board": "epwealth",
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Toyota Research Institute",
+   "ats": "lever",
+   "board": "tri",
+   "industry": "tech_data",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Ekimetrics",
+   "ats": "lever",
+   "board": "ekimetrics",
+   "industry": "consulting",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Commonwealth Fusion Systems",
+   "ats": "lever",
+   "board": "cfsenergy",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Intuitive Surgical",
+   "ats": "smartrecruiters",
+   "board": "Intuitive",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "LinkedIn",
+   "ats": "smartrecruiters",
+   "board": "LinkedIn3",
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "BlackRock",
+   "ats": "workday",
+   "board": "blackrock",
+   "workday": {
+    "host": "blackrock.wd1.myworkdayjobs.com",
+    "tenant": "blackrock",
+    "site": "BlackRock_Early_Careers_Program"
+   },
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Citi",
+   "ats": "workday",
+   "board": "citi",
+   "workday": {
+    "host": "citi.wd5.myworkdayjobs.com",
+    "tenant": "citi",
+    "site": "2"
+   },
+   "industry": "finance_ib",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Capital One",
+   "ats": "workday",
+   "board": "capitalone",
+   "workday": {
+    "host": "capitalone.wd12.myworkdayjobs.com",
+    "tenant": "capitalone",
+    "site": "Capital_One"
+   },
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "State Street",
+   "ats": "workday",
+   "board": "statestreet",
+   "workday": {
+    "host": "statestreet.wd1.myworkdayjobs.com",
+    "tenant": "statestreet",
+    "site": "Global"
+   },
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Barclays",
+   "ats": "workday",
+   "board": "barclays",
+   "workday": {
+    "host": "barclays.wd3.myworkdayjobs.com",
+    "tenant": "barclays",
+    "site": "External_Career_Site_Barclays"
+   },
+   "industry": "finance_ib",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "CME Group",
+   "ats": "workday",
+   "board": "cmegroup",
+   "workday": {
+    "host": "cmegroup.wd1.myworkdayjobs.com",
+    "tenant": "cmegroup",
+    "site": "cme_careers"
+   },
+   "industry": "finance_st",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Dimensional Fund Advisors",
+   "ats": "workday",
+   "board": "dimensional",
+   "workday": {
+    "host": "dimensional.wd5.myworkdayjobs.com",
+    "tenant": "dimensional",
+    "site": "dfa_careers"
+   },
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Baird",
+   "ats": "workday",
+   "board": "baird",
+   "workday": {
+    "host": "baird.wd1.myworkdayjobs.com",
+    "tenant": "baird",
+    "site": "careers"
+   },
+   "industry": "finance_ib",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Arrowstreet Capital",
+   "ats": "workday",
+   "board": "arrowstreetcapital",
+   "workday": {
+    "host": "arrowstreetcapital.wd5.myworkdayjobs.com",
+    "tenant": "arrowstreetcapital",
+    "site": "Campus_Careers"
+   },
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Cambridge Associates",
+   "ats": "workday",
+   "board": "cambridgeassociates",
+   "workday": {
+    "host": "cambridgeassociates.wd5.myworkdayjobs.com",
+    "tenant": "cambridgeassociates",
+    "site": "Handshake"
+   },
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "PNC Financial Services",
+   "ats": "workday",
+   "board": "pnc",
+   "workday": {
+    "host": "pnc.wd5.myworkdayjobs.com",
+    "tenant": "pnc",
+    "site": "External"
+   },
+   "industry": "finance_ib",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "S&P Global",
+   "ats": "workday",
+   "board": "spgi",
+   "workday": {
+    "host": "spgi.wd5.myworkdayjobs.com",
+    "tenant": "spgi",
+    "site": "SPGI_Careers"
+   },
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Mastercard",
+   "ats": "workday",
+   "board": "mastercard",
+   "workday": {
+    "host": "mastercard.wd1.myworkdayjobs.com",
+    "tenant": "mastercard",
+    "site": "Campus"
+   },
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Royal Bank of Canada",
+   "ats": "workday",
+   "board": "rbc",
+   "workday": {
+    "host": "rbc.wd3.myworkdayjobs.com",
+    "tenant": "rbc",
+    "site": "ExternalPrivatePostingStudents"
+   },
+   "industry": "finance_ib",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Chatham Financial",
+   "ats": "workday",
+   "board": "chathamfinancial",
+   "workday": {
+    "host": "chathamfinancial.wd501.myworkdayjobs.com",
+    "tenant": "chathamfinancial",
+    "site": "ChathamFinancial"
+   },
+   "industry": "finance_am",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Booz Allen",
+   "ats": "workday",
+   "board": "bah",
+   "workday": {
+    "host": "bah.wd1.myworkdayjobs.com",
+    "tenant": "bah",
+    "site": "bah_jobs"
+   },
+   "industry": "consulting",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Salesforce",
+   "ats": "workday",
+   "board": "salesforce",
+   "workday": {
+    "host": "salesforce.wd12.myworkdayjobs.com",
+    "tenant": "salesforce",
+    "site": "External_Career_Site"
+   },
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "NVIDIA",
+   "ats": "workday",
+   "board": "nvidia",
+   "workday": {
+    "host": "nvidia.wd5.myworkdayjobs.com",
+    "tenant": "nvidia",
+    "site": "NVIDIAExternalCareerSite"
+   },
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Adobe",
+   "ats": "workday",
+   "board": "adobe",
+   "workday": {
+    "host": "adobe.wd5.myworkdayjobs.com",
+    "tenant": "adobe",
+    "site": "external_experienced"
+   },
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "PayPal",
+   "ats": "workday",
+   "board": "paypal",
+   "workday": {
+    "host": "paypal.wd1.myworkdayjobs.com",
+    "tenant": "paypal",
+    "site": "jobs"
+   },
+   "industry": "tech_swe",
+   "verified": true,
+   "evidence": "Apply link seen on the SimplifyJobs Summer2027-Internships list, 2026-12-14"
+  },
+  {
+   "firm": "Stripe",
+   "ats": "greenhouse",
+   "board": "stripe",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Airbnb",
+   "ats": "greenhouse",
+   "board": "airbnb",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Coinbase",
+   "ats": "greenhouse",
+   "board": "coinbase",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Jump Trading",
+   "ats": "greenhouse",
+   "board": "jumptrading",
+   "industry": "finance_st",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Hudson River Trading",
+   "ats": "greenhouse",
+   "board": "wehrtyou",
+   "industry": "finance_st",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "DRW",
+   "ats": "greenhouse",
+   "board": "drweng",
+   "industry": "finance_st",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Pinterest",
+   "ats": "greenhouse",
+   "board": "pinterest",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Databricks",
+   "ats": "greenhouse",
+   "board": "databricks",
+   "industry": "tech_data",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Brex",
+   "ats": "greenhouse",
+   "board": "brex",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Palantir",
+   "ats": "lever",
+   "board": "palantir",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Plaid",
+   "ats": "lever",
+   "board": "plaid",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Ramp",
+   "ats": "ashby",
+   "board": "ramp",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "OpenAI",
+   "ats": "ashby",
+   "board": "openai",
+   "industry": "tech_data",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Linear",
+   "ats": "ashby",
+   "board": "linear",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  },
+  {
+   "firm": "Visa",
+   "ats": "smartrecruiters",
+   "board": "Visa",
+   "industry": "tech_swe",
+   "verified": false,
+   "evidence": "From memory; confirm the public board loads before enabling"
+  }
+ ]
+}

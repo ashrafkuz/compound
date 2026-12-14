@@ -1,0 +1,51 @@
+{
+ "offset": 0,
+ "limit": 100,
+ "totalFound": 2,
+ "content": [
+  {
+   "id": "744000012345678",
+   "name": "Consulting Summer Intern - Strategy",
+   "uuid": "u1",
+   "refNumber": "REF123",
+   "releasedDate": "2026-11-15T12:00:00.000Z",
+   "company": {
+    "identifier": "LarkspurConsulting",
+    "name": "Larkspur Consulting"
+   },
+   "location": {
+    "city": "Boston",
+    "region": "MA",
+    "country": "us",
+    "remote": false,
+    "fullLocation": "Boston, MA, United States"
+   },
+   "department": {
+    "label": "Strategy"
+   },
+   "typeOfEmployment": {
+    "label": "Intern"
+   },
+   "experienceLevel": {
+    "label": "Internship"
+   }
+  },
+  {
+   "id": "744000012345679",
+   "name": "Engagement Manager",
+   "refNumber": "REF124",
+   "company": {
+    "identifier": "LarkspurConsulting",
+    "name": "Larkspur Consulting"
+   },
+   "location": {
+    "city": "Boston",
+    "region": "MA",
+    "country": "us"
+   },
+   "typeOfEmployment": {
+    "label": "Full-time"
+   }
+  }
+ ]
+}

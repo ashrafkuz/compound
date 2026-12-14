@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "@plug/ui/tokens.css";
+
+@source "../../../packages/ui/src";
+
+@theme inline {
+  --color-volt: var(--plug-yellow);
+  --color-ink: var(--plug-ink);
+  --color-paper: var(--plug-paper);
+  --color-card: var(--plug-white);
+  --color-muted: var(--plug-gray-600);
+  --color-line: var(--plug-gray-300);
+  --color-ok: var(--plug-green);
+  --color-bad: var(--plug-red);
+  --color-link: var(--plug-blue);
+  --font-sans: var(--font-inter), var(--plug-font-text);
+  --font-display: var(--font-jakarta), var(--plug-font-display);
+  --radius-control: var(--plug-radius-control);
+  --radius-card: var(--plug-radius-card);
+  --radius-pill: var(--plug-radius-pill);
+}
+
+:root {
+  --plug-font-text: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --plug-font-display: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--plug-paper);
+  color: var(--plug-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--plug-font-text);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+.display {
+  font-family: var(--plug-font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+a.link, .prose a {
+  color: var(--plug-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], input[type="time"], input[type="url"], select, textarea {
+  min-height: 44px;
+  border-radius: var(--plug-radius-control);
+  border: 1px solid var(--plug-gray-300);
+  background: var(--plug-white);
+  padding: 10px 12px;
+  font-size: 16px; /* no iOS zoom */
+  width: 100%;
+  color: var(--plug-ink);
+}
+textarea { line-height: 1.5; }
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--plug-blue);
+  outline-offset: 1px;
+  border-color: var(--plug-ink);
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--plug-ink);
+}
+
+label.field { display: block; }
+label.field > span.label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.hint { color: var(--plug-gray-600); font-size: 14px; }
+
+/* Demo loop on the landing page: a stack of cards cycling. No gradients. */
+@keyframes plug-card-cycle {
+  0%, 22% { transform: translateY(0) scale(1); opacity: 1; }
+  30% { transform: translateX(120%) rotate(8deg); opacity: 0; }
+  31% { transform: translateY(24px) scale(0.92); opacity: 0; }
+  40%, 100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.demo-stack .demo-card { animation: plug-card-cycle 8s ease-in-out infinite; }
+.demo-stack .demo-card:nth-child(2) { animation-delay: 2.66s; }
+.demo-stack .demo-card:nth-child(3) { animation-delay: 5.33s; }
+@media (prefers-reduced-motion: reduce) {
+  .demo-stack .demo-card { animation: none; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }

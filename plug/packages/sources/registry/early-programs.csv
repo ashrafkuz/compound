@@ -1,0 +1,26 @@
+firm,title,program_type,track,class_years,eligibility_groups,work_auth_rule,locations,last_cycle,last_opened,last_closed,rolling,apply_url,ats_type,source_url,notes,confidence
+Goldman Sachs,Possibilities Summits,diversity,finance_ib,1;2,,unknown,"New York, NY;Virtual",,,,false,,other,https://www.goldmansachs.com/careers/students/programs-and-internships,"Several summits, each reserved for a different community. QA: split into one row per summit with its group and last cycle's dates.",0.5
+J.P. Morgan,Winning Women Program,diversity,finance_ib,2;3,women,unknown,"New York, NY",,,,false,,other,https://careers.jpmorgan.com/us/en/students/programs,Name from public career-center lists cited in docs/research. Confirm class years and dates.,0.5
+J.P. Morgan,Launching Leaders,diversity,finance_ib,2;3,urm,unknown,"New York, NY",,,,false,,other,https://careers.jpmorgan.com/us/en/students/programs,Confirm eligibility wording and last cycle's dates.,0.5
+J.P. Morgan,Advancing Black Pathways Fellowship,fellowship,finance_ib,2;3,urm,unknown,"New York, NY",,,,false,,other,https://careers.jpmorgan.com/us/en/students/programs,Confirm class years and dates.,0.45
+Morgan Stanley,Early Insights Program,early_insight,finance_ib,1;2,,unknown,"New York, NY",,,,false,,other,https://www.morganstanley.com/careers/students-graduates,Confirm whether reserved for specific groups this cycle.,0.5
+Morgan Stanley,Sophomore Summer Analyst Program,sophomore_internship,finance_ib,2,,unknown,"New York, NY",,,,false,,other,https://www.morganstanley.com/careers/students-graduates,Confirm the program still runs and which divisions take sophomores.,0.4
+Bank of America,Sophomore Summer Analyst Program,sophomore_internship,finance_ib,2,,unknown,"New York, NY;Charlotte, NC",,,,false,,other,https://campus.bankofamerica.com,Confirm divisions and dates.,0.45
+Evercore,Advisory Summer Analyst Program,summer_internship,finance_ib,3,,unknown,"New York, NY;San Francisco, CA",,,,false,,other,https://www.evercore.com/careers/students/,Per docs/01 section 6.2 Evercore's 2028 US summer analyst program allowed two applications per candidate: add a firm_rules cap before publishing.,0.45
+McKinsey & Company,Emerging Scholars Program,diversity,consulting,1;2,urm,unknown,,,,,false,,other,https://www.mckinsey.com/careers/students,Confirm eligibility and dates.,0.5
+McKinsey & Company,Next Generation Women Leaders,diversity,consulting,1;2;3,women,unknown,,,,,false,,other,https://www.mckinsey.com/careers/students,Confirm class years and dates.,0.5
+Bain & Company,Building Entrepreneurial Leaders (BEL) Program,early_insight,consulting,1;2,,unknown,,,,,false,,other,https://www.bain.com/careers/,Confirm eligibility (often for underrepresented students) and dates.,0.45
+Deloitte,Discovery Internship,sophomore_internship,consulting,1;2,,unknown,,,,,false,,other,https://www2.deloitte.com/us/en/pages/careers/articles/join-deloitte-students.html,Confirm class years and dates.,0.5
+EY,EY Launch,early_insight,consulting,1;2,,unknown,,,,,false,,other,https://www.ey.com/en_us/careers/students,Confirm eligibility and dates.,0.5
+PwC,PwC Start,sophomore_internship,consulting,1;2,,unknown,,,,,false,,other,https://www.pwc.com/us/en/careers/university-relations.html,Confirm eligibility and dates.,0.5
+KPMG,Future Diversity Leaders,diversity,consulting,1;2,,unknown,,,,,false,,other,https://www.kpmguscareers.com/early-career/,Confirm eligible groups and dates.,0.45
+Google,STEP Internship,sophomore_internship,tech_swe,1;2,,unknown,,,,,false,,other,https://buildyourfuture.withgoogle.com/programs/step,Confirm the program is still offered this cycle.,0.4
+Microsoft,Explore Program,sophomore_internship,tech_swe,1;2,,unknown,"Redmond, WA",,,,false,,other,https://careers.microsoft.com/v2/global/en/universityinternship,Confirm the program is still offered this cycle.,0.4
+Meta,Meta University,sophomore_internship,tech_swe,1;2,,unknown,"Menlo Park, CA",,,,false,,other,https://www.metacareers.com/students-and-grads/,Confirm the program is still offered this cycle.,0.4
+Jane Street,INSIGHT,early_insight,finance_st,2,,unknown,"New York, NY",,,,false,,other,https://www.janestreet.com/join-jane-street/programs-and-events/,Confirm class years and dates.,0.5
+Jane Street,First-Year Trading and Technology Program (FTTP),early_insight,finance_st,1,,unknown,"New York, NY",,,,false,,other,https://www.janestreet.com/join-jane-street/programs-and-events/,Confirm dates.,0.5
+Capital One,Technology Early Internship Program,sophomore_internship,tech_swe,1;2,,unknown,"McLean, VA",,,,false,,other,https://www.capitalonecareers.com/campus,Confirm dates and eligibility.,0.4
+Girls Who Invest,Summer Intensive Program,diversity,finance_am,2,women,unknown,,,,,false,,other,https://www.girlswhoinvest.org,Confirm class years and dates.,0.5
+Management Leadership for Tomorrow,MLT Career Prep,diversity,finance_ib,2;3,urm,unknown,Virtual,,,,false,,other,https://mlt.org,Confirm class years and dates.,0.5
+Sponsors for Educational Opportunity,SEO Career,diversity,finance_ib,2;3,urm,unknown,"New York, NY",,,,false,,other,https://www.seo-usa.org/career/,Confirm class years and dates.,0.45
+Out for Undergrad,OFU Business Conference,diversity,finance_ib,2;3,lgbtq,unknown,,,,,false,,other,https://www.outforundergrad.org,Confirm class years and dates.,0.45

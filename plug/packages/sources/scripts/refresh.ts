@@ -2,7 +2,7 @@
 // Usage: pnpm --filter @plug/sources refresh [--all] [--limit N] [--no-community]
 // Never submits anything. Needs network access to the ATS listing hosts.
 import { closeDb, getDb } from "@plug/db";
-import { ensureBoardSources, ensureSource, loadAtsBoards, PoliteFetcher, refreshCatalog, SIMPLIFY_ATTRIBUTION, SIMPLIFY_README_URL } from "../src";
+import { ensureDefaultSources, PoliteFetcher, refreshCatalog } from "../src";
 
 const args = process.argv.slice(2);
 const all = args.includes("--all");
@@ -11,12 +11,7 @@ const limit = limitIdx >= 0 ? Number(args[limitIdx + 1]) : Infinity;
 
 async function main() {
   const db = getDb();
-  const boards = loadAtsBoards().filter((b) => all || b.verified).slice(0, limit);
-  const ids = await ensureBoardSources(db, boards);
-  ids.push(await ensureSource(db, "registry", "Early programs registry", { file: "early-programs.csv" }));
-  if (!args.includes("--no-community")) {
-    ids.unshift(await ensureSource(db, "community_list", "SimplifyJobs Summer 2027", { url: SIMPLIFY_README_URL, attribution: SIMPLIFY_ATTRIBUTION, use: "coverage and found_first only" }));
-  }
+  const ids = await ensureDefaultSources(db, { all, limit, community: !args.includes("--no-community") });
   const t0 = Date.now();
   const summary = await refreshCatalog(db, { sourceIds: ids, fetcher: new PoliteFetcher() });
   const mins = ((Date.now() - t0) / 60000).toFixed(1);

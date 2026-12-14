@@ -2,7 +2,7 @@
 import PgBoss from "pg-boss";
 import { cycleFor, JOBS, log, type RunStudentPayload, type SubmitPayload } from "@plug/core";
 import { closeDb, getDb, databaseUrl } from "@plug/db";
-import { refreshCatalog } from "@plug/sources";
+import { ensureDefaultSources, refreshCatalog } from "@plug/sources";
 import { createDefaultDeps } from "./deps";
 import { runDigestSchedule, sendDigest } from "./digest";
 import { handleInboundEmail } from "./inbound";
@@ -33,6 +33,14 @@ async function main() {
   await boss.schedule(JOBS.digestSchedule, "*/15 * * * *", {}, { tz: TZ });
   await boss.schedule(JOBS.retention, "30 3 * * *", {}, { tz: TZ });
   await boss.schedule(JOBS.voiceUpdate, "0 4 * * 0", {}, { tz: TZ });
+
+  // A fresh database has no sources to crawl; register the curated defaults (idempotent).
+  try {
+    const ids = await ensureDefaultSources(getDb());
+    log.info("default sources ready", { count: ids.length });
+  } catch (e) {
+    log.error("could not register default sources", { error: (e as Error).message });
+  }
 
   await boss.work(JOBS.catalogRefresh, async () => {
     const summary = await refreshCatalog(getDb(), {});

@@ -3,14 +3,14 @@ import { cycleFor, LIMITS, log, normalizeFirm, type CostMeter, type LlmClient } 
 import { schema as s, type Db } from "@plug/db";
 import { classifyPostings } from "./classify";
 import { fetchAshby } from "./connectors/ashby";
-import { fetchCommunityList, type CommunityListing } from "./connectors/community";
+import { fetchCommunityList, SIMPLIFY_ATTRIBUTION, SIMPLIFY_README_URL, type CommunityListing } from "./connectors/community";
 import { fetchGreenhouse, type ConnectorOptions } from "./connectors/greenhouse";
 import { fetchLever } from "./connectors/lever";
 import { fetchSmartRecruiters } from "./connectors/smartrecruiters";
 import { fetchWorkday, type WorkdaySite } from "./connectors/workday";
 import { extractFromPage } from "./extract";
 import { defaultFetcher, type PoliteFetcher } from "./fetcher";
-import { importRegistryCsv, loadRegistryFile, type AtsBoardEntry } from "./registry";
+import { importRegistryCsv, loadAtsBoards, loadRegistryFile, type AtsBoardEntry } from "./registry";
 import type { ProgramDraft, RawPosting, RefreshSummary, SourceRunSummary } from "./types";
 import { firmSlug, hashOf, sameListing } from "./util";
 
@@ -352,3 +352,18 @@ export async function ensureSource(db: Db, kind: SourceRow["kind"], name: string
   return row!.id;
 }
 
+
+/**
+ * Registers the curated default sources (verified public ATS boards, the early-programs registry and the
+ * community list). Idempotent: existing rows keep their id and get their config refreshed. The worker
+ * calls this on boot so a fresh database has something to crawl without a manual step.
+ */
+export async function ensureDefaultSources(db: Db, opts: { all?: boolean; limit?: number; community?: boolean } = {}): Promise<string[]> {
+  const boards = loadAtsBoards().filter((b) => opts.all || b.verified).slice(0, opts.limit ?? Infinity);
+  const ids = await ensureBoardSources(db, boards);
+  ids.push(await ensureSource(db, "registry", "Early programs registry", { file: "early-programs.csv" }));
+  if (opts.community !== false) {
+    ids.unshift(await ensureSource(db, "community_list", "SimplifyJobs Summer 2027", { url: SIMPLIFY_README_URL, attribution: SIMPLIFY_ATTRIBUTION, use: "coverage and found_first only" }));
+  }
+  return ids;
+}

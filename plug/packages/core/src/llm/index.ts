@@ -15,6 +15,8 @@ export interface LlmJsonRequest<T> {
   cacheSystem?: boolean;
   /** Arbitrary structured input, handed to fake handlers so they don't need to parse the prompt. */
   input?: unknown;
+  /** Optional files (e.g. a PDF resume) sent as document content blocks before the prompt text. */
+  documents?: Array<{ mime: string; data: string /* base64 */ }>;
 }
 
 export interface LlmTextRequest extends Omit<LlmJsonRequest<string>, "schema"> {}
@@ -62,7 +64,7 @@ export class AnthropicLlm implements LlmClient {
       max_tokens: req.maxTokens ?? 8000,
       system: this.system(req),
       output_config: { format: zodOutputFormat(req.schema as any), effort: req.tier === "fast" ? "low" : "medium" },
-      messages: [{ role: "user", content: req.prompt }],
+      messages: [{ role: "user", content: userContent(req) }],
     });
     if (res.stop_reason === "refusal") throw new LlmError(`refusal in ${req.task}`);
     const data = res.parsed_output ?? req.schema.parse(JSON.parse(textOf(res.content)));
@@ -77,12 +79,20 @@ export class AnthropicLlm implements LlmClient {
       max_tokens: req.maxTokens ?? 8000,
       system: this.system(req),
       output_config: { effort: req.tier === "fast" ? "low" : "medium" },
-      messages: [{ role: "user", content: req.prompt }],
+      messages: [{ role: "user", content: userContent(req) }],
     });
     const res = await stream.finalMessage();
     if (res.stop_reason === "refusal") throw new LlmError(`refusal in ${req.task}`);
     return { text: textOf(res.content), usage: this.usage(model, res.usage) };
   }
+}
+
+function userContent(req: { prompt: string; documents?: Array<{ mime: string; data: string }> }) {
+  if (!req.documents?.length) return req.prompt;
+  return [
+    ...req.documents.map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: d.mime, data: d.data } })),
+    { type: "text" as const, text: req.prompt },
+  ];
 }
 
 function textOf(content: Array<{ type: string; text?: string }>): string {

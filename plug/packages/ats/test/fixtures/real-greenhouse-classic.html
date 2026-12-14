@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+  Hand-written fixture modeled on the CLASSIC Greenhouse board / embed (boards.greenhouse.io/<board>/jobs/<id> and
+  boards.greenhouse.io/embed/job_app?for=<board>&token=<id>), still served for many employer-embedded boards:
+  form#application_form posting multipart to /<board>/jobs/<id>, fields named job_application[...], labels that
+  wrap their input with an <span class="asterisk">*</span> for required, custom questions as
+  job_application[answers_attributes][N][text_value|boolean_value] with a hidden question_id, an EEOC block
+  (#eeoc_fields) with job_application[gender|race|veteran_status|disability_status] selects, and an
+  <input type=button id=submit_app>. Synthetic content only; the company is fictional.
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Job Application for Early Insight Program at Fictional Partners</title></head>
+<body>
+<div id="wrapper"><div id="main">
+<div id="app_body">
+<div id="header"><h1 class="app-title">Early Insight Program</h1><span class="company-name">at Fictional Partners</span><div class="location">Chicago, IL</div></div>
+<div id="content"><p>Two days with our consulting teams for first year students.</p></div>
+<div id="application">
+<form id="application_form" action="https://boards.greenhouse.io/fictionalpartners/jobs/5550001" method="post" enctype="multipart/form-data" accept-charset="UTF-8">
+<input type="hidden" name="utf8" value="✓">
+<div id="main_fields">
+  <h2 class="heading">Apply for this Job</h2><div class="required-fields"><span class="asterisk">*</span> Required</div>
+  <div class="field"><label for="first_name">First Name <span class="asterisk">*</span></label><input type="text" id="first_name" name="job_application[first_name]" aria-required="true" autocomplete="given-name" maxlength="255"></div>
+  <div class="field"><label for="last_name">Last Name <span class="asterisk">*</span></label><input type="text" id="last_name" name="job_application[last_name]" aria-required="true" autocomplete="family-name" maxlength="255"></div>
+  <div class="field"><label for="email">Email <span class="asterisk">*</span></label><input type="text" id="email" name="job_application[email]" aria-required="true" autocomplete="email" maxlength="255"></div>
+  <div class="field"><label for="phone">Phone <span class="asterisk">*</span></label><input type="text" id="phone" name="job_application[phone]" aria-required="true" autocomplete="tel" maxlength="255"></div>
+  <div class="field" id="resume_fieldset">
+    <label id="resume-label">Resume/CV <span class="asterisk">*</span></label>
+    <div class="attach-or-paste" data-field="resume" data-allow-s3="true">
+      <a class="link-container" data-source="attach"><span>Attach</span></a>
+      <input type="file" id="resume_file" name="job_application[resume]" aria-labelledby="resume-label" aria-required="true" style="display:none" accept=".pdf,.doc,.docx,.txt,.rtf">
+      <a class="link-container" data-source="paste">or enter manually</a>
+    </div>
+  </div>
+</div>
+<div id="custom_fields">
+  <div class="field"><label>School <span class="asterisk">*</span><br><input type="text" id="job_application_answers_attributes_0_text_value" name="job_application[answers_attributes][0][text_value]" aria-required="true"></label><input type="hidden" name="job_application[answers_attributes][0][question_id]" value="9000001"></div>
+  <div class="field"><label>Expected graduation date (MM/YYYY) <span class="asterisk">*</span><br><input type="text" id="job_application_answers_attributes_1_text_value" name="job_application[answers_attributes][1][text_value]" aria-required="true"></label><input type="hidden" name="job_application[answers_attributes][1][question_id]" value="9000002"></div>
+  <div class="field"><label>LinkedIn Profile<br><input type="text" id="job_application_answers_attributes_2_text_value" name="job_application[answers_attributes][2][text_value]"></label><input type="hidden" name="job_application[answers_attributes][2][question_id]" value="9000003"></div>
+  <div class="field"><label>GPA<br><input type="text" id="job_application_answers_attributes_3_text_value" name="job_application[answers_attributes][3][text_value]"></label><input type="hidden" name="job_application[answers_attributes][3][question_id]" value="9000004"></div>
+  <div class="field"><label>Why are you interested in Fictional Partners? (max 1000 characters) <span class="asterisk">*</span><br><textarea id="job_application_answers_attributes_4_text_value" name="job_application[answers_attributes][4][text_value]" aria-required="true" autocomplete="off"></textarea></label><input type="hidden" name="job_application[answers_attributes][4][question_id]" value="9000005"></div>
+  <div class="field"><label>How did you hear about us? <span class="asterisk">*</span><br><input type="text" id="job_application_answers_attributes_5_text_value" name="job_application[answers_attributes][5][text_value]" aria-required="true"></label><input type="hidden" name="job_application[answers_attributes][5][question_id]" value="9000006"></div>
+  <div class="field"><label>Are you legally authorized to work in the US? <span class="asterisk">*</span><br>
+    <select id="job_application_answers_attributes_6_boolean_value" name="job_application[answers_attributes][6][boolean_value]" aria-required="true"><option value="">--</option><option value="1">Yes</option><option value="0">No</option></select></label>
+    <input type="hidden" name="job_application[answers_attributes][6][question_id]" value="9000007"></div>
+  <div class="field"><label>Will you now or in the future require sponsorship? <span class="asterisk">*</span><br>
+    <select id="job_application_answers_attributes_7_boolean_value" name="job_application[answers_attributes][7][boolean_value]" aria-required="true"><option value="">--</option><option value="1">Yes</option><option value="0">No</option></select></label>
+    <input type="hidden" name="job_application[answers_attributes][7][question_id]" value="9000008"></div>
+  <div class="field"><label>Did you use AI tools to help with this application? <span class="asterisk">*</span><br>
+    <select id="job_application_answers_attributes_8_boolean_value" name="job_application[answers_attributes][8][boolean_value]" aria-required="true"><option value="">--</option><option value="1">Yes</option><option value="0">No</option></select></label>
+    <input type="hidden" name="job_application[answers_attributes][8][question_id]" value="9000009"></div>
+</div>
+<div id="eeoc_fields">
+  <div class="eeoc_question_wrapper"><h3>U.S. Equal Opportunity Employment Information (Completion is voluntary)</h3>
+  <p>Individuals seeking employment at Fictional Partners are considered without regards to race, color, religion, national origin, age, sex, marital status, ancestry, physical or mental disability, veteran status, gender identity, or sexual orientation.</p>
+  <div class="field"><label for="job_application_gender">Gender</label><select id="job_application_gender" name="job_application[gender]"><option value="">Please select</option><option value="1">Male</option><option value="2">Female</option><option value="3">Decline To Self Identify</option></select></div>
+  <div class="field"><label for="job_application_race">Race</label><select id="job_application_race" name="job_application[race]"><option value="">Please select</option><option value="1">American Indian or Alaskan Native</option><option value="2">Asian</option><option value="3">Black or African American</option><option value="4">Hispanic or Latino</option><option value="5">White</option><option value="6">Native Hawaiian or Other Pacific Islander</option><option value="7">Two or More Races</option><option value="8">Decline To Self Identify</option></select></div>
+  <div class="field"><label for="job_application_veteran_status">Veteran Status</label><select id="job_application_veteran_status" name="job_application[veteran_status]"><option value="">Please select</option><option value="1">I am not a protected veteran</option><option value="2">I identify as one or more of the classifications of protected veteran</option><option value="3">I don't wish to answer</option></select></div>
+  <div class="field"><label for="job_application_disability_status">Disability Status</label><select id="job_application_disability_status" name="job_application[disability_status]"><option value="">Please select</option><option value="1">Yes, I have a disability, or have had one in the past</option><option value="2">No, I do not have a disability and have not had one in the past</option><option value="3">I do not want to answer</option></select></div>
+  </div>
+</div>
+<div id="submit_buttons"><input type="button" id="submit_app" value="Submit Application"></div>
+</form>
+</div>
+</div>
+</div></div>
+<div id="flash_wrapper"></div>
+</body>
+</html>

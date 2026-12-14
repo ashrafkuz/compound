@@ -1,7 +1,9 @@
 // Synthetic fixtures for tests. Never real student data.
 import type { Program, StudentContext } from "./types";
 
-export function makeStudent(over: Partial<StudentContext> & { profile?: Partial<StudentContext["profile"]>; preferences?: Partial<StudentContext["preferences"]> } = {}): StudentContext {
+export type StudentOverrides = Omit<Partial<StudentContext>, "profile" | "preferences"> & { profile?: Partial<StudentContext["profile"]>; preferences?: Partial<StudentContext["preferences"]> };
+
+export function makeStudent(over: StudentOverrides = {}): StudentContext {
   const base: StudentContext = {
     profile: {
       userId: "00000000-0000-4000-8000-000000000001",

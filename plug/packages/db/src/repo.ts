@@ -1,4 +1,4 @@
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import {
   decryptJson, encryptJson, type EligibilityPrivate, type Preferences, type Program, type StudentContext,
   type VoiceInterview, type WorkAuthorization, env,
@@ -19,7 +19,7 @@ export function toProgram(row: typeof s.programs.$inferSelect, firmName: string)
   };
 }
 
-export async function loadPrograms(conn: Conn, where?: Parameters<ReturnType<Db["select"]>["where"]>[0]): Promise<Program[]> {
+export async function loadPrograms(conn: Conn, where?: SQL): Promise<Program[]> {
   const q = conn.select({ p: s.programs, firmName: s.firms.name }).from(s.programs).innerJoin(s.firms, eq(s.firms.id, s.programs.firmId));
   const rows = where ? await q.where(where) : await q;
   return rows.map((r) => toProgram(r.p, r.firmName));

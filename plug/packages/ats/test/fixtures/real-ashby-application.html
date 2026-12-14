@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+  Hand-written fixture modeled on Ashby's hosted application page (jobs.ashbyhq.com/<org>/<job uuid>/application).
+  Ashby renders a React app: hashed utility classes plus stable "ashby-*" hook classes. Each question is a
+  div.ashby-application-form-field-entry with label.ashby-application-form-question-title (required shown by a
+  _required_ class with a CSS ::after asterisk, NOT an asterisk in the text), system fields _systemfield_name,
+  _systemfield_email, _systemfield_location, _systemfield_resume, custom fields with UUID ids, boolean questions as
+  a Yes/No button pair (no native input), multi-select as checkboxes in a fieldset, an "Autofill from resume" upload
+  at the top that is NOT the resume field, the EEO survey as radio fieldsets in its own section, and a
+  "Submit Application" button. No <form action>: Ashby submits through its API. Synthetic content only.
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Data Analyst Intern @ Fictional Analytics</title>
+<link rel="canonical" href="https://jobs.ashbyhq.com/fictionalanalytics/5d6e7f80-91a2-4b3c-8d4e-5f60718293a4/application">
+<style>._required_101oc_92::after{content:"*";color:#c00;margin-left:2px} .hidden-file{display:none}</style></head>
+<body>
+<div id="root"><div class="_container_ud4nd_29 ashby-job-posting-container">
+<h1 class="_title_ud4nd_34 ashby-job-posting-heading">Data Analyst Intern</h1>
+<div class="_tabs_ud4nd_57" role="tablist"><a role="tab" href="#">Overview</a><a role="tab" aria-selected="true" href="#">Application</a></div>
+<div class="ashby-job-posting-right-pane"><div class="_container_1qvyf_29 ashby-application-form-container">
+  <div class="_autofillPane_1gs2u_29 ashby-application-form-autofill-pane"><div class="ashby-application-form-autofill-input-root">
+    <p class="_title_1gs2u_43">Autofill from resume</p><p>Upload your resume here to autofill key application fields.</p>
+    <button type="button" class="_button_8wvgw_29">Upload file</button><input type="file" class="hidden-file" aria-label="Autofill from resume">
+  </div></div>
+  <div class="_section_1qvyf_37 ashby-application-form-section-container">
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="_systemfield_name">Name</label><input class="_input_1wkz4_28" id="_systemfield_name" name="_systemfield_name" type="text" placeholder="Type here..." required></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="_systemfield_email">Email</label><input class="_input_1wkz4_28" id="_systemfield_email" name="_systemfield_email" type="email" placeholder="hello@example.com..." required></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="b9a1c0de-1111-4222-8333-444455556666">Phone</label><input class="_input_1wkz4_28" id="b9a1c0de-1111-4222-8333-444455556666" name="b9a1c0de-1111-4222-8333-444455556666" type="tel" placeholder="Type here..."></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _label_17s6n_43 ashby-application-form-question-title" for="_systemfield_location">Location</label><input class="_input_1wkz4_28" id="_systemfield_location" name="_systemfield_location" type="text" placeholder="Start typing..." role="combobox" aria-expanded="false" autocomplete="off"></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="_systemfield_resume">Resume</label>
+      <div class="_container_6k3nb_71"><p>Upload File or drag and drop here</p><button type="button" class="_button_8wvgw_29"><span>Upload File</span></button><input id="_systemfield_resume" name="_systemfield_resume" type="file" class="hidden-file"></div></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _label_17s6n_43 ashby-application-form-question-title" for="c0ffee00-2222-4333-8444-555566667777">LinkedIn Profile</label><input class="_input_1wkz4_28" id="c0ffee00-2222-4333-8444-555566667777" name="c0ffee00-2222-4333-8444-555566667777" type="text" placeholder="Type here..."></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="d00dfeed-3333-4444-8555-666677778888">What school do you attend?</label><input class="_input_1wkz4_28" id="d00dfeed-3333-4444-8555-666677778888" name="d00dfeed-3333-4444-8555-666677778888" type="text" placeholder="Type here..."></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="e1e2e3e4-4444-4555-8666-777788889999">Graduation Date (MM/YYYY)</label><input class="_input_1wkz4_28" id="e1e2e3e4-4444-4555-8666-777788889999" name="e1e2e3e4-4444-4555-8666-777788889999" type="text" placeholder="Type here..."></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="f0f1f2f3-5555-4666-8777-88889999aaaa">Why are you interested in Fictional Analytics? (max 1000 characters)</label><textarea class="_input_1wkz4_28 _textarea_1wkz4_49" id="f0f1f2f3-5555-4666-8777-88889999aaaa" name="f0f1f2f3-5555-4666-8777-88889999aaaa" placeholder="Type here..."></textarea></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="a1a2a3a4-6666-4777-8888-9999aaaabbbb">Are you legally authorized to work in the US?</label>
+      <div class="_container_y2cw4_29 _yesno_hkyf8_143"><button type="button" class="_option_y2cw4_33">Yes</button><button type="button" class="_option_y2cw4_33">No</button></div></div>
+    <div class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><label class="_heading_101oc_53 _required_101oc_92 _label_17s6n_43 ashby-application-form-question-title" for="b1b2b3b4-7777-4888-8999-aaaabbbbcccc">Will you now or in the future require sponsorship?</label>
+      <div class="_container_y2cw4_29 _yesno_hkyf8_143"><button type="button" class="_option_y2cw4_33">Yes</button><button type="button" class="_option_y2cw4_33">No</button></div></div>
+    <fieldset class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><legend class="_heading_101oc_53 _label_17s6n_43 ashby-application-form-question-title">Which areas interest you?</legend>
+      <div class="_option_1u3o7_33"><input type="checkbox" id="c1-0" name="c1c2c3c4-8888-4999-8aaa-bbbbccccdddd" value="Analytics"><label for="c1-0">Analytics</label></div>
+      <div class="_option_1u3o7_33"><input type="checkbox" id="c1-1" name="c1c2c3c4-8888-4999-8aaa-bbbbccccdddd" value="Data Engineering"><label for="c1-1">Data Engineering</label></div></fieldset>
+  </div>
+  <div class="_section_1qvyf_37 ashby-application-form-section-container">
+    <h2 class="_heading_1qvyf_41">U.S. Equal Employment Opportunity Information</h2>
+    <fieldset class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><legend class="_heading_101oc_53 _label_17s6n_43 ashby-application-form-question-title">Gender</legend>
+      <div class="_option_1u3o7_33"><input type="radio" id="g-0" name="_systemfield_eeoc_gender" value="Male"><label for="g-0">Male</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="g-1" name="_systemfield_eeoc_gender" value="Female"><label for="g-1">Female</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="g-2" name="_systemfield_eeoc_gender" value="Decline to self-identify"><label for="g-2">Decline to self-identify</label></div></fieldset>
+    <fieldset class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><legend class="_heading_101oc_53 _label_17s6n_43 ashby-application-form-question-title">Race</legend>
+      <div class="_option_1u3o7_33"><input type="radio" id="r-0" name="_systemfield_eeoc_race" value="Asian"><label for="r-0">Asian</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="r-1" name="_systemfield_eeoc_race" value="White"><label for="r-1">White</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="r-2" name="_systemfield_eeoc_race" value="Two or More Races"><label for="r-2">Two or More Races</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="r-3" name="_systemfield_eeoc_race" value="Decline to self-identify"><label for="r-3">Decline to self-identify</label></div></fieldset>
+    <fieldset class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><legend class="_heading_101oc_53 _label_17s6n_43 ashby-application-form-question-title">Veteran Status</legend>
+      <div class="_option_1u3o7_33"><input type="radio" id="v-0" name="_systemfield_eeoc_veteran_status" value="I am a protected veteran"><label for="v-0">I am a protected veteran</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="v-1" name="_systemfield_eeoc_veteran_status" value="I am not a protected veteran"><label for="v-1">I am not a protected veteran</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="v-2" name="_systemfield_eeoc_veteran_status" value="I don't wish to answer"><label for="v-2">I don't wish to answer</label></div></fieldset>
+    <fieldset class="_fieldEntry_17s6n_33 ashby-application-form-field-entry"><legend class="_heading_101oc_53 _label_17s6n_43 ashby-application-form-question-title">Disability Status</legend>
+      <div class="_option_1u3o7_33"><input type="radio" id="d-0" name="_systemfield_eeoc_disability_status" value="Yes"><label for="d-0">Yes, I have a disability (or previously had a disability)</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="d-1" name="_systemfield_eeoc_disability_status" value="No"><label for="d-1">No, I do not have a disability</label></div>
+      <div class="_option_1u3o7_33"><input type="radio" id="d-2" name="_systemfield_eeoc_disability_status" value="Decline"><label for="d-2">I do not want to answer</label></div></fieldset>
+  </div>
+  <button type="submit" class="_button_8wvgw_29 _primary_8wvgw_101 ashby-application-form-submit-button">Submit Application</button>
+</div></div>
+</div></div>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('._yesno_hkyf8_143 button');
+  if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(function (x) { x.className = x === b ? '_option_y2cw4_33 _active_y2cw4_40' : '_option_y2cw4_33'; x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+});
+</script>
+</body>
+</html>

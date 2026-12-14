@@ -20,6 +20,16 @@ for (const p of optionalPackages) {
   if (!existsSync(join(repoRoot, "packages", p, "src", "index.ts"))) aliases[`@plug/${p}$`] = join(here, "lib", "stubs", `${p}.ts`);
 }
 
+// File tracing must start at the git checkout root. Plug lives in a subfolder of its repo, and Vercel
+// lays out the build relative to the checkout, so tracing from plug/ packages the server under the wrong path.
+function gitRoot(from: string): string {
+  for (let d = from; ; d = dirname(d)) {
+    if (existsSync(join(d, ".git"))) return d;
+    if (dirname(d) === d) return from;
+  }
+}
+const tracingRoot = process.env.VERCEL ? resolve(repoRoot, "..") : gitRoot(repoRoot);
+
 const isDev = process.env.NODE_ENV !== "production";
 const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com";
 
@@ -50,7 +60,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ["@plug/core", "@plug/db", "@plug/ui", "@plug/humanizer", "@plug/email", "@plug/ats", "@plug/sources"],
   serverExternalPackages: ["postgres", "pg-boss", "playwright", "playwright-core", "@anthropic-ai/sdk", "unpdf", "mammoth", "stripe"],
-  outputFileTracingRoot: repoRoot,
+  outputFileTracingRoot: tracingRoot,
   // Types are checked by scripts/typecheck.mjs (run by `pnpm build`), which fails on any web/ui error.
   typescript: { tsconfigPath: "tsconfig.json", ignoreBuildErrors: false },
   eslint: { ignoreDuringBuilds: true },

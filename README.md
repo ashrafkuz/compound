@@ -4,7 +4,8 @@ You've done part of this before.
 
 A free Chrome extension that reads what you're working on (a Google Doc or Slides deck, a Canvas
 assignment, a Word doc on the web, a Notion page, an Overleaf project, or a site you add), compares it with
-your past work, and quietly points you to what would help. It never writes in your work.
+your past work, and quietly points you to what would help. It never writes in your own docs: the only
+doc it ever writes is a new **starting draft** it creates for a project when you ask (see below).
 
 ## What is read, where
 
@@ -13,6 +14,15 @@ your past work, and quietly points you to what would help. It never writes in yo
 | Google Docs, Google Slides | The server reads the file through Drive with your own Google account. The page itself is not read. | Settings > Sites |
 | Canvas (`*.instructure.com`, bCourses), Word on the web (Office, OneDrive, SharePoint; the text is in Word's editor frame), Notion, Overleaf | The visible main text of the page (the assignment or the document), read only at check time, only when it's the tab in front. Never form fields, never keystrokes. | Settings > Sites, one toggle each |
 | Any other https site | Only after you choose **Read this site too** in the side panel and allow it in Chrome's prompt. | Settings > Sites > Stop reading |
+
+**Starting draft (projects).** When a project has suggestions you accepted, **build my starting draft**
+creates a *new* Google Doc in your Drive: a section per requirement, with AI-adapted drafts of the past
+work you accepted (marked "adapted from your past work", with `[check: …]` where a fact must be updated)
+and the remaining steps for new parts. The first time, Google asks the account for `drive.file`, which
+lets Compound create files and edit **only files it created**; it can't touch any other doc. Sonnet
+writes the drafts from your own past passages and the brief only, with no invented sources; draft text is
+never logged. Each build makes a new doc (limit `USER_DAILY_DRAFTS`, default 5 a day; about 2¢ per
+drafted section).
 
 Page text is sent once per check to the server, held in memory for that request and never logged. The
 server keeps only paragraph hashes and word counts, under a hash of the page address; the address itself

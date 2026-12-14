@@ -37,6 +37,11 @@ minutes. It checks for changes once a day after that.
   too**. Chrome asks you to allow it. Settings > **Sites** turns any site off.
 - The Word desktop app can't be read. Use Word on the web.
 - Most of the time it says nothing. That's on purpose.
+- In a project, once you accept at least one suggestion, **build my starting draft** makes a new Google
+  Doc with a section per requirement: drafts adapted from your own past work, plus steps for the new
+  parts. The first time, Google asks you to let Compound create docs (it can only edit docs it created).
+  The drafts are a starting point written by AI from your files: rewrite them in your own words, check
+  every highlighted `[check: …]`, and follow your course's AI policy.
 - When it's confident something you did before helps, a small dark card appears in the bottom-right
   corner: "you've done part of this before." with the file and one sentence on why.
   - **open** opens that file in a new tab and the side panel with the details: what carries over, what

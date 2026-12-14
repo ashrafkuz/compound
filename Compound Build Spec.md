@@ -15,6 +15,7 @@ A free Chrome extension, backed by a small web app, that turns a student's past 
 - It also looks for useful connections across subjects.
 - When a project is finished, the new work joins the library for next time.
 - It never writes, pastes, edits or submits anything in the student's document.
+- Amendment (Dec 2026, Ashraf): the one exception is a project's **build my starting draft**, which creates a *new* Google Doc (scope `drive.file`, so Compound can edit only files it created) holding AI-adapted drafts of past work the student accepted, clearly marked as a draft. Compound still never writes in a document it did not create.
 
 Tagline: "You've done part of this before." Supporting line: "Start your next project with the work you've already done."
 

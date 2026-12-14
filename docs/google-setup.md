@@ -41,6 +41,7 @@ bjaglgnbdhehinkophjalcihimeofann
    - `openid`
    - `.../auth/userinfo.email`
    - `.../auth/drive.readonly` (listed under Google Drive API as a *restricted* scope; that's expected)
+   - `.../auth/drive.file` (for the project starting draft; *non-sensitive*: Compound can only edit files it created)
    Save.
 6. **Audience** (or **Test users**): make sure publishing status says **Testing**. Do **not** click "Publish app".
    Click **Add users** and add each tester's Google email, including your own. Up to 100.
@@ -106,3 +107,25 @@ with the coursework shared or copied into it.
 Public release means switching to the `drive.file` scope with Google's file picker, which avoids the paid
 yearly security assessment that `drive.readonly` needs once an app is published. All Drive access will sit
 behind `extension/src/sources/drive.ts` (milestone 2) so that switch is contained.
+
+## Adding the starting-draft permission (existing setup, Dec 2026)
+
+The project **build my starting draft** button creates a new Google Doc, which needs one more scope,
+`https://www.googleapis.com/auth/drive.file`. It is a *non-sensitive* scope: Compound can create files
+and edit only the files it created, never your other docs. Students are asked for it only the first time
+they build a draft (incremental consent); nobody has to reconnect before that.
+
+On the GCP project (`compound1`):
+
+1. Menu > **Google Auth Platform** (or **APIs & Services** > **OAuth consent screen**) > **Data access**.
+2. Click **Add or remove scopes**.
+3. In the filter box type `drive.file`, tick **`.../auth/drive.file`** (Google Drive API, "See, edit,
+   create, and delete only the specific Google Drive files you use with this app"), click **Update**.
+4. Click **Save** at the bottom of the Data access page.
+
+Nothing else changes: the Drive API is already enabled (the doc is created through Drive's upload,
+which converts HTML into a Google Doc), and the Web client and redirect URI stay the same. In Testing
+mode Google may still allow the scope if you skip this, but declaring it keeps the consent screen and
+any later verification accurate. School accounts that blocked nothing so far should allow it too, since
+it is non-sensitive; if a Berkeley account shows "This app is blocked" on the draft permission, the
+student can still use everything else and build the draft from a personal account linked to Compound.

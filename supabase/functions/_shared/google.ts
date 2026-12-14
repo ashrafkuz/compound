@@ -3,6 +3,9 @@
 import { INDEXABLE_MIME_TYPES, MAX_FILE_BYTES, MIME, type Extracted, extractFromBytes, pptxToText } from './extract.ts';
 
 export const DRIVE_READONLY = 'https://www.googleapis.com/auth/drive.readonly';
+/** Lets Compound create files and edit only the files it created (the starting draft). Asked for at the first draft. */
+export const DRIVE_FILE = 'https://www.googleapis.com/auth/drive.file';
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 const DRIVE = 'https://www.googleapis.com/drive/v3/files';
 
 export class HttpError extends Error {
@@ -115,4 +118,37 @@ export async function listDriveItems(token: string, f: Fetch = fetch): Promise<{
 export async function listDriveFolders(token: string, f: Fetch = fetch): Promise<{ id: string; name: string; parents: string[] }[]> {
   const folders = await listAll(token, "trashed = false and mimeType = 'application/vnd.google-apps.folder'", f);
   return folders.map((x) => ({ id: x.id, name: x.name, parents: x.parents ?? [] }));
+}
+
+/**
+ * Creates a Google Doc from HTML (Drive converts it) with a drive.file token. Returns the new file.
+ * A token without drive.file is answered 403 by Google: reported as draft_access so the student is
+ * asked for that permission.
+ */
+export async function createGoogleDoc(token: string, account: string, name: string, html: string, f: Fetch = fetch): Promise<{ id: string; webViewLink: string }> {
+  const boundary = `compound-${crypto.randomUUID()}`;
+  const meta = JSON.stringify({ name, mimeType: MIME.gdoc });
+  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n${html}\r\n--${boundary}--`;
+  const res = await f(`${UPLOAD}?uploadType=multipart&fields=id,webViewLink`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body,
+  });
+  if (res.status === 401 || res.status === 403) {
+    let reason = '';
+    try {
+      reason = ((await res.json()) as { error?: { errors?: { reason?: string }[] } }).error?.errors?.[0]?.reason ?? '';
+    } catch {
+      /* not JSON */
+    }
+    // Quota or rate trouble is not a missing permission.
+    if (!/rateLimit|quota|storage/i.test(reason)) {
+      throw new HttpError(403, 'compound needs permission to create your draft doc in google drive.', 'draft_access', { account });
+    }
+    throw new HttpError(502, `Drive returned ${res.status} (${reason}).`, 'drive');
+  }
+  if (!res.ok) throw new HttpError(502, `Drive returned ${res.status} while creating the draft.`, 'drive');
+  const file = (await res.json()) as { id?: string; webViewLink?: string };
+  if (!file.id) throw new HttpError(502, 'Drive did not return the new doc.', 'drive');
+  return { id: file.id, webViewLink: file.webViewLink ?? `https://docs.google.com/document/d/${file.id}/edit` };
 }

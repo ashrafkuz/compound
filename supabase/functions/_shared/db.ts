@@ -608,6 +608,22 @@ export class SupabaseStore implements ApiStore {
     return [...out];
   }
 
+  async chunkWindow(owner: string, documentId: string, chunkId: string, radius: number): Promise<{ content: string; location: string | null }[]> {
+    const hit = this.check(await this.db.from('document_chunks').select('position').eq('owner', owner).eq('document_id', documentId).eq('id', chunkId).maybeSingle()) as { position: number } | null;
+    if (!hit) return [];
+    const rows = this.check(
+      await this.db.from('document_chunks').select('content, location, position').eq('owner', owner).eq('document_id', documentId)
+        .gte('position', hit.position - radius).lte('position', hit.position + radius).order('position'),
+    ) as { content: string; location: string | null }[];
+    return rows.map((r) => ({ content: r.content, location: r.location }));
+  }
+
+  async documentAccounts(owner: string, ids: string[]): Promise<Map<string, string>> {
+    if (!ids.length) return new Map();
+    const rows = this.check(await this.db.from('documents').select('id, account_sub').eq('owner', owner).in('id', [...new Set(ids)])) as { id: string; account_sub: string }[];
+    return new Map(rows.map((r) => [r.id, r.account_sub]));
+  }
+
   async documentMeta(owner: string, ids: string[]): Promise<DocumentMeta[]> {
     if (!ids.length) return [];
     const rows = this.check(await this.db.from('documents').select('id, modified_at, permission_note').eq('owner', owner).in('id', ids)) as { id: string; modified_at: string | null; permission_note: string | null }[];

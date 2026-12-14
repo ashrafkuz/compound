@@ -309,6 +309,15 @@ export class MemoryStore implements ApiStore {
     for (const [d, n] of turnedDown) if (n >= 2) out.add(d);
     return [...out];
   }
+  async chunkWindow(owner: string, documentId: string, chunkId: string, radius: number) {
+    const all = this.chunks.filter((c) => c.owner === owner && c.documentId === documentId).sort((a, b) => a.position - b.position);
+    const hit = all.find((c) => c.id === chunkId);
+    if (!hit) return [];
+    return all.filter((c) => Math.abs(c.position - hit.position) <= radius).map((c) => ({ content: c.content, location: c.location ?? null }));
+  }
+  async documentAccounts(owner: string, ids: string[]) {
+    return new Map([...this.docs.values()].filter((d) => d.owner === owner && ids.includes(d.id)).map((d) => [d.id, d.accountSub]));
+  }
   async documentMeta(owner: string, ids: string[]): Promise<DocumentMeta[]> {
     return ids.map((id) => this.docs.get(id)).filter((d) => d && d.owner === owner).map((d) => ({ id: d!.id, modifiedAt: d!.modifiedAt, permissionNote: d!.permissionNote }));
   }

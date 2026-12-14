@@ -22,6 +22,7 @@ import {
   validateVerify,
 } from './projects.ts';
 import { type Context, handle } from './router.ts';
+import { DRIVE_FILE, DRIVE_READONLY } from './google.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Fixtures
@@ -574,5 +575,86 @@ describe('insight (milestone 15)', () => {
     expect(findInsight(reqs, [{ ...base, requirementId: 'a' }, { ...base, requirementId: 'b' }])!.text).toContain('market sizing and financials');
     expect(findInsight(reqs, [{ ...base, requirementId: 'a' }, { ...base, requirementId: 'b', confidence: 0.7 }])).toBeNull();
     expect(findInsight(reqs, [{ ...base, requirementId: 'a' }, { ...base, requirementId: 'b', approvalStatus: 'rejected' }])).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Build my starting draft
+
+describe('starting draft', () => {
+  const DRAFT = { paragraphs: ['We interviewed seven students about late-night meals [check: 2027 numbers].'] };
+
+  /** An analysed project with its first suggestion accepted, and a fake Drive upload. */
+  async function ready(scopes = `${DRIVE_READONLY} ${DRIVE_FILE}`, upload: (body: string) => Response = () => Response.json({ id: 'new-draft-doc-1234567890', webViewLink: 'https://docs.google.com/document/d/new-draft-doc-1234567890/edit' })) {
+    const t = await analysed({ ...FULL_SCRIPT, draft: [DRAFT] });
+    const acct = (await t.store.getAccount('me'))!;
+    await t.store.saveAccount({ ...acct, scopes });
+    const rec = t.view.recommendations.find((r: any) => r.classification !== 'new');
+    expect((await t.call('POST', `/recommendations/${rec.id}/decision`, { decision: 'accept' })).status).toBe(200);
+    const uploads: string[] = [];
+    const base = t.c.fetch!;
+    t.c.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).startsWith('https://www.googleapis.com/upload/drive/v3/files')) {
+        uploads.push(String(init?.body));
+        return upload(String(init?.body));
+      }
+      return base(input, init);
+    }) as typeof fetch;
+    return { ...t, uploads };
+  }
+
+  it('creates a google doc with a section per requirement and links it to the project', async () => {
+    const t = await ready();
+    const r = await t.call('POST', `/projects/${t.id}/draft`);
+    expect(r.status).toBe(200);
+    expect(r.body.draft).toMatchObject({ docId: 'new-draft-doc-1234567890', title: 'spring venture challenge — starting draft' });
+    expect(r.body.docs.map((d: any) => d.docId)).toContain('new-draft-doc-1234567890');
+    const html = t.uploads[0]!;
+    expect(html).toContain('"mimeType":"application/vnd.google-apps.document"');
+    expect(html.indexOf('customer problem')).toBeLessThan(html.indexOf('market sizing'));
+    expect(html).toContain('[check: 2027 numbers]');
+    expect(html).toContain('adapted from your past work');
+    // Only accepted suggestions are drafted by AI; one was accepted.
+    expect(t.asked.filter((a) => a.role === 'draft')).toHaveLength(1);
+    // Logs hold counts only, never draft text.
+    const logged = JSON.stringify(t.store.events.filter((e) => e.type.startsWith('draft')));
+    expect(logged).not.toContain('interviewed');
+    expect(t.store.events.find((e) => e.type === 'draft_built')?.props).toMatchObject({ adapted: 1 });
+  });
+
+  it('asks for the drive.file permission before spending anything', async () => {
+    const t = await ready(DRIVE_READONLY);
+    const r = await t.call('POST', `/projects/${t.id}/draft`);
+    expect(r.status).toBe(403);
+    expect(r.body).toMatchObject({ error: 'draft_access', account: 'me', email: 'me@example.com' });
+    expect(t.asked.filter((a) => a.role === 'draft')).toHaveLength(0);
+    expect(t.uploads).toHaveLength(0);
+  });
+
+  it('turns a drive refusal of the token into the same permission request', async () => {
+    const t = await ready(undefined, () => Response.json({ error: { errors: [{ reason: 'insufficientPermissions' }] } }, { status: 403 }));
+    const r = await t.call('POST', `/projects/${t.id}/draft`);
+    expect(r.status).toBe(403);
+    expect(r.body).toMatchObject({ error: 'draft_access', account: 'me' });
+  });
+
+  it('needs an accepted suggestion, and keeps to the daily draft limit', async () => {
+    const t = await analysed({ ...FULL_SCRIPT, draft: [DRAFT] });
+    expect((await t.call('POST', `/projects/${t.id}/draft`)).status).toBe(400);
+
+    const u = await ready();
+    u.c.budget = { ...u.c.budget, userDailyDrafts: 1 };
+    expect((await u.call('POST', `/projects/${u.id}/draft`)).status).toBe(200);
+    const again = await u.call('POST', `/projects/${u.id}/draft`);
+    expect(again.status).toBe(429);
+    expect(again.body.message).toMatch(/daily draft limit/);
+  });
+
+  it("refuses another student's project", async () => {
+    const t = await ready();
+    await t.store.ensureUser('other', 'o@example.com');
+    await t.store.createSession('other', await hashToken('session-other'));
+    expect((await t.call('POST', `/projects/${t.id}/draft`, undefined, 'session-other')).status).toBe(404);
+    expect(t.uploads).toHaveLength(0);
   });
 });

@@ -18,6 +18,7 @@ import { type ProjectStore, detectBrief, nearestRequirement } from './projects.t
 import { type Budget, type Store, ingestFile, recordFailure } from './ingest.ts';
 import { type NotifyStore, mergeSettings, maybeNotify } from './notify.ts';
 import { type AccessTokens, type OAuthConfig, type TokenStore, exchangeCode, revokeRefreshToken } from './oauth.ts';
+import type { DraftStore } from './draft.ts';
 
 export interface AccountRow {
   sub: string;
@@ -29,7 +30,7 @@ export interface AccountRow {
 }
 
 /** What the routes need from storage. SupabaseStore implements it; tests use an in-memory one. */
-export interface ApiStore extends Store, TokenStore, CheckStore, NotifyStore, ProjectStore {
+export interface ApiStore extends Store, TokenStore, CheckStore, NotifyStore, ProjectStore, DraftStore {
   ensureUser(id: string, email: string): Promise<void>;
   getUserEmail(id: string): Promise<string | null>;
   ensureDriveSource(owner: string): Promise<string>;
@@ -68,7 +69,7 @@ const CLIENT_MATCH_STATUS: Record<string, { status: MatchStatus; event: string }
 export interface Context {
   store: ApiStore;
   embedder: Embedder;
-  budget: Budget & { userDailyChecks: number; userDailyProjects: number };
+  budget: Budget & { userDailyChecks: number; userDailyProjects: number; userDailyDrafts?: number };
   chat: Chat;
   oauth: OAuthConfig;
   tokenKey: CryptoKey;

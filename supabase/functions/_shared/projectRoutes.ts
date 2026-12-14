@@ -10,7 +10,8 @@
 //   POST /requirements/:id/classify   evaluating matches           (one request per requirement)
 //   POST /projects/:id/finish         preparing your starting point
 import { MAX_FILE_BYTES, MIME, UnsupportedFileError, extractFromBytes } from './extract.ts';
-import { HttpError } from './google.ts';
+import { DEFAULT_DAILY_DRAFTS, DRAFT_EVENT, buildSections, canDraft, chooseDraftAccount, draftBudget, draftHtml, draftTitle, needsDraftAccess } from './draft.ts';
+import { HttpError, createGoogleDoc } from './google.ts';
 import { FILE_ID, UUID, body, json } from './http.ts';
 import { readOpenDoc } from './openDoc.ts';
 import {
@@ -335,6 +336,32 @@ export async function handleProjectRoute(req: Request, ctx: Context, owner: stri
       await store.updateProject(owner, id, { analysis: analysis('preparing', recs.length, reqs.length) });
       await store.updateProject(owner, id, { status: 'ready', insight: findInsight(reqs, recs), analysis: analysis('done', recs.length, reqs.length) });
       return json(await projectView(ctx, owner, id));
+    }
+
+    if (rest === 'draft' && m === 'POST') {
+      // Build my starting draft: a new Google Doc made by Compound (drive.file), linked to the project.
+      const [reqs, recs] = await Promise.all([store.listRequirements(owner, id), store.listRecommendations(owner, id)]);
+      if (!canDraft(recs)) throw bad('accept at least one suggestion from your past work first.');
+      const accepted = recs.filter((r) => r.approvalStatus === 'accepted' && r.documentId).map((r) => r.documentId!);
+      const sourceAccounts = await store.documentAccounts(owner, accepted);
+      const choice = chooseDraftAccount(await store.listAccounts(owner), [...sourceAccounts.values()]);
+      if (!choice) throw new HttpError(404, 'link a google account first.', 'not_found');
+      if (!choice.ready) throw needsDraftAccess(choice.account);
+      const over = await draftBudget(owner, deps(ctx), new Date(), ctx.budget.userDailyDrafts ?? DEFAULT_DAILY_DRAFTS);
+      if (over) return json({ status: 'budget', reason: over, error: 'budget', message: over }, 429);
+      // A token first, so a lost permission is found before any AI spend.
+      const token = await ctx.tokens.get(choice.account.sub);
+      await store.logEvent(owner, DRAFT_EVENT, { requirements: reqs.length });
+      const sections = await buildSections(owner, project, reqs, recs, { chat: ctx.chat, store });
+      const title = draftTitle(project.title);
+      const file = await createGoogleDoc(token, choice.account.sub, title, draftHtml(project.title, sections), ctx.fetch ?? fetch);
+      await store.linkDoc(owner, { docId: file.id, projectId: id, title, currentRequirementId: null });
+      await store.logEvent(owner, 'draft_built', {
+        sections: sections.length,
+        adapted: sections.filter((s) => s.kind === 'adapted').length,
+        failed: sections.filter((s) => s.kind === 'failed').length,
+      });
+      return json({ ...(await projectView(ctx, owner, id)), draft: { docId: file.id, link: file.webViewLink, title } });
     }
 
     if (rest === 'docs' && m === 'POST') {

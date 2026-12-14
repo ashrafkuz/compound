@@ -1,15 +1,15 @@
 // Chat models, behind one interface so the provider can be swapped and tests can use a fake.
 // Ashraf's choice (Dec 2026): Claude Haiku 5.5 judges candidates, Claude Sonnet 5.5 makes the final check.
 // Phase 2: Haiku also detects briefs, extracts requirements and makes the first-pass classification;
-// Sonnet verifies every Reuse or Adapt recommendation before the student sees it.
+// Sonnet verifies every Reuse or Adapt recommendation before the student sees it, and writes the starting draft.
 // Anthropic's commercial API terms: inputs and outputs are not used to train models.
 import Anthropic from '@anthropic-ai/sdk';
 
-/** judge, detect, extract, classify: Haiku. check, verify: Sonnet. */
-export type ChatRole = 'judge' | 'check' | 'detect' | 'extract' | 'classify' | 'verify';
+/** judge, detect, extract, classify: Haiku. check, verify, draft: Sonnet. */
+export type ChatRole = 'judge' | 'check' | 'detect' | 'extract' | 'classify' | 'verify' | 'draft';
 
 /** Roles that run on the stronger model. */
-export const STRONG_ROLES: ReadonlySet<ChatRole> = new Set(['check', 'verify']);
+export const STRONG_ROLES: ReadonlySet<ChatRole> = new Set(['check', 'verify', 'draft']);
 
 export interface ChatRequest {
   role: ChatRole;

@@ -287,7 +287,7 @@ export function lines(x: unknown, maxItems = 8, maxLen = 300): string[] {
   return out;
 }
 
-const UNTRUSTED_TAGS = /<\/?(brief|past_work|requirement|current_doc|project)\b[^>]*>/gi;
+const UNTRUSTED_TAGS = /<\/?(brief|past_work|requirement|current_doc|project|notes)\b[^>]*>/gi;
 /** Stops brief or document text from closing our tags early. */
 export function escapeUntrusted(s: string): string {
   return s.replace(UNTRUSTED_TAGS, '[tag removed]');
@@ -985,7 +985,7 @@ export function nearestRequirement(vector: number[], requirements: Pick<Requirem
 
 type Logger = (r: ChatResult | null, ok: boolean, attempt: number) => Promise<void>;
 
-function aiLogger(store: CheckStore, owner: string, purpose: string): Logger {
+export function aiLogger(store: CheckStore, owner: string, purpose: string): Logger {
   return async (r, ok, attempt) => {
     await store.logEvent(
       owner,
@@ -996,7 +996,7 @@ function aiLogger(store: CheckStore, owner: string, purpose: string): Logger {
   };
 }
 
-const dayStart = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+export const dayStart = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
 /** Monthly budgets (per user and global). Shared by every Phase 2 AI call. */
 export async function monthlyBudget(owner: string, deps: Pick<ProjectDeps, 'store' | 'budget'>): Promise<string | null> {

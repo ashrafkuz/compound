@@ -12,3 +12,4 @@ test-results/
 *.log
 next-env.d.ts
 *.tsbuildinfo
+test-results/

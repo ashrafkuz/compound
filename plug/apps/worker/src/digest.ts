@@ -43,7 +43,7 @@ export async function buildDigestData(db: Db, userId: string, since: Date, now: 
     .leftJoin(s.matches, and(eq(s.matches.userId, s.applications.userId), eq(s.matches.programId, s.applications.programId)))
     .where(eq(s.applications.userId, userId));
   const item = (r: (typeof apps)[number], detail: string | null): DigestItem => ({
-    firm: r.firm, title: r.p.title, officialUrl: r.p.applyUrl, cardUrl: `${app}/queue/${r.a.id}`, detail, foundFirst: r.p.foundFirst,
+    firm: r.firm, title: r.p.title, officialUrl: r.p.applyUrl, cardUrl: `${app}/tracker/${r.a.id}`, detail, foundFirst: r.p.foundFirst,
   });
 
   const queued = apps.filter((r) => r.a.status === "queued").sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
@@ -112,6 +112,7 @@ export async function sendDigest(userId: string, forDate: string, deps: Pick<Wor
   const [user] = await db.select().from(s.users).where(eq(s.users.id, userId));
   if (!user || user.deletedAt) return { sent: false, reason: "no_user" };
   const [pref] = await db.select().from(s.preferences).where(eq(s.preferences.userId, userId));
+  if (pref?.digestChannel === "none") return { sent: false, reason: "unsubscribed" };
   const { plan } = await entitlements(db, userId, now);
   const frequency = plan.features.digest;
 

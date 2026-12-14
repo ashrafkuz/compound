@@ -88,3 +88,17 @@ describe("sendDigest", () => {
     expect(sentEmails()).toHaveLength(sent1.length + tuesday.length);
   });
 });
+
+describe("unsubscribe", () => {
+  it("does not send a digest to a student who unsubscribed", async () => {
+    const { getDb, schema: s } = await import("@plug/db");
+    const { eq } = await import("drizzle-orm");
+    const { sendDigest } = await import("../src/digest");
+    const [u] = await getDb().select().from(s.users).limit(1);
+    await getDb().update(s.preferences).set({ digestChannel: "none" }).where(eq(s.preferences.userId, u!.id));
+    const sent: unknown[] = [];
+    const r = await sendDigest(u!.id, "2031-01-01", { db: getDb(), sendEmail: async (m: unknown) => { sent.push(m); }, sendSms: async () => {}, now: () => new Date("2031-01-01T16:00:00Z") } as any);
+    expect(r).toMatchObject({ sent: false, reason: "unsubscribed" });
+    expect(sent).toEqual([]);
+  });
+});

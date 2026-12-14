@@ -68,7 +68,7 @@ function Card({ c, onDone, swipeable }: { c: QueueCard; onDone: (msg: string) =>
     const r = await sendApplicationAction({ applicationId: c.id, useCapSlot, edits });
     if (r.ok) track("application_queued", { reason: "student_approved" });
     handle(r);
-  }), [c, values, track]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [c, values, track]);
   const skip = () => start(async () => handle(await skipApplicationAction(c.id)));
   const never = () => { if (confirm(`Never apply to ${c.firm}? Plug will skip everything from them.`)) start(async () => handle(await neverFirmAction(c.id))); };
 
@@ -119,7 +119,7 @@ function Card({ c, onDone, swipeable }: { c: QueueCard; onDone: (msg: string) =>
           <div className="flex gap-2 overflow-x-auto">
             {c.screenshots.map((s) => (
               <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                
                 <img src={s.url} alt={`Filled form for ${c.firm}`} className="h-40 w-auto rounded-[12px] border border-line object-cover object-top" data-testid="queue-screenshot" />
               </a>
             ))}

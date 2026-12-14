@@ -21,7 +21,7 @@ export default async function Submissions() {
             <td>{r.a.updatedAt.slice(0, 16)}</td><td>{r.email}</td><td>{r.firm}: {r.title}</td><td>{r.ats}</td><td>{r.a.status}</td><td>{r.a.autopilotLevelUsed ?? ""}</td><td>{r.a.capSlot ? "yes" : ""}</td>
             <td className="max-w-xs text-xs">{r.a.confirmation ? JSON.stringify(r.a.confirmation).slice(0, 160) : ""}</td>
             <td className="flex flex-wrap gap-1">{shots.filter((s) => s.applicationId === r.a.id).map((s) => (
-              // eslint-disable-next-line @next/next/no-img-element
+              
               <a key={s.id} href={`/api/screenshots/${s.id}`} target="_blank" rel="noreferrer"><img src={`/api/screenshots/${s.id}`} alt={s.kind} className="h-16 w-auto border border-line" /></a>
             ))}</td>
           </tr>

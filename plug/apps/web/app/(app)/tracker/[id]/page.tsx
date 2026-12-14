@@ -39,7 +39,7 @@ export default async function Timeline({ params }: { params: Promise<{ id: strin
             {typeof e.payload?.message === "string" ? <p className="text-sm">{e.payload.message}</p> : null}
             {e.screenshotPath ? (
               <a href={`/api/screenshots/${e.id}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                
                 <img src={`/api/screenshots/${e.id}`} alt={`Screenshot: ${KIND[e.kind] ?? e.kind}`} className="h-48 w-auto rounded-[12px] border border-line object-cover object-top" />
               </a>
             ) : null}

@@ -52,7 +52,7 @@ const config: NextConfig = {
   serverExternalPackages: ["postgres", "pg-boss", "playwright", "playwright-core", "@anthropic-ai/sdk", "unpdf", "mammoth", "stripe"],
   outputFileTracingRoot: repoRoot,
   // Types are checked by scripts/typecheck.mjs (run by `pnpm build`), which fails on any web/ui error.
-  typescript: { tsconfigPath: "tsconfig.json", ignoreBuildErrors: true },
+  typescript: { tsconfigPath: "tsconfig.json", ignoreBuildErrors: false },
   eslint: { ignoreDuringBuilds: true },
   experimental: { serverActions: { bodySizeLimit: "8mb" } },
   async headers() {

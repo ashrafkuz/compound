@@ -42,7 +42,7 @@ export function readPage(url: string, html: string): PageContent {
     headings.push({ level, text: (h.textContent ?? "").replace(/\s+/g, " ").trim(), following: following.replace(/\s+/g, " ").trim() });
   }
 
-  let text = "";
+  let text: string;
   try {
     // Readability mutates the document, so run it last.
     const article = new Readability(document as any).parse();

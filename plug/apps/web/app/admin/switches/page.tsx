@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc } from "drizzle-orm";
 import { env } from "@plug/core";
 import { getDb } from "@plug/db";
 import { firms, killSwitches, users } from "@plug/db/schema";

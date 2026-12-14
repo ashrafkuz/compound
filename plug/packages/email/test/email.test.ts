@@ -12,7 +12,7 @@ function checkCommon(e: RenderedEmail) {
   expect(e.html).toContain("#111111"); // ink text
   expect(e.html).toMatch(/Inter, -apple-system/);
   expect(e.html).toContain("http://localhost:3000/settings?unsubscribe=1");
-  expect(e.text).toContain("2150 Shattuck Ave");
+  expect(e.text).toContain("Plug, Berkeley, CA");
   expect(e.text).toMatch(/Unsubscribe/);
   // Yellow is only ever a background with ink text, never a text color.
   expect(e.html).not.toMatch(/(?<!background-)color:\s*#FFD60A/i);

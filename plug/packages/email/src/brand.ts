@@ -22,7 +22,7 @@ export function unsubscribeUrl() {
 }
 
 export function postalAddress() {
-  return process.env.POSTAL_ADDRESS ?? "Plug, 2150 Shattuck Ave, Berkeley, CA 94704";
+  return process.env.POSTAL_ADDRESS || "Plug, Berkeley, CA";
 }
 
 export function inboundDomain() {

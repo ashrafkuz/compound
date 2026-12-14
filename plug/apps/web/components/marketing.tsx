@@ -26,7 +26,7 @@ export function MarketingFooter() {
         <div className="space-y-2">
           <PlugLockup height={24} />
           <p className="text-muted">Plug finds programs, drafts applications in your voice, and tracks all of it. You stay in control of what gets sent.</p>
-          <p className="text-muted">{process.env.POSTAL_ADDRESS ?? "Plug, Berkeley, CA"}</p>
+          <p className="text-muted">{process.env.POSTAL_ADDRESS || "Plug, Berkeley, CA"}</p>
         </div>
         <nav className="grid grid-cols-2 gap-x-8 gap-y-1">
           {[

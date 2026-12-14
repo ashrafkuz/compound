@@ -30,7 +30,7 @@ export default function Privacy() {
       <h2>Your controls</h2>
       <p>Export everything as a file, or delete your account with one tap in Settings. Deletion finishes within 24 hours, including files and copies held by services we use.</p>
       <h2>Contact</h2>
-      <p>{process.env.POSTAL_ADDRESS ?? "Plug, Berkeley, CA"}</p>
+      <p>{process.env.POSTAL_ADDRESS || "Plug, Berkeley, CA"}</p>
     </Prose>
   );
 }

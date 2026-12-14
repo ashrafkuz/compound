@@ -97,9 +97,18 @@ async function processMatch(deps: WorkerDeps, ctx: StudentContext, m: MatchResul
     let drafted: Array<DraftedAnswer & { fieldId: string }> = [];
     if (form) {
       await setStatus("found", { formSchema: form });
-      const questions = form.fields.filter((f) => f.profileKey === "custom").map((f) => ({ fieldId: f.id, label: f.label, maxLength: f.maxLength, required: f.required }));
+      // Same set buildFillPlan takes from drafted answers: custom questions, "how did you hear", and fields the
+      // form reader wasn't sure about. Never files or EEO (those come only from explicit settings).
+      const questions = form.fields.filter((f) => f.kind !== "file" && f.section !== "eeo"
+        && (f.profileKey === "custom" || f.profileKey === "how_heard" || f.confidence < LIMITS.formReaderConfidenceThreshold)).map((f) => ({ fieldId: f.id, label: f.label, maxLength: f.maxLength, required: f.required }));
       if (questions.length) {
-        drafted = await deps.drafter.draftAnswers({ ctx, program: p, questions, bank: run.inputs.bank, history: run.inputs.history, llm: deps.llm, meter: run.meter });
+        // "How did you hear about us?" is answered only from the student's own saved answer, never drafted.
+        const howHeard = form.fields.filter((f) => f.profileKey === "how_heard").map((f) => f.id);
+        const saved = run.inputs.bank.find((b) => HOW_HEARD_RE.test(b.questionText) && b.answerText.trim());
+        const fromBank = saved ? questions.filter((q) => howHeard.includes(q.fieldId)).map((q) => howHeardAnswer(q.fieldId, q.label, saved.answerText.trim())) : [];
+        const rest = questions.filter((q) => !fromBank.some((a) => a.fieldId === q.fieldId));
+        drafted = rest.length ? await deps.drafter.draftAnswers({ ctx, program: p, questions: rest, bank: run.inputs.bank, history: run.inputs.history, llm: deps.llm, meter: run.meter }) : [];
+        drafted = [...fromBank, ...drafted];
         for (const a of drafted) {
           await db.insert(s.applicationAnswers).values({
             applicationId: appId, fieldId: a.fieldId, question: a.question, questionType: a.questionType, answer: a.answer, evidence: a.evidence,
@@ -265,3 +274,14 @@ export async function studentsDueForRun(db: WorkerDeps["db"], now: Date): Promis
   return rows.filter((r) => !r.last_run || now.getTime() - new Date(r.last_run).getTime() >= (r.paid ? hours[r.run_frequency] ?? 24 : hours.weekly!) * 3_600_000 - 15 * 60_000).map((r) => r.id);
 }
 
+
+const HOW_HEARD_RE = /how did you (hear|find|learn)|where did you (hear|find|learn)|referral source|how you heard/i;
+
+function howHeardAnswer(fieldId: string, question: string, answer: string): DraftedAnswer & { fieldId: string } {
+  return {
+    fieldId, question, questionType: "short_factual", answer, fromBank: true,
+    evidence: [{ fact: answer, source: "answer_bank" }], firmFacts: [],
+    factCheck: { ok: true, unsupported: [], claims: [{ claim: answer, label: "supported", source: "answer_bank" }] },
+    lint: { hard: [], soft: [] }, voiceMatch: 1, queueReason: null,
+  };
+}

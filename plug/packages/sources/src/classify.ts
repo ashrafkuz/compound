@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import {
-  getLlm, INDUSTRIES, PROGRAM_TYPES, type CostMeter, type EligibilityGroup, type Industry, type LlmClient, type ProgramType, type WorkAuthRule,
+  getLlm, INDUSTRIES, log, PROGRAM_TYPES, type CostMeter, type EligibilityGroup, type Industry, type LlmClient, type ProgramType, type WorkAuthRule,
 } from "@plug/core";
 import type { ProgramDraft, RawPosting } from "./types";
 import { programKeyFor } from "./util";
@@ -198,10 +198,18 @@ export async function classifyPostings(postings: RawPosting[], llm?: LlmClient, 
     if (!r.ambiguous) continue;
     const client = llm ?? getLlm();
     const input = { title: p.title, firmName: p.firmName, department: p.department ?? null, locations: p.locations, description: (p.description ?? "").slice(0, 3000) };
-    const { data, usage } = await client.json({
-      task: "sources.classify", tier: "fast", system: SYSTEM, cacheSystem: true, schema: ClassifySchema, input, maxTokens: 400,
-      prompt: `Posting:\n${JSON.stringify(input, null, 1)}\n\nReturn the classification.`,
-    });
+    let res;
+    try {
+      res = await client.json({
+        task: "sources.classify", tier: "fast", system: SYSTEM, cacheSystem: true, schema: ClassifySchema, input, maxTokens: 2000,
+        prompt: `Posting:\n${JSON.stringify(input, null, 1)}\n\nReturn the classification.`,
+      });
+    } catch (e) {
+      // One unclassifiable posting must not fail the whole source; it is retried on the next refresh.
+      log.warn("classify skipped a posting", { firm: p.firmName, title: p.title.slice(0, 80), error: (e as Error).message.slice(0, 200) });
+      continue;
+    }
+    const { data, usage } = res;
     opts.meter?.add(usage);
     if (!data.relevant) continue;
     const groups = data.eligibilityGroups.filter((g) => /^(first_gen|women|urm|lgbtq|veteran|disability|low_income|school:.+)$/.test(g)) as EligibilityGroup[];

@@ -59,14 +59,19 @@ export class AnthropicLlm implements LlmClient {
     const client = await this.clientPromise;
     const { zodOutputFormat } = await import("@anthropic-ai/sdk/helpers/zod");
     const model = MODELS[req.tier];
-    const res = await client.messages.parse({
+    const call = (maxTokens: number) => client.messages.parse({
       model,
-      max_tokens: req.maxTokens ?? 8000,
+      max_tokens: maxTokens,
       system: this.system(req),
       output_config: { format: zodOutputFormat(req.schema as any), effort: req.tier === "fast" ? "low" : "medium" },
       messages: [{ role: "user", content: userContent(req) }],
     });
+    const first = req.maxTokens ?? 8000;
+    // Thinking shares the max_tokens budget, so a tight cap can cut the JSON off: retry once with 4x room.
+    let res = await call(first);
+    if (res.stop_reason === "max_tokens") res = await call(Math.min(first * 4, 32_000));
     if (res.stop_reason === "refusal") throw new LlmError(`refusal in ${req.task}`);
+    if (res.stop_reason === "max_tokens") throw new LlmError(`output cut off in ${req.task}`);
     const data = res.parsed_output ?? req.schema.parse(JSON.parse(textOf(res.content)));
     return { data: data as T, usage: this.usage(model, res.usage) };
   }

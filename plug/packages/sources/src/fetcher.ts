@@ -183,11 +183,12 @@ export class PoliteFetcher {
       headers: { ...(init?.body !== undefined ? { "Content-Type": "application/json" } : {}), ...(init?.headers ?? {}) },
       body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
-    if (!r.ok) throw new FetchError(url, r.status);
+    const method = init?.method ?? "GET";
+    if (!r.ok) throw new FetchError(url, r.status, `${method} ${url} failed with ${r.status}`);
     try {
       return JSON.parse(r.text) as T;
     } catch {
-      throw new FetchError(url, r.status, `GET ${url} returned invalid JSON`);
+      throw new FetchError(url, r.status, `${method} ${url} returned invalid JSON`);
     }
   }
 }

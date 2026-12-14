@@ -1,0 +1,35 @@
+{
+  "name": "plug",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --trace off",
+    "test:tells": "python3 tools/check_tells_crosscheck.py",
+    "db:migrate": "pnpm --filter @plug/db migrate",
+    "db:seed": "pnpm --filter @plug/db seed",
+    "db:reset": "pnpm --filter @plug/db reset",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "turbo": "^2.11.14",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.2.7"
+  }
+}

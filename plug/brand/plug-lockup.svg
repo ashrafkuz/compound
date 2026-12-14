@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 100" width="660" height="200" role="img" aria-label="Plug">
+  <!-- Wordmark uses Plus Jakarta Sans ExtraBold (OFL). Outline the text in a design tool before using this file outside the web. -->
+  <rect x="36" y="10" width="8" height="20" rx="4" fill="#111111"/>
+  <rect x="56" y="10" width="8" height="20" rx="4" fill="#111111"/>
+  <rect x="10" y="26" width="80" height="54" rx="20" fill="#FFD60A"/>
+  <path d="M24 76 L18 94 L42 79 Z" fill="#FFD60A"/>
+  <rect x="27" y="44" width="46" height="7" rx="3.5" fill="#111111"/>
+  <rect x="27" y="57" width="28" height="7" rx="3.5" fill="#111111"/>
+  <text x="104" y="74" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="76" letter-spacing="-2" fill="#111111">plug</text>
+</svg>

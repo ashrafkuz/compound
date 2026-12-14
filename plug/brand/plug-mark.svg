@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="Plug">
+  <rect x="36" y="10" width="8" height="20" rx="4" fill="#111111"/>
+  <rect x="56" y="10" width="8" height="20" rx="4" fill="#111111"/>
+  <rect x="10" y="26" width="80" height="54" rx="20" fill="#FFD60A"/>
+  <path d="M24 76 L18 94 L42 79 Z" fill="#FFD60A"/>
+  <rect x="27" y="44" width="46" height="7" rx="3.5" fill="#111111"/>
+  <rect x="27" y="57" width="28" height="7" rx="3.5" fill="#111111"/>
+</svg>

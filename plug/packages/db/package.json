@@ -1,0 +1,12 @@
+{
+  "name": "@plug/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" , "migrate": "tsx --env-file-if-exists=../../.env scripts/migrate.ts", "seed": "tsx --env-file-if-exists=../../.env scripts/seed.ts", "reset": "tsx --env-file-if-exists=../../.env scripts/reset.ts" },
+  "dependencies": {"@plug/core":"workspace:*","drizzle-orm":"^0.44.0","postgres":"^3.4.5"},
+  "devDependencies": {}
+}

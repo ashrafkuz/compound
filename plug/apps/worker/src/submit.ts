@@ -67,7 +67,14 @@ async function submitInTx(
   ));
   if (other.length) return block(tx, deps, appId, "skipped", ["duplicate: already applied to this requisition"], actor);
 
-  // 3. Hard rules, read fresh.
+  // 3. Hard rules, read fresh. The real-submission guard goes first so a
+  // non-allowed URL is refused whatever else is true about the application.
+  try {
+    deps.ats.assertSubmitAllowed(program.applyUrl);
+  } catch (e) {
+    await tx.update(s.applications).set({ status: "failed", queueReasons: [(e as Error).message.slice(0, 200)], updatedAt: deps.now().toISOString() }).where(eq(s.applications.id, appId));
+    return { status: "failed", reasons: [(e as Error).message] };
+  }
   const now = deps.now();
   const [pref] = await tx.select().from(s.preferences).where(eq(s.preferences.userId, userId));
   const { plan } = await entitlements(tx, userId, now);

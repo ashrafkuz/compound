@@ -90,7 +90,6 @@ export function rawPdfText(data: Buffer): string {
 
 const MONTHS: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
 const MONTH_RE = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
-const DATE_RE = new RegExp(`(?:${MONTH_RE}\\.?\\s+)?(?:19|20)\\d{2}|present|current|now`, "gi");
 const RANGE_RE = new RegExp(`((?:${MONTH_RE}\\.?\\s+)?(?:19|20)\\d{2})\\s*(?:-|–|—|to)\\s*((?:${MONTH_RE}\\.?\\s+)?(?:19|20)\\d{2}|present|current|now)`, "i");
 const SECTION: Array<[RegExp, string]> = [
   [/^(?:education|academics?)$/i, "education"],

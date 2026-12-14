@@ -108,7 +108,8 @@ async function processMatch(deps: WorkerDeps, ctx: StudentContext, m: MatchResul
         const fromBank = saved ? questions.filter((q) => howHeard.includes(q.fieldId)).map((q) => howHeardAnswer(q.fieldId, q.label, saved.answerText.trim())) : [];
         const rest = questions.filter((q) => !fromBank.some((a) => a.fieldId === q.fieldId));
         drafted = rest.length ? await deps.drafter.draftAnswers({ ctx, program: p, questions: rest, bank: run.inputs.bank, history: run.inputs.history, llm: deps.llm, meter: run.meter }) : [];
-        drafted = [...fromBank, ...drafted];
+        // Optional bare fields the drafter chose to leave blank (e.g. "Middle name" with nothing on file).
+        drafted = [...fromBank, ...drafted].filter((a) => !(a as { skip?: boolean }).skip);
         for (const a of drafted) {
           await db.insert(s.applicationAnswers).values({
             applicationId: appId, fieldId: a.fieldId, question: a.question, questionType: a.questionType, answer: a.answer, evidence: a.evidence,

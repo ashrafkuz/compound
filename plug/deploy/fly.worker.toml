@@ -1,0 +1,12 @@
+# fly launch --config deploy/fly.worker.toml --dockerfile deploy/worker.Dockerfile --no-deploy
+app = "plug-worker"
+primary_region = "sjc"
+
+[build]
+  dockerfile = "worker.Dockerfile"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"
+
+# No HTTP service: the worker only pulls jobs from Postgres (pg-boss).
